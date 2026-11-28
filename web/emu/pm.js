@@ -13,7 +13,9 @@
 //   emuSide(port)              (sync) the emulator's side over a MessagePort the worklet answers ("edport")
 //   connect(access, opt)       the hardware's side over Web MIDI: { side, version, name, bluetooth }
 //   caps(side)                 { [kind]: { save, load, rename, copy, move, remove, file, send } }: which actions it has
-//   list(side, kind)           [{ n, used, name, detail, open, draft }] for every slot (n from 0)
+//   list(side, kind)           [{ n, used, name, detail, open, draft, chips? }] for every slot (n from 0): detail a short
+//                              word under the name (an engine), chips [{ label, on }] small lit boxes instead (parts A-D),
+//                              open the one playing (tag OPEN; draft: tag GEN, not saved yet)
 //   save(side, kind, n, name)  what plays now into slot n;  load(side, kind, n): slot n playing
 //   rename(side, kind, n, name), copy(side, kind, from, to), move(side, kind, from, to), remove(side, kind, n)
 //   exportItem(side, kind, n) a file's object (JSON);  importItem(side, kind, n, file): a file's object into slot n

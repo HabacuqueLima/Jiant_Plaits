@@ -9,23 +9,38 @@
 //   pm.attach(node);                                               // once the emulator is on (its AudioWorkletNode)
 // The page imports this file when the <details> is first opened (index.html, index-additive.html, devices.html): closed,
 // it costs nothing.
+// The look follows JIANT Studio's project library (web/studio, renderPj): compact rows that open one at a time (a large
+// slot number, the name, the item's chips (A–D), tags OPEN / GEN), inside them small-titled groups (NOW, NAME, FILE,
+// COPY TO, MOVE TO, the hardware's, Delete apart in red), the target picked with numbered buttons; what asks first (a
+// replace, a delete) asks inside the group it came from, with "download a copy first". A black HUD card of its own
+// (the firmware's thermal accents), whatever the page around it: a page restyles it with the --pm-* tokens on
+// `#its-box .pm-body` (devices.html does).
 import * as PM from "./pm.js";
 
 const T = {
   en: {
     title: "Project manager", projects: "Projects", presets: "Presets", emu: "Emulator", off: "switch the emulator on first",
-    hw: (d) => d, notConn: "not connected", connect: (d) => `Connect ${d}`, reconnect: "Reconnect", refresh: "Refresh",
-    empty: "(empty)", noName: "(no name)", open: "OPEN", draft: "GEN draft", unavailable: "This device's emulator has no project library: use the FM-1 or SMK-37 panel (the same music in this browser).",
-    save: "Save here", load: "Load", rename: "Rename", copy: "Copy to…", move: "Move to…", remove: "Delete",
-    download: "Download", share: "Share", importF: "Import file", send: (d) => `Send to ${d}`, get: (d) => `Get from ${d}`,
-    bank: "Bank", all: "All", none: "None", selected: (n) => `${n} selected`, saveBank: "Download bank", shareBank: "Share bank", importBank: "Import bank",
-    sendBank: (d) => `Send bank to ${d}`, getBank: (d) => `Get bank from ${d}`,
-    nameQ: (what) => `Name for ${what}`, ok: "OK", cancel: "Cancel", replace: "Replace", go: "Go",
-    targetQ: (what, where) => `${what} to which slot ${where}?`, onEmu: "in the emulator", onHw: (d) => `on the ${d}`,
-    fromQ: (d) => `Which ${d} slot?`, into: "into", leaveOut: "— leave out —", replaces: (n) => `replaces “${n}”`, free: "empty slot",
+    notConn: "not connected", connect: (d) => `Connect ${d}`, reconnect: "Reconnect", refresh: "Refresh",
+    empty: "Empty", noName: "Untitled", open: "OPEN", gen: "GEN",
+    unavailable: "This device's emulator has no project library: use the FM-1 or SMK-37 panel (the same music in this browser).",
+    tap: (k) => `Tap a ${k} to see what you can do with it.`, kProject: "project", kPreset: "preset",
+    emptyHelp: "This slot is empty: save what's playing into it, or import a file.",
+    gNow: "NOW", gName: "NAME", gFile: "FILE", gCopy: "COPY TO", gMove: "MOVE TO", gHw: (d) => d,
+    load: "Load", save: "Save what's playing here", saveName: "Save", namePh: "Name",
+    download: "Download", share: "Share", importF: "Import", send: "Send", get: "Get", remove: "Delete",
+    usedHint: "Lit: holds something (it asks before replacing it).",
+    bank: "BANK", selected: (n) => n ? `${n} selected` : "none selected", all: "All", none: "None",
+    bankHelp: "Tick presets to keep them as one bank file, or to send several at once.",
+    saveBank: "Download bank", shareBank: "Share bank", importBank: "Import bank", sendBank: (n) => `Send ${n}`, getBank: "Get bank",
+    cancel: "Cancel", replace: "Replace", go: "Go",
+    toQ: (what, where) => `Send ${what} to which slot ${where}?`, onEmu: "in the emulator", onHw: (d) => `on the ${d}`,
+    fromQ: (d, what) => `Get which ${d} slot into ${what}?`, noneThere: (d) => `Nothing stored on the ${d} yet.`,
     confirmQ: (where) => `This replaces ${where}:`, keepCopy: "Download a copy of what it replaces first",
-    delQ: (what) => `Delete ${what}? It cannot be undone (download it first to keep it).`,
-    bankQ: (n, name) => `Bank “${name}”: ${n} presets. Pick which ones and where:`,
+    delQ: (what) => `Delete ${what}? It cannot be undone.`,
+    bankQ: (n, name) => `Bank “${name}”: ${n} presets. Pick where each one goes:`, bankSendQ: (d, n) => `Send ${n} presets to the ${d}: pick where each one goes:`,
+    bankGetQ: (d, n) => `The ${d} has ${n} presets: pick which ones come, and where:`,
+    same: "Same slots", free: "Into empty slots", leaveAll: "Leave all out", leaveOut: "— leave out —",
+    into: "into", replaces: (n) => `replaces “${n}”`, freeSlot: "empty slot", left: "left out", nChosen: (n) => `${n} chosen`,
     project: (n) => `PROJECT ${n}`, preset: (n) => `preset ${n}`,
     working: "Working…", reading: "Reading", writing: "Writing", verifying: "Verifying…",
     done: "Done.", saved: (w) => `Saved: ${w}.`, loaded: (w) => `Loaded: ${w}.`, renamed: (w) => `Renamed: ${w}.`,
@@ -55,18 +70,27 @@ const T = {
   },
   es: {
     title: "Gestor de proyectos", projects: "Proyectos", presets: "Presets", emu: "Emulador", off: "primero encendé el emulador",
-    hw: (d) => d, notConn: "no conectado", connect: (d) => `Conectar ${d}`, reconnect: "Reconectar", refresh: "Actualizar",
-    empty: "(vacío)", noName: "(sin nombre)", open: "ABIERTO", draft: "borrador GEN", unavailable: "El emulador de este equipo no tiene biblioteca de proyectos: usá el panel del FM-1 o del SMK-37 (la misma música en este navegador).",
-    save: "Guardar acá", load: "Cargar", rename: "Renombrar", copy: "Copiar a…", move: "Mover a…", remove: "Borrar",
-    download: "Descargar", share: "Compartir", importF: "Importar archivo", send: (d) => `Enviar al ${d}`, get: (d) => `Traer del ${d}`,
-    bank: "Banco", all: "Todos", none: "Ninguno", selected: (n) => `${n} elegidos`, saveBank: "Descargar banco", shareBank: "Compartir banco", importBank: "Importar banco",
-    sendBank: (d) => `Enviar banco al ${d}`, getBank: (d) => `Traer banco del ${d}`,
-    nameQ: (what) => `Nombre para ${what}`, ok: "OK", cancel: "Cancelar", replace: "Reemplazar", go: "Dale",
-    targetQ: (what, where) => `¿${what} a qué lugar ${where}?`, onEmu: "del emulador", onHw: (d) => `del ${d}`,
-    fromQ: (d) => `¿Qué lugar del ${d}?`, into: "a", leaveOut: "— no cargar —", replaces: (n) => `reemplaza “${n}”`, free: "lugar vacío",
+    notConn: "no conectado", connect: (d) => `Conectar ${d}`, reconnect: "Reconectar", refresh: "Actualizar",
+    empty: "Vacío", noName: "Sin nombre", open: "ABIERTO", gen: "GEN",
+    unavailable: "El emulador de este equipo no tiene biblioteca de proyectos: usá el panel del FM-1 o del SMK-37 (la misma música en este navegador).",
+    tap: (k) => `Tocá un ${k} para ver qué podés hacer con él.`, kProject: "proyecto", kPreset: "preset",
+    emptyHelp: "Este lugar está vacío: guardá acá lo que suena, o importá un archivo.",
+    gNow: "AHORA", gName: "NOMBRE", gFile: "ARCHIVO", gCopy: "COPIAR A", gMove: "MOVER A", gHw: (d) => d,
+    load: "Cargar", save: "Guardar acá lo que suena", saveName: "Guardar", namePh: "Nombre",
+    download: "Descargar", share: "Compartir", importF: "Importar", send: "Enviar", get: "Traer", remove: "Borrar",
+    usedHint: "Encendido: tiene algo (pregunta antes de reemplazarlo).",
+    bank: "BANCO", selected: (n) => n ? `${n} elegidos` : "ninguno elegido", all: "Todos", none: "Ninguno",
+    bankHelp: "Marcá presets para guardarlos en un solo archivo de banco, o para mandar varios de una vez.",
+    saveBank: "Descargar banco", shareBank: "Compartir banco", importBank: "Importar banco", sendBank: (n) => `Enviar ${n}`, getBank: "Traer banco",
+    cancel: "Cancelar", replace: "Reemplazar", go: "Dale",
+    toQ: (what, where) => `¿${what} a qué lugar ${where}?`, onEmu: "del emulador", onHw: (d) => `del ${d}`,
+    fromQ: (d, what) => `¿Qué lugar del ${d} traer a ${what}?`, noneThere: (d) => `El ${d} todavía no tiene nada guardado.`,
     confirmQ: (where) => `Esto reemplaza ${where}:`, keepCopy: "Descargar antes una copia de lo que reemplaza",
-    delQ: (what) => `¿Borrar ${what}? No se puede deshacer (descargalo antes para conservarlo).`,
-    bankQ: (n, name) => `Banco “${name}”: ${n} presets. Elegí cuáles y dónde:`,
+    delQ: (what) => `¿Borrar ${what}? No se puede deshacer.`,
+    bankQ: (n, name) => `Banco “${name}”: ${n} presets. Elegí a dónde va cada uno:`, bankSendQ: (d, n) => `Enviar ${n} presets al ${d}: elegí a dónde va cada uno:`,
+    bankGetQ: (d, n) => `El ${d} tiene ${n} presets: elegí cuáles traer y a dónde:`,
+    same: "Mismos lugares", free: "A lugares vacíos", leaveAll: "No cargar ninguno", leaveOut: "— no cargar —",
+    into: "a", replaces: (n) => `reemplaza “${n}”`, freeSlot: "lugar vacío", left: "no se carga", nChosen: (n) => `${n} elegidos`,
     project: (n) => `el PROYECTO ${n}`, preset: (n) => `el preset ${n}`,
     working: "Trabajando…", reading: "Leyendo", writing: "Escribiendo", verifying: "Verificando…",
     done: "Listo.", saved: (w) => `Guardado: ${w}.`, loaded: (w) => `Cargado: ${w}.`, renamed: (w) => `Renombrado: ${w}.`,
@@ -96,58 +120,136 @@ const T = {
   },
 };
 
-const CSS = `
-.pm-body { --pm-acc: #ff7a1a; --pm-line: var(--edge, #3a3a3e); color: var(--fg, #111); font-size: 13px; }
-.pm-body .pm-bar { display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; margin: 8px 0; }
-.pm-body .pm-tabs { display: flex; gap: 0; border: 1px solid var(--pm-line); }
-.pm-body .pm-tabs button { flex: 1 1 0; background: transparent; color: var(--fg, #111); border: 0; padding: 8px 14px; }
-.pm-body .pm-tabs button[aria-pressed="true"] { background: var(--fg, #111); color: var(--bg, #fff); }
-.pm-body button { font: inherit; min-height: 36px; padding: 6px 12px; background: #fff; color: #000; border: 1px solid #fff; cursor: pointer; }
-.pm-body button.ghost { background: transparent; color: var(--fg, #111); border-color: var(--pm-line); }
-.pm-body button.go { font-weight: 700; letter-spacing: .03em; }
-.pm-body button.hot { background: var(--pm-acc); border-color: var(--pm-acc); color: #000; }
+/* the card: black, thin lines, the firmware's thermal accents (amber numbers, orange what acts, violet what is open,
+ * red what deletes); every target at least 40 px; one column on a phone. :where() so a page's #box .pm-body wins */
+const STYLE = `
+:where(.pm-body) { --pm-bg: #050409; --pm-panel: #0c0a13; --pm-field: #08070e; --pm-fg: #efe6c8; --pm-dim: #a39bb6;
+  --pm-line: rgba(239, 230, 200, .16); --pm-hud: #ffc23a; --pm-acc: #ff7a1a; --pm-sel: #b870ff; --pm-ok: #8be06a; --pm-bad: #ff4b4b;
+  --pm-on: #050409; --pm-mono: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --pm-display: "DotGothic16", "IBM Plex Mono", ui-monospace, monospace; }
+.pm-body { position: relative; box-sizing: border-box; max-width: 100%; margin: 10px 0 6px; padding: 16px; background: var(--pm-bg);
+  color: var(--pm-fg); border: 1px solid var(--pm-line); font: 13px/1.45 var(--pm-mono); text-align: left; letter-spacing: 0; text-transform: none; }
+.pm-body::before, .pm-body::after { content: ""; position: absolute; width: 12px; height: 12px; pointer-events: none; border: 0 solid var(--pm-hud); }
+.pm-body::before { top: -1px; left: -1px; border-top-width: 2px; border-left-width: 2px; }
+.pm-body::after { bottom: -1px; right: -1px; border-bottom-width: 2px; border-right-width: 2px; }
+.pm-body *, .pm-body *::before, .pm-body *::after { box-sizing: border-box; }
+.pm-body p { margin: 0; }
+.pm-body button { font: 600 12px/1.15 var(--pm-mono); letter-spacing: .06em; text-transform: none; min-height: 40px; padding: 8px 14px;
+  background: transparent; color: var(--pm-fg); border: 1px solid var(--pm-line); border-radius: 0; cursor: pointer; margin: 0; }
+.pm-body button:hover:not(:disabled) { border-color: var(--pm-hud); color: var(--pm-hud); }
+.pm-body button:focus-visible, .pm-body input:focus-visible, .pm-body select:focus-visible { outline: 2px solid var(--pm-hud); outline-offset: 1px; }
+.pm-body button.go { background: var(--pm-fg); border-color: var(--pm-fg); color: var(--pm-on); }
+.pm-body button.hot { background: var(--pm-acc); border-color: var(--pm-acc); color: var(--pm-on); }
+.pm-body button.go:hover:not(:disabled), .pm-body button.hot:hover:not(:disabled) { background: var(--pm-hud); border-color: var(--pm-hud); color: var(--pm-on); }
+.pm-body button.danger { color: var(--pm-bad); border-color: var(--pm-bad); }
+.pm-body button.danger:hover:not(:disabled), .pm-body button.danger.hot { background: var(--pm-bad); border-color: var(--pm-bad); color: var(--pm-on); }
 .pm-body button:disabled { opacity: .35; cursor: default; }
-.pm-body .pm-list { list-style: none; margin: 6px 0; padding: 0; border-top: 1px solid var(--pm-line); }
-.pm-body .pm-row { border-bottom: 1px solid var(--pm-line); }
-.pm-body .pm-item { display: grid; grid-template-columns: auto 2.2em 1fr auto; gap: 8px; align-items: center; width: 100%; padding: 8px 4px;
-  background: transparent; color: inherit; border: 0; text-align: left; min-height: 44px; }
-.pm-body .pm-item .num { font: 600 12px ui-monospace, Menlo, monospace; opacity: .8; }
-.pm-body .pm-item .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
-.pm-body .pm-item .nm.none { font-weight: 400; opacity: .6; }
-.pm-body .pm-item .meta { font: 11px ui-monospace, Menlo, monospace; opacity: .8; white-space: nowrap; }
-.pm-body .pm-item .tag { color: #000; background: var(--pm-acc); padding: 0 5px; margin-left: 6px; font: 700 10px ui-monospace, Menlo, monospace; }
-.pm-body .pm-item input { width: 20px; height: 20px; margin: 0; accent-color: var(--pm-acc); }
-.pm-body .pm-row.sel { background: rgba(255, 122, 26, .10); box-shadow: inset 3px 0 0 var(--pm-acc); }
-.pm-body .pm-acts { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 4px 10px; }
-.pm-body .pm-dlg { border: 1px solid var(--pm-acc); padding: 8px 10px; margin: 8px 0; }
-.pm-body .pm-dlg input[type=text], .pm-body .pm-dlg select { font: inherit; min-height: 36px; max-width: 100%; box-sizing: border-box; }
-.pm-body .pm-dlg input[type=text] { width: 16em; text-transform: uppercase; }
-.pm-body .pm-map { display: grid; grid-template-columns: auto 1fr auto; gap: 6px 8px; align-items: center; margin: 6px 0; }
-.pm-body .pm-map select { min-width: 0; }
-.pm-body progress { width: 100%; height: 8px; accent-color: var(--pm-acc); }
-.pm-body .msg { margin: 6px 0; white-space: pre-line; }
-.pm-body .msg.bad { color: #b3261e; font-weight: 600; }
-.pm-body .msg.good { font-weight: 600; }
-.pm-body small { opacity: .8; }
+.pm-body input[type=checkbox] { width: 20px; height: 20px; margin: 0; accent-color: var(--pm-acc); cursor: pointer; }
+.pm-top { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.pm-tabs { display: flex; flex: 1 1 240px; border: 1px solid var(--pm-line); }
+.pm-body .pm-tabs button { flex: 1 1 0; border: 0; color: var(--pm-dim); font: 600 12px/1 var(--pm-mono); letter-spacing: .16em; text-transform: uppercase; }
+.pm-body .pm-tabs button[aria-pressed="true"] { background: var(--pm-fg); color: var(--pm-on); }
+.pm-tools { display: flex; flex-wrap: wrap; gap: 6px; }
+.pm-st { display: flex; flex-wrap: wrap; gap: 4px 16px; margin: 12px 0 0; font: 10px/1.4 var(--pm-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pm-dim); }
+.pm-st span { display: inline-flex; align-items: center; gap: 7px; }
+.pm-st i { width: 7px; height: 7px; background: var(--pm-dim); opacity: .5; flex: none; }
+.pm-st .on i { background: var(--pm-ok); opacity: 1; box-shadow: 0 0 8px var(--pm-ok); }
+.pm-st b { color: var(--pm-fg); font-weight: 500; letter-spacing: .08em; }
+.pm-body .pm-note { margin: 10px 0 0; color: var(--pm-dim); font-size: 12px; }
+.pm-body .pm-note.bad { color: var(--pm-bad); }
+.pm-list { list-style: none; margin: 10px 0 0; padding: 0; display: grid; gap: 6px; }
+.pm-list.busy { opacity: .7; }
+.pm-row { border: 1px solid var(--pm-line); background: var(--pm-panel); transition: border-color .15s; }
+.pm-row.isopen { box-shadow: inset 3px 0 0 var(--pm-sel); }
+.pm-row.sel { border-color: var(--pm-hud); }
+.pm-row.picked { border-color: var(--pm-acc); }
+.pm-line { display: flex; align-items: stretch; min-width: 0; }
+.pm-pick { flex: none; width: 46px; display: grid; place-items: center; border-right: 1px solid var(--pm-line); cursor: pointer; }
+.pm-pick.off { cursor: default; } .pm-pick.off input { visibility: hidden; }
+.pm-body button.pm-item { flex: 1 1 auto; min-width: 0; width: 100%; display: flex; align-items: center; gap: 12px; padding: 10px 14px; min-height: 58px;
+  border: 0; background: none; color: inherit; text-align: left; font: inherit; letter-spacing: 0; }
+.pm-body button.pm-item:hover:not(:disabled) { color: inherit; }
+.pm-body button.pm-item:hover .pm-chev { color: var(--pm-hud); }
+.pm-num { flex: none; min-width: 1.3em; font: 28px/1 var(--pm-display); color: var(--pm-hud); text-align: right; }
+.pm-num.n2 { min-width: 2.1ch; }
+.pm-row.empty .pm-num { color: var(--pm-dim); opacity: .6; }
+.pm-info { flex: 1 1 auto; min-width: 0; display: grid; gap: 6px; }
+.pm-nm { font: 16px/1.15 var(--pm-display); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.pm-row.empty .pm-nm { color: var(--pm-dim); opacity: .7; text-transform: none; letter-spacing: .02em; }
+.pm-sub { display: flex; flex-wrap: wrap; gap: 4px 8px; align-items: center; }
+.pm-chips { display: flex; gap: 4px; }
+.pm-chips i { font: 10px/1 var(--pm-mono); font-style: normal; width: 20px; height: 18px; display: grid; place-items: center; border: 1px solid var(--pm-line); color: var(--pm-dim); }
+.pm-chips i.on { background: var(--pm-acc); border-color: var(--pm-acc); color: var(--pm-on); font-weight: 600; }
+.pm-meta { font: 10px/1.2 var(--pm-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--pm-dim); }
+.pm-tag { flex: none; font: 10px/1 var(--pm-mono); letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--pm-sel); color: var(--pm-sel); }
+.pm-tag.gen { border-color: var(--pm-hud); color: var(--pm-hud); }
+.pm-chev { flex: none; width: 18px; text-align: center; font: 20px/1 var(--pm-mono); color: var(--pm-dim); }
+.pm-in { display: grid; gap: 16px; padding: 14px 14px 16px; border-top: 1px dashed var(--pm-line); }
+.pm-g { display: grid; gap: 7px; min-width: 0; }
+.pm-gt { font: 10px/1 var(--pm-mono); letter-spacing: .18em; text-transform: uppercase; color: var(--pm-dim); }
+.pm-r { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; min-width: 0; }
+.pm-body input[type=text] { flex: 1 1 170px; min-width: 0; min-height: 40px; padding: 8px 10px; background: var(--pm-field); color: var(--pm-fg);
+  border: 1px solid var(--pm-line); border-radius: 0; font: 16px/1 var(--pm-display); letter-spacing: .06em; text-transform: uppercase; }
+.pm-body input[type=text]::placeholder { color: var(--pm-dim); opacity: .6; text-transform: none; }
+.pm-body button.pm-to { min-width: 44px; padding: 6px 8px; font: 16px/1 var(--pm-display); letter-spacing: 0; color: var(--pm-dim); }
+.pm-body button.pm-to.used { border-color: var(--pm-hud); color: var(--pm-hud); }
+.pm-body button.pm-to:hover:not(:disabled), .pm-body button.pm-to.pick { background: var(--pm-acc); border-color: var(--pm-acc); color: var(--pm-on); }
+.pm-body button.pm-to.wide { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 150px; min-width: 0; text-align: left; }
+.pm-to.wide span { font: 12px/1.2 var(--pm-mono); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.pm-hint { font-size: 11px; color: var(--pm-dim); }
+.pm-del { display: flex; justify-content: flex-end; border-top: 1px solid var(--pm-line); padding-top: 12px; }
+.pm-dlg { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--pm-acc); background: rgba(255, 122, 26, .07); min-width: 0; }
+.pm-dlg.bad { border-color: var(--pm-bad); background: rgba(255, 75, 75, .07); }
+.pm-dlg ul { margin: 0; padding-left: 18px; }
+.pm-dlg li { font: 14px/1.4 var(--pm-display); letter-spacing: .04em; }
+.pm-chk { display: flex; align-items: center; gap: 10px; min-height: 40px; cursor: pointer; }
+.pm-bank { margin: 10px 0 0; padding: 12px; border: 1px solid var(--pm-line); display: grid; gap: 10px; }
+.pm-bank.on { border-color: var(--pm-acc); }
+.pm-bank .pm-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; }
+.pm-bank .pm-head b { font: 600 12px/1 var(--pm-mono); letter-spacing: .18em; color: var(--pm-acc); }
+.pm-bank .pm-head span { flex: 1 1 auto; font: 12px/1 var(--pm-mono); color: var(--pm-fg); }
+.pm-map { display: grid; gap: 6px; }
+.pm-mr { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 6px 10px; align-items: center; padding: 8px 10px; border: 1px solid var(--pm-line); background: var(--pm-panel); }
+.pm-mr .pm-num { font-size: 20px; }
+.pm-mr b { font: 15px/1.2 var(--pm-display); letter-spacing: .05em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-weight: 400; }
+.pm-mr select { grid-column: 1 / -1; width: 100%; min-width: 0; min-height: 40px; padding: 0 8px; background: var(--pm-field); color: var(--pm-fg);
+  border: 1px solid var(--pm-line); border-radius: 0; font: 13px/1 var(--pm-mono); }
+.pm-mr small { grid-column: 1 / -1; font: 11px/1.2 var(--pm-mono); color: var(--pm-dim); }
+.pm-mr.rep small { color: var(--pm-hud); } .pm-mr.out { opacity: .6; } .pm-mr.twice { border-color: var(--pm-bad); } .pm-mr.twice small { color: var(--pm-bad); }
+.pm-live { display: grid; gap: 6px; }
+.pm-body progress { width: 100%; height: 6px; accent-color: var(--pm-acc); }
+.pm-body .msg { padding: 8px 10px; border-left: 3px solid var(--pm-line); white-space: pre-line; background: var(--pm-panel); }
+.pm-body .msg.good { border-color: var(--pm-ok); } .pm-body .msg.bad { border-color: var(--pm-bad); color: #ff9a8a; }
+.pm-top + .pm-live, .pm-bank + .pm-live { margin-top: 10px; }
+.pm-body .pm-foot { margin: 14px 0 0; color: var(--pm-dim); font-size: 11px; }
+@media (min-width: 680px) {
+  .pm-mr { grid-template-columns: 2.4em minmax(0, 1fr) minmax(0, 1.4fr); }
+  .pm-mr select { grid-column: auto; } .pm-mr small { grid-column: 2 / -1; }
+}
 @media (max-width: 560px) {
-  .pm-body .pm-acts button { flex: 1 1 calc(50% - 6px); }
-  .pm-body .pm-bar.bank button { flex: 1 1 calc(50% - 6px); }
-  .pm-body .pm-dlg input[type=text] { width: 100%; }
+  .pm-body { padding: 12px 10px; }
+  .pm-tools { flex: 1 1 100%; } .pm-tools button { flex: 1 1 0; }
+  .pm-body button.pm-item { gap: 10px; padding: 10px; }
+  .pm-in { padding: 12px 10px 14px; }
+  .pm-in .pm-r > button:not(.pm-to), .pm-bank .pm-r > button { flex: 1 1 calc(50% - 6px); }
+  .pm-in .pm-r.pm-nr > button { flex: none; } .pm-in .pm-r.pm-nr > input[type=text] { flex: 1 1 0; }
+  .pm-in .pm-g + .pm-note, .pm-in .pm-dlg .pm-note { margin: 0; }
 }
 `;
 
 const ios = () => typeof navigator !== "undefined" && (/iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1));
+const canShare = () => typeof navigator !== "undefined" && !!navigator.share && !!navigator.canShare;
 
 export function mountPM(root, adapter, opt = {}) {
   let lang = (() => { try { return localStorage.getItem("jiant-emu-lang"); } catch { return null; } })() ||
              ((opt.lang || navigator.language || "en").slice(0, 2) === "es" ? "es" : "en");
   if (!T[lang]) lang = "en";
   const t = () => T[lang], D = adapter.device;
-  if (!document.getElementById("pm-css")) { const st = document.createElement("style"); st.id = "pm-css"; st.textContent = CSS; document.head.append(st); }
+  if (!document.getElementById("pm-css")) { const st = document.createElement("style"); st.id = "pm-css"; st.textContent = STYLE; document.head.append(st); }
   for (const ev of ["keydown", "keyup"]) root.addEventListener(ev, (e) => e.stopPropagation());   // (the page's keys play the emulator)
   const midi = typeof navigator !== "undefined" && !!navigator.requestMIDIAccess;
   const S = { emu: null, hw: null, hwInfo: null, access: null, tab: "project", lists: {}, hwLists: {}, sel: null, picked: new Set(),
-              busy: false, msg: "", kind: "", dlg: null, progress: null, unavailable: false };
+              busy: false, msg: "", kind: "", at: null, dlg: null, progress: null, unavailable: false, draft: {} };
   const body = document.createElement("div");
   body.className = "pm-body";
   root.append(body);
@@ -157,151 +259,222 @@ export function mountPM(root, adapter, opt = {}) {
     for (const [k, v] of Object.entries(attrs)) {
       if (k.startsWith("on")) e.addEventListener(k.slice(2), v);
       else if (k === "value") e.value = v;
+      else if (k === "checked") e.checked = !!v;
       else if (v === true) e.setAttribute(k, "");
       else if (v !== false && v != null) e.setAttribute(k, v);
     }
     for (const k of kids.flat()) if (k != null && k !== false) e.append(k);
     return e;
   };
-  const btn = (label, fn, opts = {}) => h("button", { type: "button", class: opts.cls || "ghost", disabled: !!opts.off || S.busy, onclick: fn, "data-act": opts.act }, label);
+  const btn = (label, fn, opts = {}) => h("button", { type: "button", class: opts.cls || null, disabled: !!opts.off || S.busy, onclick: fn,
+                                                      "data-act": opts.act, "data-k": opts.act ? `${opts.act}:${opts.key ?? ""}` : null, title: opts.title, "aria-label": opts.aria }, label);
   const fileIn = h("input", { type: "file", hidden: true });
   const what = (kind, n) => kind === "project" ? t().project(n + 1) : t().preset(n + 1);
+  const num = (kind, n) => String(n + 1).padStart(String(adapter.kinds[kind].count).length, "0");
   const list = () => S.lists[S.tab] || null;
   const caps = (side) => side ? adapter.caps(side)[S.tab] : {};
+  const nameMax = (kind) => adapter.kinds[kind].nameMax || 12;
+  const group = (title, ...kids) => h("div", { class: "pm-g" }, h("p", { class: "pm-gt" }, title), h("div", { class: "pm-r" + (kids.some((x) => x && x.tagName === "INPUT") ? " pm-nr" : "") }, ...kids));
+  const here = (at, n = null) => S.dlg && S.dlg.at === at && (n == null || S.dlg.n === n) ? dialog() : null;
 
   // ------------------------------------------------------------------ drawing
   function render() {
     const L = t(), on = !!S.emu, k = S.tab, items = list(), sum = root.querySelector("summary");
     if (sum) sum.textContent = L.title;
+    const focus = document.activeElement && body.contains(document.activeElement) ? document.activeElement.getAttribute("data-k") : null;
+    const live = (at) => (S.at === at || (at === "top" && !placed())) ? liveBlock() : null;
     body.replaceChildren(...[
-      h("div", { class: "pm-bar" },
+      h("div", { class: "pm-top" },
         h("div", { class: "pm-tabs", role: "tablist" },
-          ...["project", "preset"].map((x) => h("button", { type: "button", "aria-pressed": String(k === x), disabled: S.busy, onclick: () => { S.tab = x; S.sel = null; S.dlg = null; run(() => refresh()); } }, x === "project" ? L.projects : L.presets))),
-        h("small", {}, h("b", {}, L.emu + ": "), on ? (S.emu.version || "…") : L.off),
-        midi ? h("small", {}, h("b", {}, D + ": "), S.hw ? S.hwInfo : L.notConn) : null,
-        midi ? btn(S.hw ? L.reconnect : L.connect(D), () => run(() => connect(!!S.hw)), { off: !on, act: "connect" }) : null,
-        btn(L.refresh, () => run(() => refresh(true)), { off: !on, act: "refresh" }),
-        btn(lang === "es" ? "EN" : "ES", () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("jiant-emu-lang", lang); } catch {} render(); }, { act: "lang" })),
-      !midi ? h("p", {}, h("small", {}, L.noMidi(D))) : null,
-      S.unavailable ? h("p", { class: "msg bad" }, L.unavailable) : null,
+          ...["project", "preset"].map((x) => h("button", { type: "button", role: "tab", "aria-pressed": String(k === x), "aria-selected": String(k === x), disabled: S.busy, "data-tab": x,
+            onclick: () => { if (S.tab === x) return; S.tab = x; S.sel = null; S.dlg = null; S.msg = ""; run(() => refresh()); } }, x === "project" ? L.projects : L.presets))),
+        h("div", { class: "pm-tools" },
+          midi ? btn(S.hw ? L.reconnect : L.connect(D), () => run(() => connect(!!S.hw), "top"), { off: !on, act: "connect" }) : null,
+          btn(L.refresh, () => run(() => refresh(true), "top"), { off: !on, act: "refresh" }),
+          btn(lang === "es" ? "EN" : "ES", () => { lang = lang === "es" ? "en" : "es"; try { localStorage.setItem("jiant-emu-lang", lang); } catch {} render(); }, { act: "lang", aria: lang === "es" ? "English" : "Español" }))),
+      h("div", { class: "pm-st" },
+        h("span", { class: on ? "on" : "" }, h("i"), L.emu, " ", h("b", {}, on ? (S.emu.version || "…") : L.off)),
+        midi ? h("span", { class: S.hw ? "on" : "", "data-hw": "" }, h("i"), D, " ", h("b", {}, S.hw ? S.hwInfo : L.notConn)) : null),
+      !midi ? h("p", { class: "pm-note" }, L.noMidi(D)) : null,
+      S.unavailable ? h("p", { class: "pm-note bad" }, L.unavailable) : null,
+      items && !S.unavailable ? h("p", { class: "pm-note" }, L.tap(k === "project" ? L.kProject : L.kPreset)) : null,
+      here("top"),
+      live("top"),
       k === "preset" && items ? bankBar() : null,
-      S.dlg ? dialog() : null,
+      items ? h("ul", { class: "pm-list" + (S.busy ? " busy" : ""), "data-kind": k }, items.map(row)) : null,
+      h("p", { class: "pm-foot" }, L.help(D, adapter.kinds.project.ext))].filter(Boolean));
+    if (focus) { const e = body.querySelector(`[data-k="${focus.replace(/["\\]/g, "")}"]`); if (e && !e.disabled) e.focus({ preventScroll: true }); }
+    if (S.dlg && S.dlg !== S.shown) { S.shown = S.dlg; const d = body.querySelector(".pm-dlg"); if (d && d.scrollIntoView) requestAnimationFrame(() => d.scrollIntoView({ block: "nearest" })); }
+  }
+  /* where the progress and the last message go: inside the open row they came from, under the bank bar, or on top */
+  const placed = () => (typeof S.at === "number" && S.sel === S.at && list()) || (S.at === "bank" && S.tab === "preset" && list());
+  function liveBlock() {
+    if (!S.progress && !S.msg) return null;
+    return h("div", { class: "pm-live" },
       S.progress ? h("progress", { max: 100, value: S.progress.v }) : null,
       S.progress?.text ? h("div", { class: "msg" }, S.progress.text) : null,
-      S.msg ? h("div", { class: "msg " + S.kind, role: "status" }, S.msg) : null,
-      items ? h("ul", { class: "pm-list" }, items.map(row)) : null,
-      h("p", {}, h("small", {}, L.help(D, adapter.kinds.project.ext)))].filter(Boolean));
+      S.msg ? h("div", { class: "msg " + S.kind, role: "status" }, S.msg) : null);
+  }
+  function chips(it) {
+    if (!it.chips || !it.chips.length) return it.detail ? h("span", { class: "pm-meta" }, it.detail) : null;
+    return h("span", { class: "pm-chips", "aria-label": it.chips.filter((c) => c.on).map((c) => c.label).join(" ") || "—" },
+      it.chips.map((c) => h("i", { class: c.on ? "on" : null }, c.label)));
   }
   function row(it) {
-    const L = t(), k = S.tab, sel = S.sel === it.n, c = caps(S.emu);
-    const name = it.used ? (it.name || L.noName) : L.empty;
-    const pick = k === "preset" ? h("input", { type: "checkbox", checked: S.picked.has(it.n), disabled: !it.used || S.busy, "aria-label": `${L.bank} ${it.n + 1}`,
-      onclick: (e) => e.stopPropagation(), onchange: (e) => { e.target.checked ? S.picked.add(it.n) : S.picked.delete(it.n); render(); } }) : h("span");
-    const head = h("button", { type: "button", class: "pm-item", "aria-expanded": String(sel), "data-slot": it.n, onclick: () => { S.sel = sel ? null : it.n; S.dlg = null; render(); } },
-      pick, h("span", { class: "num" }, String(it.n + 1).padStart(2, "0")),
-      h("span", { class: "nm" + (it.used ? "" : " none") }, name, it.open ? h("span", { class: "tag" }, it.draft ? L.draft : L.open) : null),
-      h("span", { class: "meta" }, it.detail || ""));
-    if (!sel) return h("li", { class: "pm-row" }, head);
-    const empty = !it.used, n = it.n;
-    const acts = [
-      c.save ? btn(L.save, () => askName(k, n, it.name, "save"), { cls: "hot go", act: "save" }) : null,
-      c.load ? btn(L.load, () => run(() => doLoad(k, n)), { off: empty || (it.open && !it.draft), cls: "go", act: "load" }) : null,
-      c.rename ? btn(L.rename, () => askName(k, n, it.name, "rename"), { off: empty, act: "rename" }) : null,
-      c.copy ? btn(L.copy, () => askTarget(k, n, "copy"), { off: empty, act: "copy" }) : null,
-      c.move ? btn(L.move, () => askTarget(k, n, "move"), { off: empty || it.open, act: "move" }) : null,
-      c.remove ? btn(L.remove, () => askDelete(k, n), { off: empty || it.open, act: "remove" }) : null,
-      c.file ? btn(L.download, () => run(() => exportOne(k, n, false)), { off: empty, act: "download" }) : null,
-      c.file ? btn(L.share, () => run(() => exportOne(k, n, true)), { off: empty, act: "share" }) : null,
-      c.file ? btn(L.importF, () => pickFile(k, (f) => importOne(k, n, f)), { act: "import" }) : null,
-      midi && c.send ? btn(L.send(D), () => askHwTarget(k, n), { off: empty || !S.emu, act: "send" }) : null,
-      midi && c.send ? btn(L.get(D), () => askHwSource(k, n), { off: !S.emu, act: "get" }) : null,
-    ].filter(Boolean);
-    return h("li", { class: "pm-row sel" }, head, h("div", { class: "pm-acts" }, acts));
+    const L = t(), k = S.tab, sel = S.sel === it.n, n = it.n, empty = !it.used;
+    const cls = ["pm-row", sel && "sel", empty && "empty", it.open && "isopen", S.picked.has(n) && "picked"].filter(Boolean).join(" ");
+    const pick = k === "preset" ? h("label", { class: "pm-pick" + (it.used ? "" : " off"), "data-pick": n },
+      h("input", { type: "checkbox", checked: S.picked.has(n), disabled: !it.used || S.busy, "aria-label": `${L.bank} ${num(k, n)}`, "data-k": `pick:${n}`,
+        onchange: (e) => { e.target.checked ? S.picked.add(n) : S.picked.delete(n); render(); } })) : null;
+    const head = h("button", { type: "button", class: "pm-item", "aria-expanded": String(sel), "data-slot": n, "data-k": `slot:${n}`,
+      onclick: () => { S.sel = sel ? null : n; S.dlg = null; if (S.at !== "bank") S.msg = ""; render(); } },
+      h("span", { class: "pm-num" + (num(k, n).length > 1 ? " n2" : "") }, num(k, n)),
+      h("span", { class: "pm-info" },
+        h("span", { class: "pm-nm" }, empty ? L.empty : (it.name || L.noName)),
+        empty ? null : h("span", { class: "pm-sub" }, chips(it))),
+      it.open ? h("span", { class: "pm-tag" }, L.open) : null,
+      it.open && it.draft ? h("span", { class: "pm-tag gen" }, L.gen) : null,
+      h("span", { class: "pm-chev", "aria-hidden": "true" }, sel ? "–" : "+"));
+    const line = h("div", { class: "pm-line" }, pick, head);
+    if (!sel) return h("li", { class: cls }, line);
+    return h("li", { class: cls }, line, rowBody(it));
+  }
+  function rowBody(it) {
+    const L = t(), k = S.tab, n = it.n, c = caps(S.emu), empty = !it.used, out = [];
+    const dk = `${k}:${n}`, value = S.draft[dk] ?? (it.name || "");
+    const input = h("input", { type: "text", maxlength: String(nameMax(k)), value, placeholder: L.namePh, "aria-label": `${L.gName} ${what(k, n)}`,
+      autocapitalize: "characters", autocomplete: "off", spellcheck: "false", "data-field": "name", "data-k": `name:${n}`, disabled: S.busy || !S.emu,
+      oninput: (e) => { S.draft[dk] = e.target.value; },
+      onkeydown: (e) => { if (e.key === "Enter") { e.preventDefault(); (empty ? doSaveClick : doRenameClick)(); } } });
+    const typed = () => PM.cleanName(S.draft[dk] ?? input.value, nameMax(k));
+    const doSaveClick = () => askSave(k, n, typed());
+    const doRenameClick = () => run(async () => {
+      const v = typed();
+      if (!v && k === "preset") throw new PM.PMError("noName");
+      await adapter.rename(S.emu, k, n, v); delete S.draft[dk]; await refresh(); say(t().renamed(`${what(k, n)} “${v || t().noName}”`), "good");
+    });
+    out.push(live(n));
+    if (empty) {
+      out.push(h("p", { class: "pm-note" }, L.emptyHelp));
+      if (c.save) out.push(group(L.gName, input, btn(L.save, doSaveClick, { cls: "hot", act: "save", off: !S.emu })), here("now", n));
+      if (c.file) out.push(group(L.gFile, btn(L.importF, () => pickFile(k, (f) => importOne(k, n, f)), { cls: c.save ? null : "go", act: "import", off: !S.emu })), here("file", n));
+      if (midi && c.send) out.push(group(L.gHw(D), btn(L.get, () => askHwSource(k, n), { act: "get", off: !S.emu })), here("hw", n));
+      return h("div", { class: "pm-in" }, ...out.filter(Boolean));
+    }
+    if (c.load || c.save) {
+      out.push(group(L.gNow,
+        c.load ? btn(L.load, () => run(() => doLoad(k, n)), { off: it.open && !it.draft, cls: "go", act: "load" }) : null,
+        c.save ? btn(L.save, doSaveClick, { cls: "hot", act: "save" }) : null), here("now", n));
+    }
+    if (c.rename || c.save) out.push(group(L.gName, input, c.rename ? btn(L.saveName, doRenameClick, { act: "rename" }) : null));
+    if (c.file) {
+      const share = canShare();
+      out.push(group(L.gFile,
+        share ? btn(L.share, () => run(() => exportOne(k, n, true)), { cls: "go", act: "share" }) : null,
+        btn(L.download, () => run(() => exportOne(k, n, false)), { cls: share ? null : "go", act: "download" }),
+        btn(L.importF, () => pickFile(k, (f) => importOne(k, n, f)), { act: "import" })), here("file", n));
+    }
+    const tgt = (op) => list().filter((q) => q.n !== n).map((q) => btn(num(k, q.n), () => askTarget(k, n, q.n, op), {
+      cls: "pm-to" + (q.used ? " used" : "") + (S.dlg && S.dlg.at === op && S.dlg.n === n && S.dlg.to === q.n ? " pick" : ""), act: `${op}-to`, key: q.n,
+      off: k === "project" && q.open, title: q.used ? `${num(k, q.n)} · ${q.name || L.noName}` : `${num(k, q.n)} · ${L.empty}`,
+      aria: `${op === "copy" ? L.gCopy : L.gMove} ${num(k, q.n)}${q.used ? " · " + (q.name || L.noName) : ""}` }));
+    if (c.copy) out.push(group(L.gCopy, ...tgt("copy")), here("copy", n));
+    if (c.move && !it.open) out.push(group(L.gMove, ...tgt("move")), here("move", n));
+    if ((c.copy || c.move) && list().some((q) => q.used && q.n !== n)) out.push(h("p", { class: "pm-hint" }, L.usedHint));
+    if (midi && c.send) out.push(group(L.gHw(D), btn(L.send, () => askHwTarget(k, n), { act: "send", off: !S.emu }), btn(L.get, () => askHwSource(k, n), { act: "get", off: !S.emu })), here("hw", n));
+    if (c.remove) out.push(here("del", n), h("div", { class: "pm-del" }, btn(L.remove, () => askDelete(k, n), { cls: "danger", off: it.open, act: "remove" })));
+    return h("div", { class: "pm-in" }, ...out.filter(Boolean));
+    function live(at) { return S.at === at ? liveBlock() : null; }
   }
   function bankBar() {
-    const L = t(), n = S.picked.size, items = list();
-    return h("div", { class: "pm-bar bank" },
-      h("small", {}, h("b", {}, L.bank + ": "), L.selected(n)),
-      btn(L.all, () => { items.forEach((it) => it.used && S.picked.add(it.n)); render(); }, { act: "all" }),
-      btn(L.none, () => { S.picked.clear(); render(); }, { off: !n, act: "none" }),
-      btn(L.saveBank, () => run(() => exportBank(false)), { off: !n, act: "bank-download" }),
-      btn(L.shareBank, () => run(() => exportBank(true)), { off: !n, act: "bank-share" }),
-      btn(L.importBank, () => pickFile("bank", (f) => askBankImport(f)), { act: "bank-import" }),
-      midi ? btn(L.sendBank(D), () => askBankSend(), { off: !n, act: "bank-send" }) : null,
-      midi ? btn(L.getBank(D), () => run(askBankGet), { act: "bank-get" }) : null);
+    const L = t(), n = S.picked.size, items = list(), share = canShare();
+    return h("div", { class: "pm-bank" + (n ? " on" : ""), "data-bank": "" },
+      h("div", { class: "pm-head" }, h("b", {}, L.bank), h("span", {}, L.selected(n)),
+        btn(L.all, () => { items.forEach((it) => it.used && S.picked.add(it.n)); render(); }, { act: "all", off: !items.some((it) => it.used) }),
+        btn(L.none, () => { S.picked.clear(); render(); }, { off: !n, act: "none" })),
+      n ? null : h("p", { class: "pm-hint" }, L.bankHelp),
+      group(t().gFile,
+        btn(L.saveBank, () => run(() => exportBank(false), "bank"), { off: !n, cls: n && !share ? "go" : null, act: "bank-download" }),
+        share ? btn(L.shareBank, () => run(() => exportBank(true), "bank"), { off: !n, cls: n ? "go" : null, act: "bank-share" }) : null,
+        btn(L.importBank, () => pickFile("bank", (f) => askBankImport(f), "bank"), { act: "bank-import", off: !S.emu })),
+      midi ? group(L.gHw(D),
+        btn(L.sendBank(n || ""), () => askBankSend(), { off: !n || !S.emu, act: "bank-send" }),
+        btn(L.getBank, () => run(askBankGet, "bank"), { act: "bank-get", off: !S.emu })) : null,
+      here("bank"),
+      S.at === "bank" ? liveBlock() : null);
   }
 
-  // ------------------------------------------------------------------ the dialogs (one at a time, in the panel)
+  // ------------------------------------------------------------------ the questions (one at a time, where they were asked)
   function dialog() {
     const d = S.dlg, L = t();
-    const box = (...kids) => h("div", { class: "pm-dlg", role: "dialog" }, ...kids);
-    const cancel = btn(L.cancel, () => { S.dlg = null; render(); }, { act: "cancel" });
-    if (d.type === "name") {
-      const inp = h("input", { type: "text", maxlength: String(adapter.kinds[d.kind].nameMax || 12), value: d.value || "", "aria-label": L.nameQ(what(d.kind, d.n)), autocapitalize: "characters" });
-      const go = () => { const v = PM.cleanName(inp.value, adapter.kinds[d.kind].nameMax || 12); S.dlg = null; run(() => d.go(v)); };
-      inp.addEventListener("keydown", (e) => { if (e.key === "Enter") go(); });
-      setTimeout(() => inp.focus(), 0);
-      return box(h("div", {}, L.nameQ(what(d.kind, d.n))), h("div", { class: "pm-bar" }, inp, btn(L.ok, go, { cls: "go", act: "ok" }), cancel));
-    }
-    if (d.type === "target") {
-      const sel = h("select", { "aria-label": d.title }, d.slots.map((it) => h("option", { value: it.n }, `${String(it.n + 1).padStart(2, "0")} · ${it.used ? (it.name || L.noName) : L.empty}`)));
-      return box(h("div", {}, d.title), h("div", { class: "pm-bar" }, sel, btn(L.go, () => { const n = +sel.value; S.dlg = null; d.go(n); }, { cls: "go", act: "ok" }), cancel));
+    const close = () => { S.dlg = null; render(); };
+    const cancel = btn(L.cancel, close, { act: "cancel" });
+    const box = (cls, ...kids) => h("div", { class: "pm-dlg" + (cls ? " " + cls : ""), role: "dialog", "aria-label": d.title || d.text || "" }, ...kids);
+    if (d.type === "pick") {                             // a slot on the other side, numbered buttons with their names
+      const slots = d.slots.map((it) => btn([num(d.kind, it.n), h("span", {}, it.used ? (it.name || L.noName) : L.empty)], () => { S.dlg = null; d.go(it.n); },
+        { cls: "pm-to wide" + (it.used ? " used" : ""), act: "pick", key: it.n }));
+      return box("", h("p", {}, d.title), slots.length ? h("div", { class: "pm-r" }, ...slots) : h("p", { class: "pm-note" }, d.none || ""), h("div", { class: "pm-r" }, cancel));
     }
     if (d.type === "confirm") {
-      const keep = d.canKeep ? h("input", { type: "checkbox", checked: !!d.keep, onchange: (e) => { d.keep = e.target.checked; } }) : null;
-      return box(h("div", {}, d.text), d.items?.length ? h("ul", {}, d.items.map((x) => h("li", {}, x))) : null,
-        keep ? h("label", {}, keep, " " + L.keepCopy) : null,
-        h("div", { class: "pm-bar" }, btn(d.goLabel || L.replace, () => { S.dlg = null; run(() => d.go(!!d.keep)); }, { cls: "hot go", act: "ok" }), cancel));
+      const keep = d.canKeep ? h("label", { class: "pm-chk" }, h("input", { type: "checkbox", checked: !!d.keep, "data-act": "keep", onchange: (e) => { d.keep = e.target.checked; } }), L.keepCopy) : null;
+      const go = btn(d.goLabel || L.replace, () => { S.dlg = null; run(() => d.go(!!d.keep), d.where ?? S.sel); }, { cls: d.danger ? "danger hot" : "hot", act: "ok" });
+      return box(d.danger ? "bad" : "", h("p", {}, d.text), d.items?.length ? h("ul", {}, d.items.map((x) => h("li", {}, x))) : null, keep, h("div", { class: "pm-r" }, go, cancel));
     }
     if (d.type === "map") {                              // which presets go where: [{ src, name }] -> a target each
-      const targets = d.targets, opts = (cur) => [h("option", { value: -1, selected: cur < 0 }, L.leaveOut),
-        ...targets.map((it) => h("option", { value: it.n, selected: it.n === cur }, `${L.into} ${String(it.n + 1).padStart(2, "0")} · ${it.used ? L.replaces(it.name || L.noName) : L.free}`))];
-      return box(h("div", {}, d.title),
-        h("div", { class: "pm-map" }, d.rows.flatMap((r) => [h("span", { class: "num" }, String(r.src + 1).padStart(2, "0")), h("b", {}, r.name),
-          h("select", { "aria-label": r.name, "data-src": r.src, onchange: (e) => { d.choice[r.src] = +e.target.value; } }, opts(d.choice[r.src]))])),
-        h("div", { class: "pm-bar" }, btn(L.go, () => { const c = { ...d.choice }; S.dlg = null; run(() => d.go(c)); }, { cls: "hot go", act: "ok" }), cancel));
+      const targets = d.targets, chosen = d.rows.map((r) => d.choice[r.src] ?? -1), count = new Map();
+      for (const v of chosen) if (v >= 0) count.set(v, (count.get(v) || 0) + 1);
+      const twice = [...count].find(([, c]) => c > 1);
+      const set = (f) => { for (const r of d.rows) d.choice[r.src] = f(r); render(); };
+      const freeFill = () => { const free = targets.filter((x) => !x.used).map((x) => x.n); set(() => free.length ? free.shift() : -1); };
+      const rows = d.rows.map((r) => {
+        const cur = d.choice[r.src] ?? -1, tg = targets[cur], dup = cur >= 0 && count.get(cur) > 1;
+        const note = cur < 0 ? L.left : dup ? L.err.twice(num("preset", cur)) : tg && tg.used ? L.replaces(tg.name || L.noName) : L.freeSlot;
+        return h("div", { class: "pm-mr" + (cur < 0 ? " out" : dup ? " twice" : tg && tg.used ? " rep" : ""), "data-row": r.src },
+          h("span", { class: "pm-num" }, num("preset", r.src)), h("b", {}, r.name || L.noName),
+          h("select", { "aria-label": `${num("preset", r.src)} ${r.name}`, "data-src": r.src, "data-k": `map:${r.src}`, onchange: (e) => { d.choice[r.src] = +e.target.value; render(); } },
+            h("option", { value: -1, selected: cur < 0 }, L.leaveOut),
+            ...targets.map((it) => h("option", { value: it.n, selected: it.n === cur }, `${L.into} ${num("preset", it.n)} · ${it.used ? "“" + (it.name || L.noName) + "”" : L.freeSlot}`))),
+          h("small", {}, note));
+      });
+      const n = chosen.filter((v) => v >= 0).length;
+      return box("", h("p", {}, d.title),
+        h("div", { class: "pm-r" }, btn(L.same, () => set((r) => r.src), { act: "map-same" }), btn(L.free, freeFill, { act: "map-free" }), btn(L.leaveAll, () => set(() => -1), { act: "map-none" })),
+        h("div", { class: "pm-map" }, rows),
+        twice ? h("p", { class: "pm-note bad" }, L.err.twice(num("preset", twice[0]))) : null,
+        h("div", { class: "pm-r" }, btn(`${L.go} · ${L.nChosen(n)}`, () => { const c = { ...d.choice }; S.dlg = null; run(() => d.go(c), "bank"); }, { cls: "hot", act: "ok", off: !!twice || !n }), cancel));
     }
     if (d.type === "share") {
-      return box(h("div", {}, L.shareReady, " ", h("b", {}, d.file.name)),
-        h("div", { class: "pm-bar" }, btn(L.shareNow, () => { S.dlg = null; share(d.file, true).then(() => say(t().shared(d.file.name), "good"), () => {}); }, { cls: "hot go", act: "ok" }),
+      return box("", h("p", {}, L.shareReady, " ", h("b", {}, d.file.name)),
+        h("div", { class: "pm-r" }, btn(L.shareNow, () => { S.dlg = null; share(d.file, true).then(() => say(t().shared(d.file.name), "good"), () => {}); }, { cls: "hot", act: "ok" }),
           btn(L.download, () => { S.dlg = null; download(d.file); say(t().downloaded(d.file.name), "good"); }, { act: "download" }), cancel));
     }
     return null;
   }
-  function askName(kind, n, value, op) {
-    S.dlg = { type: "name", kind, n, value, go: async (v) => {
-      const items = list(), it = items && items[n];
-      if (op === "rename") { if (!v && kind === "preset") throw new PM.PMError("noName"); await adapter.rename(S.emu, kind, n, v); await refresh(); say(t().renamed(`${what(kind, n)} “${v}”`), "good"); return; }
-      if (it && it.used && !it.open) {                   // (saving over another project: asked first)
-        S.dlg = { type: "confirm", text: t().confirmQ(t().onEmu), items: [`${what(kind, n)} “${it.name || t().noName}”`], canKeep: true, keep: false,
-                  go: async (keep) => { if (keep) await exportOne(kind, n, false); await doSave(kind, n, v); } };
-        render(); return;
-      }
-      await doSave(kind, n, v);
-    } };
-    render();
+  const ask = (q) => { S.dlg = q; S.msg = ""; render(); };
+  /* "this replaces": the question in the group it came from, with the copy first (keep) */
+  const askReplace = (at, n, where, items, go, opt = {}) => ask({ type: "confirm", at, n, to: opt.to, text: t().confirmQ(where), items, canKeep: true, keep: !!opt.keep, go, where: opt.where });
+  const label = (kind, it) => `${what(kind, it.n)} “${it.name || t().noName}”`;
+
+  function askSave(kind, n, v) {
+    const it = list()[n], go = async (keep) => { if (keep) await exportOne(kind, n, false); await doSave(kind, n, v); };
+    if (it && it.used && !it.open) askReplace("now", n, t().onEmu, [label(kind, it)], go);   // (saving over another one: asked first)
+    else run(() => go(false));
   }
-  async function doSave(kind, n, v) { await adapter.save(S.emu, kind, n, v); await refresh(); say(t().saved(`${what(kind, n)}${v ? " “" + v + "”" : ""}`), "good"); }
+  async function doSave(kind, n, v) { await adapter.save(S.emu, kind, n, v); delete S.draft[`${kind}:${n}`]; await refresh(); say(t().saved(`${what(kind, n)}${v ? " “" + v + "”" : ""}`), "good"); }
   async function doLoad(kind, n) { await adapter.load(S.emu, kind, n); await refresh(); say(t().loaded(what(kind, n)), "good"); }
-  function askTarget(kind, n, op) {
-    const L = t(), items = list();
-    const slots = items.filter((it) => it.n !== n && !(kind === "project" && it.open));
-    S.dlg = { type: "target", title: L.targetQ(what(kind, n), L.onEmu), slots, go: (to) => {
-      const it = items[to], go = async (keep) => {
-        if (keep) await exportOne(kind, to, false);
-        await (op === "move" ? adapter.move(S.emu, kind, n, to) : adapter.copy(S.emu, kind, n, to));
-        await refresh(); S.sel = to;
-        say((op === "move" ? L.moved : L.copied)(what(kind, n), what(kind, to)), "good");
-      };
-      if (it.used) { S.dlg = { type: "confirm", text: L.confirmQ(L.onEmu), items: [`${what(kind, to)} “${it.name || L.noName}”`], canKeep: true, keep: false, go }; render(); }
-      else run(() => go(false));
-    } };
-    render();
+  function askTarget(kind, n, to, op) {
+    const L = t(), it = list()[to], go = async (keep) => {
+      if (keep) await exportOne(kind, to, false);
+      await (op === "move" ? adapter.move(S.emu, kind, n, to) : adapter.copy(S.emu, kind, n, to));
+      await refresh(); S.sel = to; S.at = to;
+      say((op === "move" ? L.moved : L.copied)(what(kind, n), what(kind, to)), "good");
+    };
+    if (it.used) askReplace(op, n, L.onEmu, [label(kind, it)], go, { to });
+    else run(() => go(false));
   }
   function askDelete(kind, n) {
-    S.dlg = { type: "confirm", text: t().delQ(`${what(kind, n)} “${list()[n].name || t().noName}”`), goLabel: t().remove, canKeep: true, keep: false,
-              go: async (keep) => { if (keep) await exportOne(kind, n, false); await adapter.remove(S.emu, kind, n); await refresh(); S.sel = null; say(t().removed(what(kind, n)), "good"); } };
-    render();
+    ask({ type: "confirm", at: "del", n, text: t().delQ(label(kind, list()[n])), goLabel: t().remove, danger: true, canKeep: true, keep: false,
+          go: async (keep) => { if (keep) await exportOne(kind, n, false); await adapter.remove(S.emu, kind, n); await refresh(); say(t().removed(what(kind, n)), "good"); } });
   }
 
   // ------------------------------------------------------------------ files
@@ -318,7 +491,7 @@ export function mountPM(root, adapter, opt = {}) {
     try { await navigator.share({ files: [file], title: file.name }); return "share"; }
     catch (e) {
       if (e && e.name === "AbortError") throw e;
-      if (!tapped && e && e.name === "NotAllowedError") { S.dlg = { type: "share", file }; render(); throw e; }
+      if (!tapped && e && e.name === "NotAllowedError") { S.dlg = { type: "share", at: "top", file }; render(); throw e; }
       download(file); return "download";
     }
   }
@@ -332,7 +505,14 @@ export function mountPM(root, adapter, opt = {}) {
     S.progress = null;
     await deliver(textFile(PM.fileName(adapter, kind, n, obj.name || it?.name), obj), viaShare);
   }
-  function pickFile(kind, fn) {
+  /* the presets a bank write replaces, as one bank file first (side: where they are) */
+  async function keepBank(side, slots) {
+    const entries = await adapter.presets(side, slots);
+    if (!entries.length) return;
+    const bank = PM.makeBank(adapter, adapter.firmware(side), "BEFORE", entries);
+    await deliver(textFile(PM.fileName(adapter, "bank", 0, "before"), bank), false);
+  }
+  function pickFile(kind, fn, at = S.sel) {
     fileIn.accept = ios() ? "" : (adapter.kinds[kind].accept || "");
     fileIn.onchange = () => {
       const f = fileIn.files && fileIn.files[0];
@@ -342,7 +522,7 @@ export function mountPM(root, adapter, opt = {}) {
         if (f.size > 4e6) throw new PM.PMError("file", "too large");
         const p = PM.parseFile(adapter, await f.text(), kind);
         await fn(p.file);
-      });
+      }, at);
     };
     fileIn.click();
   }
@@ -353,7 +533,7 @@ export function mountPM(root, adapter, opt = {}) {
       S.progress = null; await refresh();
       say(t().imported(what(kind, n)), "good");
     };
-    if (it && it.used) { S.dlg = { type: "confirm", text: t().confirmQ(t().onEmu), items: [`${what(kind, n)} “${it.name || t().noName}” → “${file.name || "?"}”`], canKeep: true, keep: false, go }; render(); }
+    if (it && it.used) askReplace("file", n, t().onEmu, [`${label(kind, it)} → “${file.name || "?"}”`], go);
     else await go(false);
   }
   async function exportBank(viaShare) {
@@ -362,12 +542,24 @@ export function mountPM(root, adapter, opt = {}) {
     const bank = PM.makeBank(adapter, adapter.firmware(S.emu), name || "BANK", entries);
     await deliver(textFile(PM.fileName(adapter, "bank", 0, name), bank), viaShare);
   }
+  /* a bank's map answered: what it replaces asked first (with the copy), then written */
+  function bankWrite(pairs, dstList, where, keepDefault, write) {
+    const rep = PM.replaced(dstList, pairs.map(([, to]) => to));
+    if (!rep.length) return write(false);
+    askReplace("bank", null, where, rep.map((r) => `${what("preset", r.n)} “${r.name || t().noName}”`), write, { keep: keepDefault, where: "bank" });
+  }
   function askBankImport(bank) {
-    const L = t(), choice = Object.fromEntries(bank.presets.map((e) => [e.slot, e.slot]));
-    S.dlg = { type: "map", title: L.bankQ(bank.presets.length, bank.name), rows: bank.presets.map((e) => ({ src: e.slot, name: e.name })), targets: list(), choice,
-              go: async (c) => { const plan = PM.bankPlan(bank, c); await adapter.putPresets(S.emu, plan, progress()); S.progress = null; await refresh();
-                                 say(L.bankDone(plan.length, L.onEmu), "good"); } };
-    render();
+    const L = t();
+    ask({ type: "map", at: "bank", title: L.bankQ(bank.presets.length, bank.name), rows: bank.presets.map((e) => ({ src: e.slot, name: e.name })), targets: list(),
+          choice: Object.fromEntries(bank.presets.map((e) => [e.slot, e.slot])),
+          go: async (c) => {
+            const plan = PM.bankPlan(bank, c);
+            return bankWrite(plan.map((p) => [p.entry.slot, p.to]), list(), L.onEmu, false, async (keep) => {
+              if (keep) await keepBank(S.emu, plan.map((p) => p.to));
+              await adapter.putPresets(S.emu, plan, progress()); S.progress = null; await refresh();
+              say(L.bankDone(plan.length, L.onEmu), "good");
+            });
+          } });
   }
 
   // ------------------------------------------------------------------ the hardware (Web MIDI)
@@ -386,58 +578,61 @@ export function mountPM(root, adapter, opt = {}) {
     await run(async () => {
       await ensureHw();
       const L = t(), targets = await hwList(kind);
-      S.dlg = { type: "target", title: L.targetQ(what(kind, n), L.onHw(D)), slots: targets, go: (to) => {   // (any slot: the backup objects reach the open one too)
+      S.dlg = { type: "pick", at: "hw", n, kind, title: L.toQ(what(kind, n), L.onHw(D)), slots: targets, go: (to) => {   // (any slot: the backup objects reach the open one too)
         const it = targets[to], go = async (keep) => {
           if (keep) await deliver(textFile(PM.fileName(adapter, kind, to, it.name), await adapter.exportItem(S.hw, kind, to, progress())), false);
           await adapter.send(S.emu, S.hw, kind, n, to, progress()); S.progress = null; await hwList(kind);
           say(L.sent(`${what(kind, n)} → ${what(kind, to)}`, D), "good");
         };
-        S.dlg = { type: "confirm", text: it.used ? L.confirmQ(L.onHw(D)) : L.targetQ(what(kind, n), L.onHw(D)), items: [`${what(kind, to)}${it.used ? " “" + (it.name || L.noName) + "”" : " " + L.empty}`],
-                  canKeep: it.used, keep: it.used, goLabel: it.used ? L.replace : L.go, go };
-        render();
+        ask({ type: "confirm", at: "hw", n, text: it.used ? L.confirmQ(L.onHw(D)) : L.toQ(what(kind, n), L.onHw(D)), items: [`${what(kind, to)}${it.used ? " “" + (it.name || L.noName) + "”" : " · " + L.empty}`],
+              canKeep: it.used, keep: it.used, goLabel: it.used ? L.replace : L.go, go });
       } };
-      render();
-    });
+    }, n);
   }
   async function askHwSource(kind, n) {
     await run(async () => {
       await ensureHw();
       const L = t(), sources = (await hwList(kind)).filter((it) => it.used);
-      S.dlg = { type: "target", title: L.fromQ(D), slots: sources, go: (from) => {
+      S.dlg = { type: "pick", at: "hw", n, kind, title: L.fromQ(D, what(kind, n)), none: L.noneThere(D), slots: sources, go: (from) => {
         const it = list()[n], go = async (keep) => {
           if (keep) await exportOne(kind, n, false);
           await adapter.send(S.hw, S.emu, kind, from, n, progress()); S.progress = null; await refresh();
           say(L.got(what(kind, n)), "good");
         };
-        if (it.used) { S.dlg = { type: "confirm", text: L.confirmQ(L.onEmu), items: [`${what(kind, n)} “${it.name || L.noName}”`], canKeep: true, keep: false, go }; render(); }
-        else run(() => go(false));
+        if (it.used) askReplace("hw", n, L.onEmu, [label(kind, it)], go);
+        else run(() => go(false), n);
       } };
-      render();
-    });
+    }, n);
   }
   function askBankSend() {
     run(async () => {
       await ensureHw();
       const L = t(), targets = await hwList("preset"), mine = list(), slots = [...S.picked].sort((a, b) => a - b);
-      S.dlg = { type: "map", title: L.sendBank(D), rows: slots.map((k) => ({ src: k, name: mine[k].name })), targets, choice: Object.fromEntries(slots.map((k) => [k, k])),
+      S.dlg = { type: "map", at: "bank", title: L.bankSendQ(D, slots.length), rows: slots.map((k) => ({ src: k, name: mine[k].name })), targets, choice: Object.fromEntries(slots.map((k) => [k, k])),
                 go: async (c) => {
                   const pairs = slots.map((k) => [k, c[k] ?? -1]).filter(([, to]) => to >= 0);
                   if (new Set(pairs.map(([, to]) => to)).size !== pairs.length) throw new PM.PMError("twice", "");
-                  await adapter.sendPresets(S.emu, S.hw, pairs, progress()); S.progress = null; await hwList("preset");
-                  say(L.bankDone(pairs.length, L.onHw(D)), "good");
+                  return bankWrite(pairs, targets, L.onHw(D), true, async (keep) => {
+                    if (keep) await keepBank(S.hw, pairs.map(([, to]) => to));
+                    await adapter.sendPresets(S.emu, S.hw, pairs, progress()); S.progress = null; await hwList("preset");
+                    say(L.bankDone(pairs.length, L.onHw(D)), "good");
+                  });
                 } };
-      render();
-    });
+    }, "bank");
   }
   async function askBankGet() {
     await ensureHw();
     const L = t(), sources = (await hwList("preset")).filter((it) => it.used);
-    S.dlg = { type: "map", title: L.getBank(D), rows: sources.map((it) => ({ src: it.n, name: it.name })), targets: list(), choice: Object.fromEntries(sources.map((it) => [it.n, it.n])),
+    if (!sources.length) { say(L.noneThere(D)); return; }
+    S.dlg = { type: "map", at: "bank", title: L.bankGetQ(D, sources.length), rows: sources.map((it) => ({ src: it.n, name: it.name })), targets: list(), choice: Object.fromEntries(sources.map((it) => [it.n, it.n])),
               go: async (c) => {
                 const pairs = sources.map((it) => [it.n, c[it.n] ?? -1]).filter(([, to]) => to >= 0);
                 if (new Set(pairs.map(([, to]) => to)).size !== pairs.length) throw new PM.PMError("twice", "");
-                await adapter.sendPresets(S.hw, S.emu, pairs, progress()); S.progress = null; await refresh();
-                say(L.bankDone(pairs.length, L.onEmu), "good");
+                return bankWrite(pairs, list(), L.onEmu, false, async (keep) => {
+                  if (keep) await keepBank(S.emu, pairs.map(([, to]) => to));
+                  await adapter.sendPresets(S.hw, S.emu, pairs, progress()); S.progress = null; await refresh();
+                  say(L.bankDone(pairs.length, L.onEmu), "good");
+                });
               } };
   }
 
@@ -455,9 +650,10 @@ export function mountPM(root, adapter, opt = {}) {
     if (/timed out|no reply/i.test(e?.message || "")) return E.noreply;
     return E.other(e?.message || String(e));
   }
-  async function run(fn) {
+  /* one thing at a time; at: where its progress and message show (a row's n, "bank", "top") */
+  async function run(fn, at = S.sel ?? "top") {
     if (S.busy) { say(t().err.busy, "bad"); return; }
-    S.busy = true; S.msg = ""; render();
+    S.busy = true; S.msg = ""; S.at = at; render();
     try { await fn(); }
     catch (e) {
       S.progress = null;
@@ -471,6 +667,7 @@ export function mountPM(root, adapter, opt = {}) {
     try {
       for (const k of force ? ["project", "preset"] : [S.tab]) S.lists[k] = await adapter.list(S.emu, k);
       S.unavailable = false;
+      for (const k of [...S.picked]) if (!S.lists.preset?.[k]?.used) S.picked.delete(k);
     } catch (e) {
       if (!S.lists[S.tab]) { S.unavailable = true; console.warn("JIANT project manager:", e); }
       else throw e;
@@ -479,19 +676,19 @@ export function mountPM(root, adapter, opt = {}) {
     render();
   }
 
-  root.addEventListener("toggle", () => { if (root.open) run(() => refresh()); });
+  root.addEventListener("toggle", () => { if (root.open) run(() => refresh(), "top"); });
   render();
-  if (root.open) run(() => refresh());
+  if (root.open) run(() => refresh(), "top");
   return {
     attach(node) {
       const ch = new MessageChannel();
       S.emu = adapter.emuSide(ch.port1);
       node.port.postMessage({ type: "edport", port: ch.port2 }, [ch.port2]);
       S.lists = {}; S.unavailable = false;
-      setTimeout(() => run(() => refresh()), 250);
+      setTimeout(() => run(() => refresh(), "top"), 250);
     },
     /* the emulator off (another device chosen): nothing listed until the next attach */
-    detach() { S.emu = null; S.lists = {}; S.sel = null; S.dlg = null; S.msg = ""; S.unavailable = false; render(); },
+    detach() { S.emu = null; S.lists = {}; S.sel = null; S.dlg = null; S.msg = ""; S.unavailable = false; S.picked.clear(); render(); },
     state: S, render, refresh,
   };
 }
