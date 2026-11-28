@@ -266,6 +266,8 @@ jobs:
           cp web/fm1pkg.js web/fm1ota.js build/pages/studio/smk37/
           cp -r LICENSE LICENSES LICENSING.md build/pages/studio/smk37/
           cp -r web/studio/img build/pages/studio/img
+          # (videos) the presentation videos: Studio's home and the front page play them from here
+          if [ -d web/studio/video ]; then cp -r web/studio/video build/pages/studio/video; fi
           # (studio) FM-1 Rescue's builder and base firmware for Studio's Rescue tab; its own page at rescue/
           mkdir -p build/pages/studio/rescue/base build/pages/rescue
           cp rescue/builder.js build/pages/studio/rescue/ && cp rescue/base/*.uf2 build/pages/studio/rescue/base/
