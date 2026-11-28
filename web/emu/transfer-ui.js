@@ -242,7 +242,7 @@ export function mountTransfer(root, opt = {}) {
     S.fm1 = S.info = S.fm1Cat = null;
     try { S.access = await navigator.requestMIDIAccess({ sysex: true }); }
     catch (e) { throw new X.XferError("denied", e?.message); }
-    const c = await X.connectFM1(S.access);
+    const c = await X.sharedFM1(S.access, { fresh: true });   // (pm: the link the Project Manager uses too)
     S.fm1 = c.side; S.info = c.info; S.link = c.link;
     S.access.onstatechange = (ev) => {
       const p = ev.port;

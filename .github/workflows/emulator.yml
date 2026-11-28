@@ -49,6 +49,12 @@ jobs:
               cp web/emu/transfer-api.h /tmp/emusrc/web/emu/transfer-api.h
               cat web/emu/transfer-api.h >> /tmp/emusrc/web/emu/felucca_web.c
             fi
+            # (pm) the Project Manager's SAVE / LOAD of a project (the device's own SAVE > PROJECT, song_save_as), either
+            # edition; a pin from before the project library (no song_save_as) builds without it (the panel says so)
+            if grep -q "int song_save_as" /tmp/emusrc/firmware/src/song_save.c 2>/dev/null; then
+              cp web/emu/pm-api.h /tmp/emusrc/web/emu/pm-api.h
+              cat web/emu/pm-api.h >> /tmp/emusrc/web/emu/felucca_web.c
+            fi
             # (V10.8.72) the pin is the public release (web/STABLE): no "(preview)" mark, and its SOURCE_COMMIT
             PV=1; [ "$P" = "$(tr -d ' \n' < web/STABLE)" ] && PV=0
             if (cd /tmp/emusrc && python3 -c "import sys; sys.path.insert(0, 'tools'); import build; build.generate()" \
@@ -74,7 +80,7 @@ jobs:
           target.write_text(shell)
           shutil.copy("web/emu/worklet.js", "build/emu/worklet.js")
           shutil.copy("web/emu/devices.html", "build/emu/devices.html")   # (ports) every device's panel, one page
-          for f in ("transfer.js", "transfer-ui.js", "../fm1backup.js"):   # (emu-transfer) the FM-1 panel
+          for f in ("transfer.js", "transfer-ui.js", "../fm1backup.js", "pm.js", "pm-fm.js", "pm-ui.js"):   # (emu-transfer) the FM-1 panel; (pm) the Project Manager
               shutil.copy("web/emu/" + f, "build/emu/" + Path(f).name)
           PY
           if [ "$E" = ADDITIVE ]; then
@@ -239,7 +245,7 @@ jobs:
         run: |
           mkdir -p build/pages/emu
           # (ports) devices.html beside what it loads (worklet.js, felucca.wasm, felucca_hp.wasm, fonts, index.html)
-          for f in index.html worklet.js fm1backup.js transfer.js transfer-ui.js felucca.wasm devices.html felucca_hp.wasm fonts SOURCE_COMMIT; do
+          for f in index.html worklet.js fm1backup.js transfer.js transfer-ui.js pm.js pm-fm.js pm-ui.js felucca.wasm devices.html felucca_hp.wasm fonts SOURCE_COMMIT; do
             if [ -e "build/emu/$f" ]; then mv "build/emu/$f" build/pages/emu/; fi
           done
           # (the owner: "the public emulator with the version picker too") the public pin's page over emu-v's versions

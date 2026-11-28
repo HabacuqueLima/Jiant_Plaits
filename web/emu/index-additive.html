@@ -96,6 +96,7 @@ footer small { font-size: 11px; opacity: .8; }
 </p>
 
 
+<details class="stems" id="pm"><summary>Project manager</summary></details>
 <details class="stems" id="xfer"><summary>FM-1 ⇄ emulator</summary></details>
 
 <p class="kofi" style="border-left:3px solid #ec6e50;padding:4px 0 4px 12px">If you resonate with my work, consider supporting me on <a href="https://ko-fi.com/juanjiant" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Ko-fi</a> (in Argentina: <a href="https://cafecito.app/juanjiant" target="_blank" rel="noopener" style="color:inherit;font-weight:600">Cafecito</a>). Thanks for all the good energy, hope you enjoy this little beast 🫶✨🎹</p>
@@ -514,6 +515,18 @@ let xfer = null;
 import("./transfer-ui.js").then((m) => { xfer = m.mountTransfer(document.getElementById("xfer")); if (node) xfer.attach(node); },
                                 (e) => console.warn("JIANT: the FM-1 panel did not load", e));
 
+// ------------------------------------------------------------------ the Project Manager (pm-ui.js with JIANT FM's adapter, pm-fm.js):
+// the projects and user presets saved, loaded, renamed, kept as files, sent to the FM-1; imported when first opened (closed,
+// nothing of it is loaded or run)
+const pmBox = document.getElementById("pm");
+let pmPanel = null;
+pmBox.addEventListener("toggle", () => {
+  if (!pmBox.open || pmPanel) return;
+  pmPanel = Promise.all([import("./pm-ui.js"), import("./pm-fm.js")])
+    .then(([ui, fm]) => { const p = ui.mountPM(pmBox, fm.fmAdapter); if (node) p.attach(node); return p; })
+    .catch((e) => { pmPanel = null; console.warn("JIANT: the project manager did not load", e); return null; });
+});
+
 // ------------------------------------------------------------------ switching on
 const status = document.getElementById("status");
 const say = (t) => { status.textContent = t; status.hidden = !t; };
@@ -569,6 +582,7 @@ async function switchOn() {
     send({ type: "visible", on: !document.hidden });
     midiOn();
     xfer?.attach(node);
+    pmPanel?.then((p) => p?.attach(node));
   } catch (err) {
     node = null;
     go.disabled = false;

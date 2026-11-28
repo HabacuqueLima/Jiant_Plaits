@@ -62,12 +62,13 @@ export function parseInfo(a) {
 // ---------------------------------------------------------------------------------------------- the two sides
 /* A side: { kind: "emu" | "fm1", request([cmd, args], opt) -> reply body, version, slow }. The emulator's requests go
  * to edServe (worklet.js) through a MessagePort, or straight into the exports (node) */
-export function emuSideFromExports(ex, edServe, version = "") {
+export function emuSideFromExports(ex, edServe, version = "", pmServe = null) {
   return { kind: "emu", version, slow: 1, request: async ([cmd, args]) => {
     const r = edServe(ex, [cmd, ...args]);
     if (!r) throw new Error("Backup timed out (the emulator sent no reply)");
     return r;
-  } };
+  }, /* (pm) the Project Manager's SAVE / LOAD of a project (worklet.js pmServe, pm-api.h): [rc], [255] without them */
+  pm: async (op, n = 0, name = "") => (pmServe && pmServe(ex, { pm: op, n, name })) || [255] };
 }
 export function emuSideFromPort(port, timeout = 8000) {
   let seq = 0;
@@ -86,6 +87,12 @@ export function emuSideFromPort(port, timeout = 8000) {
     const s = ++seq, t = setTimeout(() => { waiting.delete(s); rej(new Error("Backup timed out (the emulator)")); }, timeout);
     waiting.set(s, { res, rej, t });
     port.postMessage({ seq: s, req: [cmd, ...args] });
+  });
+  /* (pm) the Project Manager's SAVE / LOAD of a project: { pm: op, n, name } on the same channel, its reply [rc] */
+  side.pm = (op, n = 0, name = "") => new Promise((res, rej) => {
+    const s = ++seq, t = setTimeout(() => { waiting.delete(s); rej(new Error("Backup timed out (the emulator)")); }, timeout);
+    waiting.set(s, { res, rej, t });
+    port.postMessage({ seq: s, pm: op, n, name });
   });
   return side;
 }
@@ -120,6 +127,20 @@ export async function connectFM1(access, opt = {}) {
     } catch (e) { link.close(); tried.push(c.name); }
   }
   throw new XferError("notfound", tried.join(", "));
+}
+/* (pm) one FM-1 link for the page: the FM-1 panel (transfer-ui.js) and the Project Manager (pm-ui.js) share it, so they
+ * never both own the port's input; its requests one after another. opt.fresh: a new one (Reconnect) */
+let sharedLink = null;
+export async function sharedFM1(access, opt = {}) {
+  const s = sharedLink;
+  if (!opt.fresh && s && !s.link.closed && s.link.input.state !== "disconnected" && s.link.output.state !== "disconnected") return s;
+  try { s?.link.close(); } catch (_) {}
+  sharedLink = null;
+  const c = await connectFM1(access, opt);
+  let queue = Promise.resolve();
+  const raw = c.side.request;
+  c.side.request = (r, o) => { const p = queue.then(() => raw(r, o)); queue = p.catch(() => {}); return p; };
+  return (sharedLink = c);
 }
 
 // ---------------------------------------------------------------------------------------------- reading
@@ -166,16 +187,16 @@ export function nameOf(tail) {
 // (up_fm6.c upf_t: magic "UPF6", ver 1, nslot 32, used bits, rsv, then 32 x {tag u32, 112 packed bytes})
 export const UP = { BANK: 8 + 16 * 192, REC: 192, MAGIC: 0x31425055, USED: 0xA5 };
 export const UPF = { SIZE: 16 + 32 * 116, ENT: 116, MAGIC: 0x36465055 };
-const le32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
-const put32 = (b, o, v) => { b[o] = v & 255; b[o + 1] = v >>> 8 & 255; b[o + 2] = v >>> 16 & 255; b[o + 3] = v >>> 24 & 255; };
+export const le32 = (b, o) => (b[o] | b[o + 1] << 8 | b[o + 2] << 16 | b[o + 3] << 24) >>> 0;
+export const put32 = (b, o, v) => { b[o] = v & 255; b[o + 1] = v >>> 8 & 255; b[o + 2] = v >>> 16 & 255; b[o + 3] = v >>> 24 & 255; };
 export function emptyBank() {
   const b = new Uint8Array(UP.BANK); put32(b, 0, UP.MAGIC); b[4] = UP.REC; b[5] = 0; b[6] = 16; b[7] = 0; return b;
 }
 export function emptyUpf() {
   const b = new Uint8Array(UPF.SIZE); put32(b, 0, UPF.MAGIC); b[4] = 1; b[6] = 32; return b;
 }
-const bankOk = (b) => b.length === UP.BANK && le32(b, 0) === UP.MAGIC && (b[4] | b[5] << 8) === UP.REC && (b[6] | b[7] << 8) === 16;
-const upfOk = (b) => b.length === UPF.SIZE && le32(b, 0) === UPF.MAGIC && (b[4] | b[5] << 8) === 1 && (b[6] | b[7] << 8) === 32;
+export const bankOk = (b) => b.length === UP.BANK && le32(b, 0) === UP.MAGIC && (b[4] | b[5] << 8) === UP.REC && (b[6] | b[7] << 8) === 16;
+export const upfOk = (b) => b.length === UPF.SIZE && le32(b, 0) === UPF.MAGIC && (b[4] | b[5] << 8) === 1 && (b[6] | b[7] << 8) === 32;
 /* a preset record (192 bytes) as the panel lists it, or null when the slot is empty (upreset.c up_valid, in short) */
 export function presetOf(rec, engines = []) {
   if (!rec || rec[0] !== UP.USED || !rec[1] || rec[1] > 5 || !rec[4]) return null;
@@ -316,6 +337,12 @@ export async function transfer(src, dst, job, onProgress = () => {}) {
   return writePlan(dst, plan, tick);
 }
 
+/* (pm) [id, bytes] pairs into dst as a job writes them: each verified by a new LIST (writePlan below) */
+export const writeObjects = (dst, plan, onProgress = () => {}) => {
+  let done = 0;
+  const total = plan.reduce((n, [, b]) => n + b.length, 0);
+  return writePlan(dst, plan, (n, phase) => { done += n; onProgress(Math.min(done, total), total, phase); });
+};
 /* the plan's objects into dst, then a LIST: each stored object's size and CRC as sent (ids 0 and 1 are not stored as
  * sent: the music playing is re-packed, the settings re-exported; the device checked them at the commit) */
 async function writePlan(dst, plan, tick) {

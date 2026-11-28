@@ -79,6 +79,21 @@ export function edServe(ex, req) {
   const n = ex.web_ed(req.length);
   return n ? Array.from(new Uint8Array(ex.memory.buffer, ex.web_ed_reply(), n)) : null;
 }
+/* (pm) the Project Manager's two device actions the editor protocol has no command for (pm-api.h): { pm: "save", n, name }
+ * (SAVE > PROJECT n of the music playing), { pm: "load", n } (PROJECT n opened), { pm: "cur" }: the reply [rc] (pm-api.h's
+ * codes; "cur": [the open project | 128 for a generator draft]), [255] when this build has neither */
+export function pmServe(ex, q) {
+  if (q.pm === "cur") return ex.web_pm_cur ? [ex.web_pm_cur() & 255] : ex.web_song_cur ? [ex.web_song_cur() & 127] : [255];
+  if (q.pm === "load") return ex.web_pm_load ? [ex.web_pm_load(q.n >>> 0)] : [255];
+  if (q.pm === "save") {
+    if (!ex.web_pm_save) return [255];
+    const nm = new Uint8Array(ex.memory.buffer, ex.web_pm_name(), 13), s = String(q.name || "").slice(0, 12);
+    nm.fill(0);
+    for (let i = 0; i < s.length; i++) nm[i] = s.charCodeAt(i) & 127;
+    return [ex.web_pm_save(q.n >>> 0)];
+  }
+  return [255];
+}
 /* (studio) the editor's replies and pushes waiting in the device (editor-api.h), each a whole F0..F7 message */
 export function sysexOut(ex) {
   const out = [];
@@ -197,7 +212,7 @@ if (typeof registerProcessor === "function") {
         port.onmessage = (e) => {
           const q = e.data || {}, x = this.ex;
           let reply = null, error = "";
-          try { reply = x ? edServe(x, q.req) : null; } catch (err) { error = String(err && err.message || err); }
+          try { reply = !x ? null : q.pm ? pmServe(x, q) : edServe(x, q.req); } catch (err) { error = String(err && err.message || err); }
           port.postMessage({ seq: q.seq, reply, error, version: x ? edVersion(x) : "" });
           if (x) this.sentDraws = -1;                   // (the screen after a restore, at once)
         };
