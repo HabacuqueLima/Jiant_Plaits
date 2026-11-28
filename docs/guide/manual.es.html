@@ -264,8 +264,8 @@ footer a{color:var(--dim)}
 <p class="lead">Todo JIANT FM en una página: cada botón, perilla y mensaje con el nombre que muestra el aparato. Si leés un solo capítulo, que sea <a href="#12-guardar-y-cargar">Guardar y cargar</a>.</p>
 <div class="bar"><a class="btn go" href="https://juanjiant-bit.github.io/JIANT/studio/">Abrir JIANT Studio</a><a class="btn" href="manual.html">English</a><a class="btn" href="whats-new-v10.8.21.es.html">Lo nuevo en V10.8.21</a><a class="btn" href="https://juanjiant-bit.github.io/JIANT/manual/">Manual interactivo</a><a class="btn" href="manual.es.html" download>Descargar</a></div></section>
 <h1 id="jiant-fm--manual-de-usuario">JIANT FM — Manual de usuario</h1>
-<p><strong>JIANT FM V10.8.72 para el M-VAVE FM-1</strong> (versión pública; lo que cambió desde la V10.8.48, la última versión
-pública, está en <a href="#lo-nuevo-en-v10872-desde-v10848">Lo nuevo en V10.8.72</a>)</p>
+<p><strong>JIANT FM V10.8.73 para el M-VAVE FM-1</strong> (versión pública; lo que cambió desde la V10.8.48 está en
+<a href="#lo-nuevo-en-v10872-desde-v10848">Lo nuevo en V10.8.72</a>, y la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100)</p>
 <blockquote>
 <p><em>English version: <a href="manual.html">English manual</a>.</em></p>
 </blockquote>
@@ -339,6 +339,10 @@ versión pública) o de antes: <a href="#qué-hay-de-nuevo-en-esta-versión">Qu�
 <h2 id="qué-hay-de-nuevo-en-esta-versión">Qué hay de nuevo en esta versión</h2>
 <h3 id="lo-nuevo-en-v10872-desde-v10848">Lo nuevo en V10.8.72 (desde V10.8.48)</h3>
 <p>Las versiones V10.8.49 a V10.8.72 en una lista. Donde un capítulo de abajo todavía describe la pantalla anterior, vale esta lista.</p>
+<ul>
+<li><strong>V10.8.73</strong>: el <strong>DEPTH 85–100</strong> del OTT es una zona extrema para bajos ultra comprimidos y saturados (dubstep). De
+  0 a 80 suena igual que en la V10.8.72; ver <a href="#ott-fx--track-v10871">OTT</a>.</li>
+</ul>
 <p><strong>Secuenciador</strong>
 - <strong>SEQ EDIT</strong> (V10.8.49–V10.8.53): mantené <strong>SEQ</strong> en una página de SEQ. Reemplaza a SEQ TOOLS. KNOB 1 / KNOB 2
   eligen los pasos, KNOB 3 la ACTION, KNOB 4 cuánto, <strong>D5</strong> u <strong>OCT+</strong> la hace, <strong>F#5</strong> es UNDO / REDO. Son 25
@@ -4973,6 +4977,13 @@ pista. Es la cuarta página de TRACK, después de AUTO PAN.</p>
   él (bit a bit) y no gasta CPU. La profundidad va al cuadrado hasta 70 y sube más rápido por encima (V10.8.72): 30
   hace más o menos un décimo de lo que hace 100, 50 un cuarto, 60 un tercio, 70 la mitad, 80 un 85 %, 90 casi todo.
   De 30 a 60 es musical, de 80 a 100 brutal.</li>
+<li><strong>La zona extrema, DEPTH 85–100</strong> (V10.8.73), para bajos ultra comprimidos y saturados (dubstep). Entra de a poco
+  desde 80 (85 un sexto, 90 la mitad, 95 casi toda, 100 entera): los dos umbrales suben juntos hasta 9 dB (hacia
+  −9 dBFS para arriba, por encima de −13 dBFS para abajo), el drive al soft clip llega a <strong>+18 dB</strong>, la mitad
+  negativa recibe 3 dB menos (asimétrico: gruñe en vez de chisporrotear) y el release es un cuarto más rápido (TIME 48
+  actúa como 36). Suena más fuerte (unos 3 dB pasando 80) y nunca pasa de −0,3 dBFS, nunca un clip duro. De 0 a 80
+  es igual a la V10.8.72, muestra por muestra; el GEN usa como mucho 78, así que sus piezas suenan como antes. Con el
+  guardián de carga la zona extrema se reduce a la mitad junto con el resto.</li>
 <li><strong>Qué hace 100</strong> (V10.8.72, mucho más duro que en V10.8.71): cada banda sube hacia <strong>−18 dBFS</strong>, casi un dB por
   cada dB que le falta, hasta <strong>+36 dB</strong> (una banda en −46 dBFS sube unos 27 dB); por encima de <strong>−22 dBFS</strong> se aprieta
   <strong>20:1</strong>, hasta −36 dB. Después las dos bandas juntas entran con hasta <strong>+9 dB</strong> a un recorte suave: denso y saturado,

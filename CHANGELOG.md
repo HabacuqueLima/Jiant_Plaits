@@ -6,9 +6,10 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| **V10.8.72** | 2026-11-28 | **Public** |
+| **V10.8.73** | 2026-11-28 | **Public** |
+| **V10.8.72** | 2026-11-28 | **Public** (now classic) |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
-| **V10.8.48** | 2026-11-25 | **Public** (now classic) |
+| **V10.8.48** | 2026-11-25 | **Public** |
 | V10.8.43 … V10.8.47 | 2026-11-25 | Beta |
 | **V10.8.42** | 2026-11-25 | **Public** |
 | V10.8.26 … V10.8.41 | 2026-11-24 | Beta |
@@ -47,6 +48,13 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 > **A note on version numbers.** Before V10.6c the versions counted up as V10.1, V10.2 … V10.61. V10.6c started a new
 > scheme: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, then V10.7, V10.7.1 … V10.7.5. The **V10.6** and **V10.7** of
 > 31 October 2026 are much older builds with the same names; they are covered under "Older versions" at the end.
+
+---
+
+## V10.8.73 — OTT's extreme zone for dubstep basses (2026-11-28)
+
+- FX › OTT: DEPTH 85–100 is a new extreme zone for ultra-compressed, saturated basses. Both thresholds up to 9 dB higher, the drive into the soft clip up to +18 dB, the negative half driven 3 dB less (an asymmetric growl), the release a quarter faster; about 3 dB louder past 80, still never over −0.3 dBFS.
+- DEPTH 0–80 is exactly V10.8.72's, sample for sample. The generator uses at most 78, so its pieces sound as before.
 
 ---
 

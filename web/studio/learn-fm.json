@@ -2183,14 +2183,14 @@
        "TIME: qué tan rápido suelta (48 de fábrica: bombea con el bombo; el ataque es casi instantáneo hasta 50); UP/DN: hacia − sube menos lo bajo, hacia + aplasta menos lo fuerte.",
        "X-OVER: dónde se separan las dos bandas, LOW y HIGH; la página dibuja cada una con su nivel y lo que le suma o le saca, en dB.",
        "En HOME › ECOSYSTEM la pista con OTT lleva su etiqueta. Se guarda con el proyecto y con los sonidos de usuario.",
-       "V10.8.72: mucho más duro: hasta +36 dB de subida hacia −18 dBFS, 20:1 arriba de −22 dBFS y un recorte suave al final (nunca pasa de −0,3 dBFS); de 30 a 60 es musical, de 80 a 100 brutal. El generador lo pone en la batería, el bajo y a veces el lead de los géneros electrónicos, y RESOUND también."
+       "V10.8.72: mucho más duro: hasta +36 dB de subida hacia −18 dBFS, 20:1 arriba de −22 dBFS y un recorte suave al final (nunca pasa de −0,3 dBFS); de 30 a 60 es musical, de 80 a 100 brutal; desde la V10.8.73, de 85 a 100 es una zona extrema para bajos ultra comprimidos y saturados tipo dubstep. El generador lo pone en la batería, el bajo y a veces el lead de los géneros electrónicos, y RESOUND también."
       ],
       "en": [
        "DEPTH: how much (0 turns it off and costs no processor: the track sounds exactly as without it).",
        "TIME: how fast it lets go (48 by default: it pumps with the kick; the attack is near instant up to 50); UP/DN: towards − it lifts the quiet less, towards + it squashes the loud less.",
        "X-OVER: where the two bands, LOW and HIGH, split; the page draws each with its level and what it adds or takes, in dB.",
        "On HOME › ECOSYSTEM a track with OTT carries its tag. Saved with the project and with user sounds.",
-       "V10.8.72: much harder: up to +36 dB of lift towards −18 dBFS, 20:1 above −22 dBFS and a soft clip at the end (never over −0.3 dBFS); 30 to 60 is musical, 80 to 100 brutal. The generator puts it on the drums, the bass and sometimes the lead of the electronic genres, and RESOUND does too."
+       "V10.8.72: much harder: up to +36 dB of lift towards −18 dBFS, 20:1 above −22 dBFS and a soft clip at the end (never over −0.3 dBFS); 30 to 60 is musical, 80 to 100 brutal; since V10.8.73, 85 to 100 is an extreme zone for ultra-compressed, saturated dubstep basses. The generator puts it on the drums, the bass and sometimes the lead of the electronic genres, and RESOUND does too."
       ]
      },
      "where": {

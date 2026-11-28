@@ -1,7 +1,7 @@
 # JIANT FM — Manual de usuario
 
-**JIANT FM V10.8.72 para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.8.48, la última versión
-pública, está en [Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848))
+**JIANT FM V10.8.73 para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.8.48 está en
+[Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848), y la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100)
 
 > *English version: [MANUAL.md](MANUAL.md).*
 
@@ -42,6 +42,9 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 ### Lo nuevo en V10.8.72 (desde V10.8.48)
 
 Las versiones V10.8.49 a V10.8.72 en una lista. Donde un capítulo de abajo todavía describe la pantalla anterior, vale esta lista.
+
+- **V10.8.73**: el **DEPTH 85–100** del OTT es una zona extrema para bajos ultra comprimidos y saturados (dubstep). De
+  0 a 80 suena igual que en la V10.8.72; ver [OTT](#ott-fx--track-v10871).
 
 **Secuenciador**
 - **SEQ EDIT** (V10.8.49–V10.8.53): mantené **SEQ** en una página de SEQ. Reemplaza a SEQ TOOLS. KNOB 1 / KNOB 2
@@ -2940,6 +2943,13 @@ pista. Es la cuarta página de TRACK, después de AUTO PAN.
   él (bit a bit) y no gasta CPU. La profundidad va al cuadrado hasta 70 y sube más rápido por encima (V10.8.72): 30
   hace más o menos un décimo de lo que hace 100, 50 un cuarto, 60 un tercio, 70 la mitad, 80 un 85 %, 90 casi todo.
   De 30 a 60 es musical, de 80 a 100 brutal.
+- **La zona extrema, DEPTH 85–100** (V10.8.73), para bajos ultra comprimidos y saturados (dubstep). Entra de a poco
+  desde 80 (85 un sexto, 90 la mitad, 95 casi toda, 100 entera): los dos umbrales suben juntos hasta 9 dB (hacia
+  −9 dBFS para arriba, por encima de −13 dBFS para abajo), el drive al soft clip llega a **+18 dB**, la mitad
+  negativa recibe 3 dB menos (asimétrico: gruñe en vez de chisporrotear) y el release es un cuarto más rápido (TIME 48
+  actúa como 36). Suena más fuerte (unos 3 dB pasando 80) y nunca pasa de −0,3 dBFS, nunca un clip duro. De 0 a 80
+  es igual a la V10.8.72, muestra por muestra; el GEN usa como mucho 78, así que sus piezas suenan como antes. Con el
+  guardián de carga la zona extrema se reduce a la mitad junto con el resto.
 - **Qué hace 100** (V10.8.72, mucho más duro que en V10.8.71): cada banda sube hacia **−18 dBFS**, casi un dB por
   cada dB que le falta, hasta **+36 dB** (una banda en −46 dBFS sube unos 27 dB); por encima de **−22 dBFS** se aprieta
   **20:1**, hasta −36 dB. Después las dos bandas juntas entran con hasta **+9 dB** a un recorte suave: denso y saturado,
