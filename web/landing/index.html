@@ -283,6 +283,19 @@ footer .tm{flex-basis:100%;letter-spacing:0}
     </figure>
   </section>
 
+  <section id="video">
+    <div class="head plate">
+      <p class="eyebrow" data-i18n="vd_eb">Presentation</p>
+      <h2 data-i18n="vd_h2">Every new feature, one by one</h2>
+    </div>
+    <div class="brk">
+      <video id="presvid" controls playsinline preload="metadata" poster="studio/video/jiant-fm-en.jpg" style="display:block;width:100%;max-width:1100px;aspect-ratio:16/9;background:#050409">
+        <source src="studio/video/jiant-fm-en.mp4" type="video/mp4">
+        <track kind="subtitles" src="studio/video/jiant-fm-en.vtt" srclang="en" label="EN">
+      </video>
+    </div>
+  </section>
+
   <section id="studio">
     <div class="head plate">
       <p class="eyebrow" data-i18n="sd_eb">JIANT Studio</p>
@@ -677,7 +690,7 @@ const BEAT=60/118,BAR=4*BEAT;
 <script>
 /* languages: EN (the page's own text), ES, PT, FR, 中文, 日本語; the browser's language at first, then the choice (when storage allows) */
 (function(){
-  const ES={cta_studio:"Abrir JIANT Studio",sd_eb:"JIANT Studio",sd_h2:"Todo en una sola página",sd_in:"Instalar, editar, ver la pantalla de la FM-1 en grande, tocar el emulador, grabar stems y MIDI, guardar tus proyectos y backups, aprender cómo funciona cada motor y rescatar una FM-1 brickeada: para JIANT FM y JIANT BYTE, en el navegador, en la computadora o el celular.",sd_t1:"Instalar",sd_d1:"el firmware, con un backup primero",sd_t2:"Editor",sd_d2:"cada sonido y ajuste en pantalla",sd_t3:"Pantalla",sd_d3:"la pantalla de la FM-1, completa en tu celular",sd_t4:"Emulador",sd_d4:"el firmware real, para tocar, con MIDI",sd_t5:"Grabar",sd_d5:"master o stems, WAV y MIDI, como en un DAW",sd_t6:"Proyectos",sd_d6:"ranuras A–D y backups a mano",sd_t7:"Cómo funciona",sd_d7:"cada motor, secuenciador y efecto, animado",sd_t8:"Rescate",sd_d8:"un RP2040 revive una FM-1 brickeada",sd_go:"Abrir JIANT Studio",sc_in:'Grabadas del propio firmware, corriendo en un FM-1 simulado mientras suena un tema del generador: nada redibujado. Cada página dibuja lo que hace.',sc_h2:'Las pantallas reales, en movimiento',sc_eb:'V10 en pantalla',live:'gratis · código abierto · GPL-3.0',kicker:'un firmware para el M-VAVE FM-1',down:'entrar al organismo',
+  const ES={vd_eb:"Presentación",vd_h2:"Todas las funciones nuevas, una por una",cta_studio:"Abrir JIANT Studio",sd_eb:"JIANT Studio",sd_h2:"Todo en una sola página",sd_in:"Instalar, editar, ver la pantalla de la FM-1 en grande, tocar el emulador, grabar stems y MIDI, guardar tus proyectos y backups, aprender cómo funciona cada motor y rescatar una FM-1 brickeada: para JIANT FM y JIANT BYTE, en el navegador, en la computadora o el celular.",sd_t1:"Instalar",sd_d1:"el firmware, con un backup primero",sd_t2:"Editor",sd_d2:"cada sonido y ajuste en pantalla",sd_t3:"Pantalla",sd_d3:"la pantalla de la FM-1, completa en tu celular",sd_t4:"Emulador",sd_d4:"el firmware real, para tocar, con MIDI",sd_t5:"Grabar",sd_d5:"master o stems, WAV y MIDI, como en un DAW",sd_t6:"Proyectos",sd_d6:"ranuras A–D y backups a mano",sd_t7:"Cómo funciona",sd_d7:"cada motor, secuenciador y efecto, animado",sd_t8:"Rescate",sd_d8:"un RP2040 revive una FM-1 brickeada",sd_go:"Abrir JIANT Studio",sc_in:'Grabadas del propio firmware, corriendo en un FM-1 simulado mientras suena un tema del generador: nada redibujado. Cada página dibuja lo que hace.',sc_h2:'Las pantallas reales, en movimiento',sc_eb:'V10 en pantalla',live:'gratis · código abierto · GPL-3.0',kicker:'un firmware para el M-VAVE FM-1',down:'entrar al organismo',
     lede:'Un firmware gratis que convierte al FM-1 en un instrumento completo: seis pistas, once motores de síntesis y uno para tu entrada de audio, un secuenciador profundo y efectos, todo adentro del tecladito. Se instala desde el navegador en un par de minutos, y podés volver al firmware oficial cuando quieras.',
     cta_install:'Instalar en tu FM-1',cta_emu:'Probarlo en el navegador',cta_editor:'Abrir el editor',new:'Nuevo en esta versión: los temas en TIMELINE, PARTS y CLIPS · velocidad y aftertouch en las teclas del propio FM-1 · redobles y batería cromática en DRUM-X · géneros nuevos en GENE (cumbia, phonk, baile funk, hip hop, jazz…). Guarda 6 canciones (antes 8): hacé backup antes de actualizar.',ver:'Versión actual:',dev_cap:'en su pantalla, las páginas reales de V10, una tras otra',
     s_eb:'Empezá acá',s_h2:'Tres pasos, sin programar',s_in:'Todo funciona en el navegador. No hace falta instalar ningún programa, y podés probar JIANT antes de tocar tu FM-1.',

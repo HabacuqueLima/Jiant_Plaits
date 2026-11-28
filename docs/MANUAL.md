@@ -1,7 +1,7 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.8.72 for the M-VAVE FM-1** (public release; what changed since V10.8.48, the last public release,
-is in [New in V10.8.72](#new-in-v10872-since-v10848))
+**JIANT FM V10.8.73 for the M-VAVE FM-1** (public release; what changed since V10.8.48 is in
+[New in V10.8.72](#new-in-v10872-since-v10848), and V10.8.73 adds OTT's extreme zone, DEPTH 85–100)
 
 > *Versión en español: [MANUAL.es.md](MANUAL.es.md).*
 
@@ -42,6 +42,9 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 ### New in V10.8.72 (since V10.8.48)
 
 The versions V10.8.49 to V10.8.72 in one list. Where a chapter below still describes the earlier screen, this list is right.
+
+- **V10.8.73**: OTT's **DEPTH 85–100** is an extreme zone for ultra-compressed, saturated basses (dubstep). 0–80
+  sounds exactly as in V10.8.72; see [OTT](#ott-fx--track-v10871).
 
 **Sequencer**
 - **SEQ EDIT** (V10.8.49–V10.8.53): hold **SEQ** on a SEQ page. It replaces SEQ TOOLS. KNOB 1 / KNOB 2 pick the steps,
@@ -2794,6 +2797,13 @@ is TRACK's fourth, after AUTO PAN.
   for bit) and it costs no CPU. The depth is squared up to 70 and rises faster above it (V10.8.72): 30 does about a
   tenth of what 100 does, 50 a quarter, 60 about a third, 70 half, 80 about 85 %, 90 nearly all of it. 30–60 is
   musical, 80–100 brutal.
+- **The extreme zone, DEPTH 85–100** (V10.8.73), for ultra-compressed, saturated basses (dubstep). From 80 it fades in
+  (85 a sixth of it, 90 half, 95 most, 100 all): both thresholds rise together by up to 9 dB (up towards −9 dBFS,
+  down over −13 dBFS), the drive into the soft clip goes up to **+18 dB**, the half below zero is driven 3 dB less
+  (asymmetric: a growl, not a fizz), and the release is a quarter faster (TIME 48 acts like 36). It gets louder
+  (about 3 dB past 80) and still never goes over −0.3 dBFS, never a hard clip. 0–80 is exactly V10.8.72's, sample
+  for sample; GEN uses at most 78, so its pieces sound as before. Under the overload guard the extreme zone is halved
+  with the rest.
 - **What 100 does** (V10.8.72, much harder than V10.8.71): each band is pulled up towards **−18 dBFS**, almost a dB
   for every dB it is under, by as much as **+36 dB** (a band at −46 dBFS comes up about 27 dB); over **−22 dBFS** it
   is squeezed **20:1**, by as much as −36 dB. Then the two bands together are driven up to **+9 dB** into a soft clip:

@@ -151,6 +151,7 @@ const TEXT = {
     other: "English", vPorts: "Otros equipos", vHome: "Inicio", vInstall: "Instalar", vEditor: "Editor", vScreen: "Pantalla en vivo", vEmu: "Emulador", vRec: "Grabar",
     tFm1: "FM-1", tEmu: "Emulador", target: "Destino",
     eyebrow: "Un firmware libre para la M-VAVE FM-1",
+    vidCap: "La presentación: todas las funciones nuevas, una por una, en el emulador.",
     leadFm: "Síntesis, secuencias, mutación y escena en vivo. Instalalo, editalo, mirá su pantalla en grande y grabá, todo desde acá.",
     leadByte: "Bytebeat y floatbeat: cada sonido, batería y animación es una fórmula del tiempo. Instalalo, editalo y grabá desde acá.",
     needBrowser: "Chrome o Edge", needCable: "Un cable USB de datos", needPhone: "Celular Android con USB-C (OTG)",
@@ -359,6 +360,7 @@ const TEXT = {
     other: "Español", vPorts: "Other devices", vHome: "Home", vInstall: "Install", vEditor: "Editor", vScreen: "Live screen", vEmu: "Emulator", vRec: "Record",
     tFm1: "FM-1", tEmu: "Emulator", target: "Target",
     eyebrow: "A free firmware for the M-VAVE FM-1",
+    vidCap: "The presentation: every new feature, one by one, on the emulator.",
     leadFm: "Synthesis, sequencing, mutation and performance. Install it, edit it, see its screen big and record, all from here.",
     leadByte: "Bytebeat and floatbeat: every sound, drum and animation is a formula of time. Install it, edit it and record from here.",
     needBrowser: "Chrome or Edge", needCable: "A USB data cable", needPhone: "Android phone with USB-C (OTG)",
@@ -2958,10 +2960,21 @@ function renderConn() {
   $("connacts").replaceChildren(...acts.map(([k, f]) => { const b = document.createElement("button"); b.type = "button"; b.textContent = t(k); b.onclick = f; return b; }));
 }
 document.addEventListener("click", (e) => { const p = e.target.closest("[data-path]"); if (p) { e.preventDefault(); setTarget("fm1"); $("step1").scrollIntoView({ behavior: "smooth", block: "center" }); $("find").focus({ preventScroll: true }); } });
+/* (videos) the presentation of the firmware picked, in the page's language when there is one, on the home page */
+const HOME_VIDEOS = { fm: { en: "video/jiant-fm-en.mp4" }, byte: {} };
+function homeVideo() {
+  const set = HOME_VIDEOS[state.fw] || {}, src = set[lang] || set.en || set.es, fig = $("homevideo"), v = $("hvid");
+  fig.hidden = !src; $("hvidcap").textContent = t("vidCap");
+  if (!src || v.dataset.src === src) return;
+  v.dataset.src = src; v.src = src; v.poster = src.replace(/\.mp4$/, ".jpg");
+  v.replaceChildren(); const tr = document.createElement("track");
+  tr.kind = "subtitles"; tr.src = src.replace(/\.mp4$/, ".vtt"); tr.srclang = src.match(/-(\w\w)\.mp4$/)[1]; tr.label = tr.srclang.toUpperCase(); v.append(tr);
+}
 function render() {
   const d = state.dev, fwName = state.fw === "byte" ? "BYTE" : "FM";
   $("brandfw").textContent = fwName; $("herofw").textContent = fwName;
   $("herolead").textContent = t(state.fw === "byte" ? "leadByte" : "leadFm");
+  homeVideo();
   $("sitelink").href = TOOLS[state.fw].base; $("sitelink").textContent = t("siteLink").replace("%s", state.fw === "byte" ? "JIANT BYTE" : "JIANT FM");
   document.querySelectorAll("[data-fw]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.fw === state.fw)));
   document.querySelectorAll("[data-install]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.install === state.fw)));

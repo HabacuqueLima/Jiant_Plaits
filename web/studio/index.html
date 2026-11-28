@@ -316,6 +316,9 @@
   .connbar .dot.ok { background: var(--ok); box-shadow: 0 0 8px var(--ok); } .connbar .dot.warn { background: var(--warn); }
   .connacts { display: inline-flex; gap: 6px; flex-wrap: wrap; } .connacts button { font: 12px/1 var(--mono); padding: 5px 10px; background: none; color: var(--fg); border: var(--border) solid var(--line); cursor: pointer; }
   .connacts button:hover { border-color: var(--hud); color: var(--hud); }
+  .homevideo { margin: 18px 0 6px; max-width: 960px; }
+  .homevideo video { display: block; width: 100%; aspect-ratio: 16 / 9; background: #050409; border: var(--border) solid var(--line); }
+  .homevideo figcaption { margin-top: 6px; color: var(--dim); font-size: 13px; }
   .paths { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin: 18px 0 22px; }
   .pathcard { text-align: left; background: var(--panel); border: var(--border) solid var(--line); padding: 16px 18px; cursor: pointer; color: var(--fg); position: relative; }
   .pathcard h3 { margin: 6px 0 4px; font: 18px/1.2 var(--display); } .pathcard p { margin: 0; color: var(--dim); font-size: 14px; }
@@ -593,6 +596,10 @@
     <p class="eyebrow" data-t="eyebrow"></p>
     <h1>JIANT <span class="fw" id="herofw">FM</span></h1>
     <p class="lead" id="herolead"></p>
+    <figure class="homevideo" id="homevideo" hidden>
+      <video id="hvid" controls playsinline preload="metadata"></video>
+      <figcaption id="hvidcap"></figcaption>
+    </figure>
     <div class="paths">
       <button class="pathcard" type="button" data-path="fm1"><span class="eyebrow" data-t="pathFm1E"></span><h3 data-t="pathFm1"></h3><p data-t="pathFm1T"></p></button>
       <button class="pathcard" type="button" data-go="radio"><span class="eyebrow" data-t="pathTryE"></span><h3 data-t="pathTry"></h3><p data-t="pathTryT"></p></button>

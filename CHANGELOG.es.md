@@ -6,9 +6,10 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| **V10.8.72** | 2026-11-28 | **Pública** |
+| **V10.8.73** | 2026-11-28 | **Pública** |
+| **V10.8.72** | 2026-11-28 | **Pública** (ahora clásica) |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
-| **V10.8.48** | 2026-11-25 | **Pública** (ahora clásica) |
+| **V10.8.48** | 2026-11-25 | **Pública** |
 | V10.8.43 … V10.8.47 | 2026-11-25 | Beta |
 | **V10.8.42** | 2026-11-25 | **Pública** |
 | V10.8.26 … V10.8.41 | 2026-11-24 | Beta |
@@ -48,6 +49,13 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 > otra numeración: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, después V10.7, V10.7.1 … V10.7.5. La **V10.6** y la
 > **V10.7** del 31 de octubre de 2026 son versiones mucho más viejas con el mismo nombre. Están en "Versiones anteriores",
 > al final.
+
+---
+
+## V10.8.73 — La zona extrema del OTT para bajos de dubstep (2026-11-28)
+
+- FX › OTT: el DEPTH 85–100 es una zona extrema nueva para bajos ultra comprimidos y saturados. Los dos umbrales suben hasta 9 dB, el drive al soft clip llega a +18 dB, la mitad negativa recibe 3 dB menos (un gruñido asimétrico) y el release es un cuarto más rápido; suena unos 3 dB más fuerte pasando 80 y nunca pasa de −0,3 dBFS.
+- De 0 a 80 el DEPTH suena igual que en la V10.8.72, muestra por muestra. El generador usa como mucho 78, así que sus piezas suenan como antes.
 
 ---
 
