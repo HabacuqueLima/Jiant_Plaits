@@ -325,15 +325,29 @@
   .pathcard:hover { border-color: var(--hud); box-shadow: 0 0 18px color-mix(in srgb, var(--hud) 25%, transparent); }
   body.radiodock .connbar { max-width: 1640px; }
   @media (max-width: 640px) { #devchip { display: none; } }
-  .pjgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 10px; }
-  .pj { border: var(--border) solid var(--line); background: var(--field); padding: 12px; display: grid; gap: 8px; }
-  .pj.open { border-color: var(--hud); } .pj .top { display: flex; align-items: center; gap: 8px; }
-  .pj .num { font: 700 22px/1 var(--display); color: var(--hud); width: 28px; }
-  .pj input { flex: 1; min-width: 0; background: var(--panel); border: var(--border) solid var(--line); color: var(--fg); padding: 7px 8px; font: 14px/1 var(--mono); text-transform: uppercase; }
-  .pj .parts { display: flex; gap: 4px; } .pj .parts span { width: 28px; height: 24px; display: grid; place-items: center; font: 12px/1 var(--mono); border: var(--border) solid var(--line); color: var(--dim); }
-  .pj .parts span.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
-  .pj .tag { font: 10px/1 var(--mono); letter-spacing: .12em; padding: 3px 6px; border: 1px solid var(--hud); color: var(--hud); }
-  .pj .acts { display: flex; flex-wrap: wrap; gap: 6px; } .pj .acts .btn { min-height: 34px; padding: 5px 10px; font-size: 13px; }
+  .pjgrid { display: grid; gap: 8px; } .pjgrid.busy { opacity: .6; pointer-events: none; }
+  .pj { border: var(--border) solid var(--line); background: var(--field); transition: border-color .15s; }
+  .pj.open { border-color: var(--hud); } .pj.sel { border-color: var(--accent); background: var(--panel); } .pj.empty .pjname { color: var(--dim); font-weight: 400; }
+  .pjhead { all: unset; box-sizing: border-box; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; cursor: pointer; min-height: 56px; }
+  .pjhead:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+  .pj .num { font: 700 26px/1 var(--display); color: var(--hud); width: 30px; flex: none; }
+  .pjinfo { flex: 1; min-width: 0; display: grid; gap: 6px; }
+  .pjname { font: 600 15px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pj .parts { display: flex; gap: 4px; } .pj .parts i { font: 10px/1 var(--mono); font-style: normal; width: 20px; height: 18px; display: grid; place-items: center; border: 1px solid var(--line); color: var(--dim); }
+  .pj .parts i.on { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+  .pj .tag { font: 10px/1 var(--mono); letter-spacing: .12em; padding: 4px 6px; border: 1px solid var(--hud); color: var(--hud); flex: none; }
+  .pj .chev { font: 20px/1 var(--mono); color: var(--dim); width: 18px; text-align: center; flex: none; }
+  .pjbody { display: grid; gap: 14px; padding: 4px 14px 16px; border-top: 1px dashed var(--line); padding-top: 14px; }
+  .pjg { display: grid; gap: 6px; } .pjgt { margin: 0; font: 10px/1 var(--mono); letter-spacing: .16em; color: var(--dim); }
+  .pjrow { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; } .pjrow .btn { min-height: 40px; padding: 6px 14px; font-size: 13px; }
+  .pjrow > input { flex: 1; min-width: 0; background: var(--field); border: var(--border) solid var(--line); color: var(--fg); padding: 9px 10px; font: 15px/1 var(--mono); text-transform: uppercase; min-height: 40px; box-sizing: border-box; }
+  .pjto { min-width: 44px; min-height: 40px; font: 700 16px/1 var(--display); background: none; color: var(--fg); border: var(--border) solid var(--line); cursor: pointer; }
+  .pjto.used { border-color: var(--hud); color: var(--hud); } .pjto:hover:not(:disabled) { background: var(--accent); color: var(--on-accent); border-color: var(--accent); } .pjto:disabled { opacity: .35; cursor: default; }
+  .pjpart { display: flex; align-items: center; gap: 6px; flex: 1 1 140px; } .pjpart span { font: 700 14px/1 var(--display); color: var(--hud); }
+  .pjpart input { flex: 1; min-width: 0; background: var(--field); border: var(--border) solid var(--line); color: var(--fg); padding: 8px; font: 13px/1 var(--mono); text-transform: uppercase; }
+  .pjmore > summary { cursor: pointer; font: 600 13px/1.4 var(--mono); letter-spacing: .08em; color: var(--dim); } .pjmore[open] > summary { margin-bottom: 12px; }
+  .pjdel { display: flex; justify-content: flex-end; border-top: 1px solid var(--line); padding-top: 12px; }
+  .pjdel .btn.danger, .btn.danger { background: none !important; color: var(--bad, #ff5a6a); border: var(--border) solid var(--bad, #ff5a6a); } .btn.danger:hover:not(:disabled) { background: var(--bad, #ff5a6a); color: #000; }
   .rdonair { display: inline-flex; align-items: center; gap: 8px; font: 11px/1 var(--mono); letter-spacing: .24em; color: #ff4a5a; border: 1px solid #ff4a5a; padding: 5px 10px; margin: 0 0 6px; }
   .rdonair i { width: 8px; height: 8px; border-radius: 50%; background: #ff4a5a; box-shadow: 0 0 10px #ff4a5a; animation: blink 1.2s steps(2) infinite; }
   .rdcenter h1.rdtune { font: 700 clamp(30px, 6.4vw, 68px)/1.02 var(--display); letter-spacing: .05em; text-transform: uppercase; color: #e9f25a; text-shadow: 0 0 22px rgba(233,242,90,.55), 0 0 2px #fff; }
@@ -710,11 +724,6 @@
     <div class="viewhead"><div><p class="eyebrow" data-t="vProj"></p><h1 data-t="projTitle"></h1></div>
       <div class="emuctl"><button class="btn" id="bkgo" type="button" data-t="bkNow"></button><button class="btn ghost" id="bkimport" type="button" data-t="bkImport"></button><input id="bkfile" type="file" accept=".json,application/json" hidden></div></div>
     <p class="lead" data-t="projLead"></p>
-    <div class="card" id="cvcard">
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="cvTitle"></h2><p class="dim" data-t="cvHelp"></p></div>
-        <div class="emuctl"><button class="btn" id="cvgo" type="button" data-t="cvDevice"></button><button class="btn ghost" id="cvfilebtn" type="button" data-t="cvFile"></button><input id="cvfile" type="file" accept=".json,application/json" hidden></div></div>
-      <p class="projstat" id="cvstat" role="status"></p>
-    </div>
     <p class="projstat" id="projstat" role="status"></p>
     <div class="bkprog" id="bkprog" hidden><i id="bkbar"></i></div>
     <div class="card" id="pjcard">
@@ -723,14 +732,21 @@
       <div class="pjgrid" id="pjgrid"></div><input id="pjfile" type="file" accept=".json,application/json" hidden>
     </div>
     <div class="card">
-      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="slotsTitle"></h2><p class="dim" id="slotshelp"></p></div><button class="btn ghost" id="slotsread" type="button" data-t="slotsRead"></button></div>
-      <div class="slots" id="slots"></div>
-    </div>
-    <div class="card">
       <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="bkLibTitle"></h2><p class="dim" data-t="bkLibHelp"></p></div>
         <label class="chk"><input type="checkbox" id="bkdl" checked> <span data-t="bkAlsoFile"></span></label></div>
       <div class="bklist" id="bklist"></div>
     </div>
+    <details class="card pjmore"><summary data-t="pjMore"></summary>
+    <div class="card" id="cvcard">
+      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="cvTitle"></h2><p class="dim" data-t="cvHelp"></p></div>
+        <div class="emuctl"><button class="btn" id="cvgo" type="button" data-t="cvDevice"></button><button class="btn ghost" id="cvfilebtn" type="button" data-t="cvFile"></button><input id="cvfile" type="file" accept=".json,application/json" hidden></div></div>
+      <p class="projstat" id="cvstat" role="status"></p>
+    </div>
+    <div class="card">
+      <div class="viewhead" style="margin-bottom:6px"><div><h2 data-t="slotsTitle"></h2><p class="dim" id="slotshelp"></p></div><button class="btn ghost" id="slotsread" type="button" data-t="slotsRead"></button></div>
+      <div class="slots" id="slots"></div>
+    </div>
+    </details>
   </section>
 
   <!-- ======================================================================================= wavetables (BYTE) -->

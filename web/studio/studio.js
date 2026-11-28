@@ -84,7 +84,7 @@ const TEXT = {
     cEmuOn: "Usando el emulador (encendido).", cEmuOff: "Usando el emulador (apagado).", cFind: "Buscar mi FM-1", cUseEmu: "Usar el emulador", cUseFm1: "Usar mi FM-1", cOpenEmu: "Abrir el emulador",
     pjTitle: "Biblioteca de proyectos", pjRead: "Leer los proyectos", pjAsk: "Leé los proyectos del FM-1: sus nombres y qué partes A–D tienen.", pjHelp: "Escribí un nombre y tocá Enter: cambia en el FM-1 al instante. Antes de pisar o borrar, se baja una copia de lo que había.",
     pjOld: "El FM-1 no respondió: la biblioteca necesita JIANT FM V10.8.54 o posterior, o una versión de JIANT BYTE que la tenga (en camino).", pjUnnamed: "sin nombre", pjName: "Nombre del proyecto", pjOpen: "ABIERTO",
-    pjCopy: "Copiar a…", pjMove: "Mover a…", pjExport: "Exportar", pjImport: "Importar acá", pjDelete: "Borrar", pjParts: "Nombrar partes",
+    pjCopy: "Copiar a…", pjMove: "Mover a…", pjEmpty: "Vacío", pjShare: "Compartir", pjDownload: "Descargar", pjGFile: "ARCHIVO", pjGCopy: "COPIAR A", pjGMove: "MOVER A", pjGParts: "NOMBRE DE LAS PARTES", pjGName: "NOMBRE", pjSaveName: "Guardar", pjMore: "Más herramientas: proyectos A–D y proyectos viejos", pjTap: "Tocá un proyecto para ver qué podés hacer con él.", pjEmptyHelp: "Este lugar está vacío: importá un proyecto desde un archivo.", pjBusyNow: "Trabajando…", pjExport: "Exportar", pjImport: "Importar acá", pjDelete: "Borrar", pjParts: "Nombrar partes",
     pjCopyTo: "¿A qué proyecto copiar el %s? (1–6)", pjMoveTo: "¿A qué proyecto mover el %s? (1–6)", pjBadTarget: "Ese destino no sirve: elegí otro proyecto, del 1 al 6.",
     pjOverwrite: "El proyecto %s («%n») tiene contenido y se va a pisar. Antes se baja una copia. ¿Seguir?", pjDelConfirm: "¿Borrar el proyecto %s («%n»)? Antes se baja una copia.",
     pjSaving: "Guardando una copia…", pjWriting: "Escribiendo la parte %s…", pjDone: "Listo.", pjRenamed: "Nombre cambiado: %s", pjBadFile: "Ese archivo no es un proyecto exportado de Studio.",
@@ -293,7 +293,7 @@ const TEXT = {
     cEmuOn: "Using the emulator (on).", cEmuOff: "Using the emulator (off).", cFind: "Find my FM-1", cUseEmu: "Use the emulator", cUseFm1: "Use my FM-1", cOpenEmu: "Open the emulator",
     pjTitle: "Project library", pjRead: "Read the projects", pjAsk: "Read the FM-1's projects: their names and which parts A–D they hold.", pjHelp: "Type a name and press Enter: it changes on the FM-1 at once. Before anything is overwritten or deleted, a copy of it is downloaded.",
     pjOld: "The FM-1 did not answer: the library needs JIANT FM V10.8.54 or later, or a JIANT BYTE version with it (on its way).", pjUnnamed: "untitled", pjName: "Project name", pjOpen: "OPEN",
-    pjCopy: "Copy to…", pjMove: "Move to…", pjExport: "Export", pjImport: "Import here", pjDelete: "Delete", pjParts: "Name parts",
+    pjCopy: "Copy to…", pjMove: "Move to…", pjEmpty: "Empty", pjShare: "Share", pjDownload: "Download", pjGFile: "FILE", pjGCopy: "COPY TO", pjGMove: "MOVE TO", pjGParts: "THE PARTS' NAMES", pjGName: "NAME", pjSaveName: "Save", pjMore: "More tools: projects A–D and old projects", pjTap: "Tap a project to see what you can do with it.", pjEmptyHelp: "This place is empty: import a project from a file.", pjBusyNow: "Working…", pjExport: "Export", pjImport: "Import here", pjDelete: "Delete", pjParts: "Name parts",
     pjCopyTo: "Copy project %s to which project? (1–6)", pjMoveTo: "Move project %s to which project? (1–6)", pjBadTarget: "That target does not work: pick another project, 1 to 6.",
     pjOverwrite: "Project %s (“%n”) holds music and will be overwritten. A copy is downloaded first. Go on?", pjDelConfirm: "Delete project %s (“%n”)? A copy is downloaded first.",
     pjSaving: "Saving a copy…", pjWriting: "Writing part %s…", pjDone: "Done.", pjRenamed: "Renamed: %s", pjBadFile: "That file is not a project exported from Studio.",
@@ -1419,7 +1419,9 @@ async function pjExport(p, quiet) {
     objs.push({ k, size: o.size, crc: bkCrc(bytes), data: btoa(s) });
   }
   const file = { format: "jiant-project", version: 1, firmware: L.name, created: new Date().toISOString(), name: p.name, parts: objs };
-  download(new Blob([JSON.stringify(file)], { type: "application/json" }), `${quiet ? "before-" : ""}jiant-project-${p.n + 1}-${(p.name || "untitled").replace(/[^\w-]+/g, "_")}.json`);
+  const fname = `${quiet === true ? "before-" : ""}jiant-project-${p.n + 1}-${(p.name || "untitled").replace(/[^\w-]+/g, "_")}.json`, blob = new Blob([JSON.stringify(file)], { type: "application/json" });
+  if (quiet === "share") { const f = new File([blob], fname.replace(/^share-/, ""), { type: "application/json" }); try { await navigator.share({ files: [f], title: p.name || fname }); return file; } catch (e) { if (e && e.name === "AbortError") return file; } }
+  download(blob, fname.replace(/^share-/, ""));
   return file;
 }
 async function pjDo(f) {
@@ -1468,36 +1470,59 @@ function renderPj() {
   if (!$("pjgrid")) return;
   const can = !!projLink() && !state.busy && !proj.working && !pj.busy;
   $("pjcard").hidden = false; $("pjread").disabled = !can;
-  $("pjhelp").textContent = t(pj.list ? "pjHelp" : projLink() ? "pjAsk" : "bkNoDev");
+  $("pjhelp").textContent = t(pj.list ? "pjTap" : projLink() ? "pjAsk" : "bkNoDev");
   const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
   const btn = (k, cls, f, dis) => { const b = el("button", "btn" + (cls ? " " + cls : ""), t(k)); b.type = "button"; b.disabled = !can || !!dis; b.onclick = f; return b; };
+  const clean = (v) => v.toUpperCase().replace(/[^ -~]/g, "").slice(0, 12);
+  const rename = async (p, k, v) => {
+    const a = await projLink().link.request(96, [p.n, k, ...[...v].map((ch) => ch.charCodeAt(0))], 2000).catch(() => null);
+    pjSay(a && !a[2] ? t("pjRenamed").replace("%s", k ? `${p.n + 1}${"ABCD"[k]} ${v}` : v || "—") : t(PJ_RC[a ? a[2] : 1] || "pjRc1"));
+    if (!k) pjRead();
+  };
+  const group = (title, ...kids) => { const g = el("div", "pjg"); g.append(el("p", "pjgt", title)); const r = el("div", "pjrow"); r.append(...kids); g.append(r); return g; };
+  const targets = (p, op) => (pj.list || []).filter((q) => q.n !== p.n).map((q) => {
+    const b = el("button", "pjto" + (q.parts ? " used" : ""), String(q.n + 1)); b.type = "button"; b.title = q.name || t(q.parts ? "pjUnnamed" : "pjEmpty");
+    b.disabled = !can || !p.parts || (op === 1 && (p.open || q.open)); b.onclick = () => pjOp(op, p, q); return b;
+  });
   $("pjgrid").replaceChildren(...(pj.list || []).map((p) => {
-    const c = el("div", "pj" + (p.open ? " open" : "")), top = el("div", "top"), name = el("input");
-    name.maxLength = 12; name.value = p.name; name.placeholder = t("pjUnnamed"); name.disabled = !can; name.setAttribute("aria-label", t("pjName"));
-    name.onchange = async () => {
-      const v = name.value.toUpperCase().replace(/[^ -~]/g, "").slice(0, 12);
-      const a = await projLink().link.request(96, [p.n, 0, ...[...v].map((ch) => ch.charCodeAt(0))], 2000).catch(() => null);
-      pjSay(a && !a[2] ? t("pjRenamed").replace("%s", v || "—") : t(PJ_RC[a ? a[2] : 1] || "pjRc1")); pjRead();
-    };
-    top.append(el("span", "num", String(p.n + 1)), name);
-    if (p.open) top.append(el("span", "tag", t("pjOpen"))); if (p.gen) top.append(el("span", "tag", "GEN"));
-    const parts = el("div", "parts"); for (let k = 0; k < 4; k++) parts.append(el("span", p.parts & (1 << k) ? "on" : "", "ABCD"[k]));
-    const acts = el("div", "acts"), empty = !p.parts;
-    acts.append(
-      btn("pjCopy", "ghost", () => { const q = pjTarget(p, "pjCopyTo"); if (q) pjOp(0, p, q); }, empty),
-      btn("pjMove", "ghost", () => { const q = pjTarget(p, "pjMoveTo"); if (q) pjOp(1, p, q); }, empty || p.open),
-      btn("pjExport", "ghost", () => pjDo(async () => { pjSay(t("pjSaving")); await pjExport(p); pjSay(t("pjDone")); }), empty),
-      btn("pjImport", "ghost", () => pjImport(p), p.open),
-      btn("pjDelete", "ghost", () => pjOp(2, p), empty || p.open),
-      btn("pjParts", "ghost", async () => {
-        const k = "ABCD".indexOf((prompt(t("pjPartWhich")) || "").trim().toUpperCase()); if (k < 1) return;
-        const v = (prompt(t("pjPartName").replace("%s", "ABCD"[k])) || "").toUpperCase().replace(/[^ -~]/g, "").slice(0, 12);
-        const a = await projLink().link.request(96, [p.n, k, ...[...v].map((ch) => ch.charCodeAt(0))], 2000).catch(() => null);
-        pjSay(a && !a[2] ? t("pjRenamed").replace("%s", `${p.n + 1}${"ABCD"[k]} ${v}`) : t(PJ_RC[a ? a[2] : 1] || "pjRc1"));
-      }, empty));
-    c.append(top, parts, acts);
+    const empty = !p.parts, isOpen = pj.sel === p.n;
+    const c = el("div", "pj" + (p.open ? " open" : "") + (empty ? " empty" : "") + (isOpen ? " sel" : ""));
+    const head = el("button", "pjhead"); head.type = "button"; head.setAttribute("aria-expanded", String(isOpen));
+    head.onclick = () => { pj.sel = isOpen ? null : p.n; renderPj(); };
+    const info = el("span", "pjinfo"), parts = el("span", "parts");
+    for (let k = 0; k < 4; k++) parts.append(el("i", p.parts & (1 << k) ? "on" : "", "ABCD"[k]));
+    info.append(el("b", "pjname", empty ? t("pjEmpty") : p.name || t("pjUnnamed")), parts);
+    head.append(el("span", "num", String(p.n + 1)), info);
+    if (p.open) head.append(el("span", "tag", t("pjOpen"))); if (p.gen) head.append(el("span", "tag", "GEN"));
+    head.append(el("span", "chev", isOpen ? "–" : "+"));
+    c.append(head);
+    if (isOpen) {
+      const body = el("div", "pjbody");
+      if (empty) body.append(el("p", "dim", t("pjEmptyHelp")), group(t("pjGFile"), btn("pjImport", "", () => pjImport(p), p.open)));
+      else {
+        const name = el("input"), save = btn("pjSaveName", "ghost", () => rename(p, 0, clean(name.value)));
+        name.maxLength = 12; name.value = p.name; name.placeholder = t("pjUnnamed"); name.disabled = !can; name.setAttribute("aria-label", t("pjName"));
+        name.setAttribute("autocapitalize", "characters"); name.setAttribute("autocomplete", "off"); name.spellcheck = false;
+        name.onkeydown = (e) => { if (e.key === "Enter") save.click(); };
+        const ex = (mode) => () => pjDo(async () => { pjSay(t("pjSaving")); await pjExport(p, mode); pjSay(t("pjDone")); });
+        const fileBtns = [btn(navigator.canShare ? "pjShare" : "pjDownload", "", ex(navigator.canShare ? "share" : false))];
+        if (navigator.canShare) fileBtns.push(btn("pjDownload", "ghost", ex(false)));
+        fileBtns.push(btn("pjImport", "ghost", () => pjImport(p), p.open));
+        const partRow = []; for (let k = 1; k < 4; k++) if (p.parts & (1 << k)) {
+          const w = el("label", "pjpart"), i = el("input"); i.maxLength = 12; i.placeholder = `${p.n + 1}${"ABCD"[k]}`; i.disabled = !can; i.spellcheck = false; i.setAttribute("autocapitalize", "characters");
+          i.onchange = () => rename(p, k, clean(i.value)); w.append(el("span", null, "ABCD"[k]), i); partRow.push(w);
+        }
+        body.append(group(t("pjGName"), name, save), group(t("pjGFile"), ...fileBtns), group(t("pjGCopy"), ...targets(p, 0)));
+        if (!p.open) body.append(group(t("pjGMove"), ...targets(p, 1)));
+        if (partRow.length) body.append(group(t("pjGParts"), ...partRow));
+        const del = btn("pjDelete", "danger", () => pjOp(2, p), p.open); const dz = el("div", "pjdel"); dz.append(del); body.append(dz);
+      }
+      c.append(body);
+    }
     return c;
   }));
+  $("pjgrid").classList.toggle("busy", !!pj.busy);
+  if (pj.busy && !$("pjstat").textContent) pjSay(t("pjBusyNow"));
 }
 $("pjread").onclick = () => pjRead();
 async function restore(b) {
@@ -3025,7 +3050,7 @@ function render() {
   if (state.view === "rec" && !rec.on) { renderAudioInputs(); renderMidiInputs(); }
   renderTakes();
   if (state.view === "ports") renderPorts();
-  if (state.view === "proj") { renderProj(); renderPj(); $("cvcard").hidden = state.fw !== "fm"; }
+  if (state.view === "proj") { renderProj(); if (!pj.list && !pj.busy && projLink()) pjRead(); renderPj(); $("cvcard").hidden = state.fw !== "fm"; }
   if (state.view === "wt") renderWtDev();
   if (state.view === "an") renderAn();
   if (state.view === "pe") renderPe();
