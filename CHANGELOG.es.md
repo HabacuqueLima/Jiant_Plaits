@@ -6,8 +6,9 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| **V10.8.73** | 2026-11-28 | **Pública** |
-| **V10.8.72** | 2026-11-28 | **Pública** (ahora clásica) |
+| **V10.8.74** | 2026-11-28 | **Pública** |
+| **V10.8.73** | 2026-11-28 | **Pública** (ahora clásica) |
+| **V10.8.72** | 2026-11-28 | **Pública** |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
 | **V10.8.48** | 2026-11-25 | **Pública** |
 | V10.8.43 … V10.8.47 | 2026-11-25 | Beta |
@@ -49,6 +50,14 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 > otra numeración: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, después V10.7, V10.7.1 … V10.7.5. La **V10.6** y la
 > **V10.7** del 31 de octubre de 2026 son versiones mucho más viejas con el mismo nombre. Están en "Versiones anteriores",
 > al final.
+
+---
+
+## V10.8.74 — FX › GATE, el gate de la reverb y el del delay en una página propia (2026-11-28)
+
+- FX › GATE, la tercera página de REVERB, entre REVERB 2 y CHORUS (11/21 en la cadena de FX): KNOB 1 **REV** el gate de la reverb, KNOB 2 **DLY** el del delay, 0–127 cada uno; KNOB 3 y KNOB 4 quedan vacíos. Son los mismos dos valores de antes, ahora a mano con SELECT.
+- OCT+ mantenido + KNOB 4 en FX › REVERB o FX › DLY los sigue girando; su ayuda en el pie, **HOLD: K4 GATE**, ya no está.
+- Los proyectos, los parámetros del editor y el sonido no cambian.
 
 ---
 

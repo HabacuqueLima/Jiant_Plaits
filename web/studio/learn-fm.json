@@ -1914,13 +1914,13 @@
        "DLY: TIME (a tempo, con puntillos, o libre hasta casi 3 s), FEEDBK, TONE (resonante, estilo dub), MIX.",
        "DLY 2: WIDE, el delay GRAIN (PITCH por repetición, SCATTER) y MOD, la deriva de la cinta.",
        "DLY 3: TYPE ANALOG, DIGITAL o REVERS; PING (izquierda, derecha…); DRIVE dentro del lazo; RIGHT, el tiempo propio del eco derecho.",
-       "GATE (V10.8.44): con OCT+ mantenido el KNOB 4 de DLY es GATE: las repeticiones siguen mientras entra algo y paran un rato después (16: una 1/16, 64: una negra, 127: dos negras); en 0, apagado. Se guarda con el proyecto."
+       "GATE: el KNOB 2 (DLY) de FX › GATE, la página que sigue a REVERB 2 (V10.8.74), o con OCT+ mantenido el KNOB 4 de DLY (V10.8.44): las repeticiones siguen mientras entra algo y paran un rato después (16: una 1/16, 64: una negra, 127: dos negras); en 0, apagado. Se guarda con el proyecto."
       ],
       "en": [
        "DLY: TIME (in time, dotted, or free up to almost 3 s), FEEDBK, TONE (resonant, dub style), MIX.",
        "DLY 2: WIDE, the GRAIN delay (PITCH per repeat, SCATTER) and MOD, the tape's drift.",
        "DLY 3: TYPE ANALOG, DIGITAL or REVERS; PING (left, right…); DRIVE inside the loop; RIGHT, the right echo's own time.",
-       "GATE (V10.8.44): with OCT+ held, DLY's KNOB 4 is GATE: the repeats go on while something comes in and stop a while after (16: a 1/16, 64: a quarter, 127: two quarters); at 0, off. Saved with the project."
+       "GATE: KNOB 2 (DLY) on FX › GATE, the page after REVERB 2 (V10.8.74), or DLY's KNOB 4 with OCT+ held (V10.8.44): the repeats go on while something comes in and stop a while after (16: a 1/16, 64: a quarter, 127: two quarters); at 0, off. Saved with the project."
       ]
      },
      "where": {
@@ -1948,13 +1948,13 @@
        "TYPE: ROOM, SPRING, SHIMR (shimmer), RESO (cuerdas afinadas a la escala) y CLOUD (SIZE al máximo la congela).",
        "SIZE es el decaimiento en todos; DAMP y PRE (o AIR, FOLLOW, PITCH según el modelo).",
        "REVERB 2: MOD, RATE, FILT (el tono de entrada) y WIDE.",
-       "GATE (V10.8.44): con OCT+ mantenido el KNOB 4 de REVERB es GATE (0 apagado … 127): el retorno se abre con lo que le llega y se corta un rato después de que se calla (16: una 1/16, 64: una negra, 127: dos negras). La cola con gate de los 80; se guarda con el proyecto."
+       "GATE: el KNOB 1 (REV) de FX › GATE, la tercera página de REVERB (V10.8.74), o con OCT+ mantenido el KNOB 4 de REVERB (V10.8.44); 0 apagado … 127: el retorno se abre con lo que le llega y se corta un rato después de que se calla (16: una 1/16, 64: una negra, 127: dos negras). La cola con gate de los 80; se guarda con el proyecto."
       ],
       "en": [
        "TYPE: ROOM, SPRING, SHIMR (shimmer), RESO (strings tuned to the scale) and CLOUD (SIZE at full freezes it).",
        "SIZE is the decay on all of them; DAMP and PRE (or AIR, FOLLOW, PITCH depending on the model).",
        "REVERB 2: MOD, RATE, FILT (the input tone) and WIDE.",
-       "GATE (V10.8.44): with OCT+ held, REVERB's KNOB 4 is GATE (0 off … 127): the return opens with what is sent and is cut a while after it falls silent (16: a 1/16, 64: a quarter, 127: two quarters). The gated tail of the 80s; saved with the project."
+       "GATE: KNOB 1 (REV) on FX › GATE, REVERB's third page (V10.8.74), or REVERB's KNOB 4 with OCT+ held (V10.8.44); 0 off … 127: the return opens with what is sent and is cut a while after it falls silent (16: a 1/16, 64: a quarter, 127: two quarters). The gated tail of the 80s; saved with the project."
       ]
      },
      "where": {

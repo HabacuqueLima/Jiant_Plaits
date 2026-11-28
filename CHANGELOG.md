@@ -6,8 +6,9 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| **V10.8.73** | 2026-11-28 | **Public** |
-| **V10.8.72** | 2026-11-28 | **Public** (now classic) |
+| **V10.8.74** | 2026-11-28 | **Public** |
+| **V10.8.73** | 2026-11-28 | **Public** (now classic) |
+| **V10.8.72** | 2026-11-28 | **Public** |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
 | **V10.8.48** | 2026-11-25 | **Public** |
 | V10.8.43 … V10.8.47 | 2026-11-25 | Beta |
@@ -48,6 +49,14 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 > **A note on version numbers.** Before V10.6c the versions counted up as V10.1, V10.2 … V10.61. V10.6c started a new
 > scheme: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, then V10.7, V10.7.1 … V10.7.5. The **V10.6** and **V10.7** of
 > 31 October 2026 are much older builds with the same names; they are covered under "Older versions" at the end.
+
+---
+
+## V10.8.74 — FX › GATE, the reverb's and the delay's gate on a page of their own (2026-11-28)
+
+- FX › GATE, REVERB's third page, between REVERB 2 and CHORUS (11/21 in FX's chain): KNOB 1 **REV** the reverb's gate, KNOB 2 **DLY** the delay's, 0–127 each; KNOB 3 and KNOB 4 are empty. They are the same two values as before, now reached by SELECT.
+- OCT+ held + KNOB 4 on FX › REVERB or FX › DLY still turns them; its footer hint **HOLD: K4 GATE** is gone.
+- Projects, the editor's parameters and the sound are unchanged.
 
 ---
 

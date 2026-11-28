@@ -1,7 +1,8 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.8.73 for the M-VAVE FM-1** (public release; what changed since V10.8.48 is in
-[New in V10.8.72](#new-in-v10872-since-v10848), and V10.8.73 adds OTT's extreme zone, DEPTH 85–100)
+**JIANT FM V10.8.74 for the M-VAVE FM-1** (public release; what changed since V10.8.48 is in
+[New in V10.8.72](#new-in-v10872-since-v10848); V10.8.73 adds OTT's extreme zone, DEPTH 85–100, and V10.8.74 the
+FX › GATE page)
 
 > *Versión en español: [MANUAL.es.md](MANUAL.es.md).*
 
@@ -43,6 +44,9 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 The versions V10.8.49 to V10.8.72 in one list. Where a chapter below still describes the earlier screen, this list is right.
 
+- **V10.8.74**: **FX › GATE**, REVERB's third page (after REVERB 2): **KNOB 1 REV** the reverb's gate, **KNOB 2 DLY**
+  the delay's, 0–127, reached by SELECT. The OCT+ held + KNOB 4 shortcut on REVERB and DLY still works; its footer
+  hint is gone. The sound and the projects are as in V10.8.73; see [Reverb](#reverb-five-models).
 - **V10.8.73**: OTT's **DEPTH 85–100** is an extreme zone for ultra-compressed, saturated basses (dubstep). 0–80
   sounds exactly as in V10.8.72; see [OTT](#ott-fx--track-v10871).
 
@@ -438,7 +442,7 @@ layer's shortcuts; on the DRUM grid they are steps and lanes; on the NAME screen
 | **GLO** held + **PLAY** | **RESTART**: from the top at once, without stopping (internal clock). |
 | **SEQ** held + **PLAY** (playing) | (V10.8.40) **RESYNC**: every track from its first step on the next bar, in time, without stopping. |
 | **OCT+** tapped on GLO › MIXER | (V10.8.38) KNOB 4 between **BPM** and **DJ FILT**, the master DJ FILTER. |
-| **OCT+** held + **KNOB 4** on an engine's first EDIT page | (V10.8.38) **GAIN**, 0–12 dB on the track (also on EDIT › LEVEL, V10.8.44). On **FX › REVERB** and **FX › DLY** (V10.8.44): **GATE**. (On EUCLID: MUTATE's EVERY; on FILTER, OCT+ held + KNOB 2: KEY TRK.) |
+| **OCT+** held + **KNOB 4** on an engine's first EDIT page | (V10.8.38) **GAIN**, 0–12 dB on the track (also on EDIT › LEVEL, V10.8.44). On **FX › REVERB** and **FX › DLY** (V10.8.44): **GATE** (also on its own page, FX › GATE, V10.8.74). (On EUCLID: MUTATE's EVERY; on FILTER, OCT+ held + KNOB 2: KEY TRK.) |
 | **PLAY** held (~0.7 s) | **PANIC: ALL NOTES OFF**. The transport stops and every sound ends at once: every track's voices, latched chords, arpeggios, punch-in repeats and the notes MIDI IN holds (a key or MIDI note let go afterwards does nothing; the next one plays as usual). MIDI OUT sends the note-off of every note it sent and All Notes Off (CC123) on the tracks' channels 1–6 (not with MIDI OUT OFF). For a note left hanging by a controller that lost its note-off; MIDI IN's CC120 / CC123 still do the same for their channel. |
 | **GLO** held + **SELECT** | Tempo, from any page. |
 | **GLO** held + **G4** | **UNDO** the last big change (again: redo). Also a part saved over (V10.8.52) and a RESOUND. |
@@ -544,7 +548,7 @@ Since 0.8.5 every page wears the skin of the design the owner approved (the HTML
 - **Panel (middle)**: the page's graph — the engine's creature, an envelope, the LFO running, the step grid, a list...
 - **Footer**: the step bars of the bar you edit (four under each card) or key hints, and under them a small grey
   **breadcrumb**: **SECTION · GROUP · page** and the page's place in the section's chain at the right (0.9.2; e.g.
-  **FX · DELAY · DLY 2  7/20**, **ENV · ENV · ENV DEST  2/3**).
+  **FX · DELAY · DLY 2  7/21**, **ENV · ENV · ENV DEST  2/3**).
 - **The tabs** (0.9.2): under the header, the section's **groups** (FX: TRK · BUS · DLY · REV · CHO · SLC · PCH · MST;
   SEQ: STEP · PAT · EUCL · HEAD · SFX · AUTO · GEN · CLAY), the one you are on lit (filled violet), and **a dot a page** under each, the page shown lit. The cards under them, a taller panel, and the footer is
   the breadcrumb alone.
@@ -587,8 +591,8 @@ twice) are gone since V10.8.18; a page with OCT+ gestures says them in its foote
   **LIFE STEREO 100 %**, **LFO RATE 1.24 HZ**, **GLOBAL BPM 121 BPM**. The cards keep their short labels. Not with a step
   held, in the MENU or in a dialog.
 - **OCT+ hints** (V10.8.54): a page with OCT+ gestures says them in its footer, with the OCT+ key, for 1.5 s when you
-  arrive and while OCT+ is held: an engine's first EDIT page **HOLD: K4 GAIN**, FILTER **HOLD: K2 KEY TRK**, REVERB and
-  DLY **HOLD: K4 GATE**, EUCLID **MUTATE · HOLD: K4 EVERY**, PRESETS **KEEP**, SCENE **DICE**, PUNCH IN **EDITOR**,
+  arrive and while OCT+ is held: an engine's first EDIT page **HOLD: K4 GAIN**, FILTER **HOLD: K2 KEY TRK**, EUCLID
+  **MUTATE · HOLD: K4 EVERY**, PRESETS **KEEP**, SCENE **DICE**, PUNCH IN **EDITOR**,
   TRACK GEN **MAKE**, ARRANGE **ADD ROW**, TAKE **GO**, SYSTEM **OPEN**, HOME › VISUAL **NEW FIGURE**.
 - **The count-in** (V10.8.53) is one line of figures, **4 3 2 1**, the beat now lit (with 2 BARS: **BAR 1 OF 2**).
 
@@ -683,7 +687,7 @@ knobs, their pictures and every function are the same, only the way between them
    EDIT held + PRESETS jumps engine to engine.)
 6. **The screen says where you are.** On top, the tabs are the section's **groups**, the one you are on lit and a dot
    for each of its pages. At the foot: **SECTION · GROUP · page** and **n/N**, the page's place in the chain:
-   **FX · DELAY · DLY 2  7/20**. The same with every palette.
+   **FX · DELAY · DLY 2  7/21**. The same with every palette.
 
 - Each section remembers the page it was left on (EDIT one for the synths and one each for FM6 and DRUM); at power-on
   SEQ opens on STEP, ENV on ENV, LFO on LFO, SAVE on PROJECTS, the others on their first page.
@@ -711,7 +715,7 @@ it was in 0.9.1, with its knobs and its picture (the ones 0.8.5's lenses drew).
 | **EDIT** (FM6) | **SOUND**: ALGO · PATCH · LEVEL — **TONE**: FILTER — **OPERATOR**: OPERATOR · OP ENV · OPERATOR 2 — **PLAY**: PLAY | 8 |
 | **EDIT** (DRUM) | **KIT**: KIT · KIT 2 · LEVEL — **SOUND**: SOUND · SOUND 2 · SOUND 3 · SOUND 4 — **TONE**: CROSS MOD · FILTER | 9 |
 | **SEQ** | (V10.8.38) **STEP**: STEP · NOTE — **PATTERN**: LENGTH · RHYTHM · TRACK — **EUCLID**: EUCLID · MODES (on a melodic track: MELODY) — **PLAYHEADS**: PLAYHEADS — **STEP FX**: STEP FX · STEP FX 2 — **AUTO**: AUTOMATION · AUTO LIST · LYRIC STEP (VOICE) — **TRACK GEN**: TRACK GEN (not on EXT) — **DRONE CLAY**: DRONE CLAY · CLAY MOD · CLAY RHYTHM · CLAY TIME | up to 18 |
-| **FX** | **TRACK**: SENDS · DIST · AUTO PAN · OTT (V10.8.71) — **BUSES**: BUSES — **DELAY**: DLY · DLY 2 · DLY 3 — **REVERB**: REVERB · REVERB 2 — **CHORUS**: CHORUS — **SLICER**: SLICER · SL BUS · SL BUS 2 · SL PITCH — **PUNCH IN**: PUNCH IN · MACROS — **MASTER**: MASTER · TAPE · EQ | 20 |
+| **FX** | **TRACK**: SENDS · DIST · AUTO PAN · OTT (V10.8.71) — **BUSES**: BUSES — **DELAY**: DLY · DLY 2 · DLY 3 — **REVERB**: REVERB · REVERB 2 · GATE (V10.8.74) — **CHORUS**: CHORUS — **SLICER**: SLICER · SL BUS · SL BUS 2 · SL PITCH — **PUNCH IN**: PUNCH IN · MACROS — **MASTER**: MASTER · TAPE · EQ | 21 |
 | **GLO** | **MIXER**: MIXER · SENDS — **SETUP**: GLOBAL · SYSTEM · KEY SPLIT · KEY SPLIT 2 | 6 |
 | **ENV** | (V10.8.35) **ENV**: ENV · ENV DEST · ENV 2 | 3 |
 | **LFO** | **MODULATION**: MOD — **LFO**: LFO · LFO 2 · LFO DEST — **MOD SEQUENCE**: MOD SEQ · MOD SEQ 2 | 6 |
@@ -836,6 +840,7 @@ since 0.6.51: every project opens as it was.
 | DLY 3 | TYPE (ANALOG / DIGITAL / REVERS, V10.6h) | PING (OFF / ON) | DRIVE | RIGHT (V10.49: the right echo's own time) |
 | REVERB | TYPE | SIZE | DAMP (RESO: FOLLOW) | PRE (SHIMMER/CLOUD: AIR; RESO: PITCH); OCT+ held: **GATE** (V10.8.44) |
 | REVERB 2 | MOD | RATE | FILT | WIDE |
+| GATE (V10.8.74) | REV (the reverb's GATE, 0–127) | DLY (the delay's GATE, 0–127) | — | — |
 | CHORUS | RATE | DEPTH | STEREO | MIX (V10.8.36) |
 | SLICER | MODE | PAT | RATE | DEPTH |
 | SL BUS | T1 | T2 | T3 | T4 |
@@ -2744,9 +2749,9 @@ RESOUND**. The GLO map names A4 **RESOUND** (V10.8.71).
 
 ### FX's chain: TRACK · BUSES · DELAY · REVERB · CHORUS · SLICER · PUNCH IN · MASTER
 
-(0.9.2; 0.9.9-snd2: MASTER last, the end of the chain) FX is one flat chain of 20 pages in eight groups (19 until OTT came in V10.8.71), its tabs **TRK · BUS · DLY · REV · CHO · SLC · PCH · MST**:
-**SELECT** walks every page (SENDS → DIST → AUTO PAN → OTT → BUSES → DLY → DLY 2 → DLY 3 → REVERB → REVERB 2 → CHORUS →
-SLICER → SL BUS → SL BUS 2 → SL PITCH → PUNCH IN → MACROS → MASTER → TAPE → EQ), an **FX** tap jumps to the next
+(0.9.2; 0.9.9-snd2: MASTER last, the end of the chain) FX is one flat chain of 21 pages in eight groups (19 until OTT came in V10.8.71, 20 until GATE in V10.8.74), its tabs **TRK · BUS · DLY · REV · CHO · SLC · PCH · MST**:
+**SELECT** walks every page (SENDS → DIST → AUTO PAN → OTT → BUSES → DLY → DLY 2 → DLY 3 → REVERB → REVERB 2 → GATE →
+CHORUS → SLICER → SL BUS → SL BUS 2 → SL PITCH → PUNCH IN → MACROS → MASTER → TAPE → EQ), an **FX** tap jumps to the next
 module (round), and there is no module picker any more (until 0.9.1 SELECT zoomed TRACK ↔ BUSES ↔ EFFECT, PRESETS
 picked the module and the FX tap its page). PRESETS loads the track's sounds, as everywhere.
 
@@ -2754,10 +2759,10 @@ picked the module and the FX tap its page). PRESETS loads the track's sounds, as
 | --- | --- | --- |
 | **TRACK** | SENDS (CHORUS DLY REV DIST) · DIST · AUTO PAN · OTT | The track's set: its picture (the four sends as columns, DIST's curve with TYPE and TONE, AUTO PAN's swing with WAVE and RATE; OTT: its name large and its two bands, below). |
 | **BUSES** | BUSES | The modules as tiles, each its picture small; with LOAD ECO CHORUS and SLICER are dark ("ECO"). Knobs: **DLY** (the delay's MIX), **REV** (the reverb's SIZE), **CHO** (the chorus' DEPTH), **SLC** (the SLICER's DEPTH). |
-| **DELAY · REVERB · CHORUS · SLICER · PUNCH IN · MASTER** | DLY · DLY 2 · DLY 3 — REVERB · REVERB 2 — CHORUS — SLICER · SL BUS · SL BUS 2 · SL PITCH — PUNCH IN · MACROS — MASTER · TAPE · EQ | The module large. PUNCH IN: the macros M1–M4 on its four cards, OCT+ the punch-in editor (V10.8.33: the lane's picture is gone); MACROS: the macros' routes. With LOAD ECO the chain skips CHORUS and SLICER. |
+| **DELAY · REVERB · CHORUS · SLICER · PUNCH IN · MASTER** | DLY · DLY 2 · DLY 3 — REVERB · REVERB 2 · GATE — CHORUS — SLICER · SL BUS · SL BUS 2 · SL PITCH — PUNCH IN · MACROS — MASTER · TAPE · EQ | The module large. PUNCH IN: the macros M1–M4 on its four cards, OCT+ the punch-in editor (V10.8.33: the lane's picture is gone); MACROS: the macros' routes. With LOAD ECO the chain skips CHORUS and SLICER. |
 
 - **FX from another page** comes back to the FX page you left.
-- The footer says **FX · DELAY · DLY 2  7/20**; the header shows the track, **T1**, in orange.
+- The footer says **FX · DELAY · DLY 2  7/21**; the header shows the track, **T1**, in orange.
 - The pictures follow the values (a turn redraws them) and, while it plays or sounds, the sound (0.8.5, FX live): the
   echoes swell with the level and a pulse runs along them, the reverb's tail swells and a line sweeps it, the chorus
   waves run at RATE (V10.8.53: **DELAY** draws each echo as a **column** of heat cells, the first as high as MIX, each
@@ -2880,7 +2885,7 @@ is TRACK's fourth, after AUTO PAN.
   FEEDBK softer (TIME up to 1.49 s since 0.8.4, the right side at twice TIME; WIDE and the GRAIN delay out of it).
   Saved with the project.
 - **GATE** (V10.8.44): on **DLY**, hold **OCT+** and turn **KNOB 4** (its card reads GATE while OCT+ is held; MIX keeps
-  its value; OCT+ alone is still the octave). 0 (the default): off, the delay exactly as without it. Above 0 the delay
+  its value; OCT+ alone is still the octave; since V10.8.74 also KNOB 2 on **FX › GATE**, see [Reverb](#reverb-five-models)). 0 (the default): off, the delay exactly as without it. Above 0 the delay
   listens to what is sent to it: open while that is louder than about −36 dB, held **GATE / 64 of a quarter** after it
   falls (16: a 1/16, 64: a quarter, 127: two quarters), then MIX and FEEDBK glide to 0 (about 12 ms): the repeats
   stop with the phrase, and the line starts empty when the gate opens again. Saved with the project.
@@ -2899,8 +2904,15 @@ is TRACK's fourth, after AUTO PAN.
 
 **REVERB 2**: **MOD** (modulation depth), **RATE**, **FILT** (input tone: darker / brighter; 0.6.86 resonant, a band at the cutoff to carve the room's place), **WIDE**.
 
+**GATE** (V10.8.74; the gates themselves since V10.8.44), REVERB's third page, right after REVERB 2 (**FX · REVERB ·
+GATE  11/21**): **KNOB 1 REV** the reverb's gate, **KNOB 2 DLY** the delay's, 0–127 each; KNOB 3 and KNOB 4 are empty,
+OCT+ is the plain octave. They are the same two values the OCT+ held + KNOB 4 shortcut turns on REVERB and DLY (it still
+works; its footer hint **HOLD: K4 GATE** is gone), and they work as described below and under [Delay](#delay). The page
+draws its name large (**OFF** under it with both at 0) and each gate as a column of cells on the thermal ramp, as tall
+as the gate holds. Projects keep both, as before.
+
 **GATE** (V10.8.44): on **REVERB**, hold **OCT+** and turn **KNOB 4** (its card reads GATE while OCT+ is held; PRE
-keeps its value). 0 (the default): off. Above 0 the reverb's return is open while what is sent to it is louder than
+keeps its value; since V10.8.74 also KNOB 1 on **FX › GATE**, above). 0 (the default): off. Above 0 the reverb's return is open while what is sent to it is louder than
 about −36 dB, held **GATE / 64 of a quarter** after it falls (16: a 1/16, 64: a quarter, 127: two quarters), then cut
 over about 6 ms: the gated snare of the 80s, or a tail that never covers the next hit. It works on every TYPE. Saved
 with the project.
