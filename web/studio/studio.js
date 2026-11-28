@@ -2663,7 +2663,10 @@ function liveExplain(e) {
   const G = live.gloss[state.fw] || {}, eng = engName(live.engine), L2 = (o) => (o ? o[lang] || o.es || o.en : null);
   if (e.kind === "param") {
     const d = e.d, engParam = e.scope === 0 && e.track == null && (state.fw !== "fm" || !live.pe0 || d.id >= live.pe0);   // FM: an engine's own knob (INFO's pe0) (a common one with the same label keeps the general text)
-    const g = (engParam && G.engines && G.engines[eng] && G.engines[eng][d.label]) || (G.labels && G.labels[d.label]) || null;
+    /* a label the device uses on more than one page (REV, DLY: SENDS and FX > GATE): "PAGE/LABEL" in labels first, the
+       page as the UI push (43) named it last */
+    const pg = live.ui && live.ui.page, pk = pg && G.labels && G.labels[`${pg}/${d.label}`];
+    const g = (engParam && G.engines && G.engines[eng] && G.engines[eng][d.label]) || pk || (G.labels && G.labels[d.label]) || null;
     const span = d.max - d.min || 1, frac = Math.max(0, Math.min(1, (e.v - d.min) / span));
     const val = d.names && d.names.length ? d.names[e.v - d.min] || e.v : `${e.v}${d.unit ? " " + d.unit : ""}`;
     const where = e.track != null ? `${t("lvTrack")} ${e.track + 1}` : e.scope ? t("lvGlobal") : `${t("lvTrack")} ${live.track + 1}${eng ? " · " + eng : ""}`;
