@@ -98,7 +98,7 @@ const TEXT = {
     visSrc: "Fuente", visSrcUsb: "%s por USB (la receta del equipo)", visSrcEmu: "El emulador", visStart: "▶ Empezar", visStop: "Parar", visPal: "PALETA", visNew: "Otra receta",
     visNoEmu: "Prendé el emulador (pestaña Emulador) y volvé a empezar.", visOld: "El equipo no respondió: los visuales por USB necesitan JIANT BYTE con VIS.", visNone: "VIS no disponible en esta versión de JIANT BYTE. Probá con el emulador o con cualquier aparato MIDI.", visNoneEmu: "VIS no disponible en esta versión de JIANT BYTE: Studio dibuja con lo que suena el emulador.",
     tourV_visT: "Visuales", tourV_vis: "Visuales generativos que se mueven con la música, para proyectar.", tourV_visH: "Con BYTE, el emulador o cualquier MIDI.",
-    vPe: "Proyecto", peTitle: "El proyecto entero", peLead: "Todo el proyecto en grande: SONG, SEQ, SONIDO, MOD · MIX y GEN. Guardalo en un archivo, mandalo al FM-1 o traelo. Funciona con el FM-1 por USB y con el emulador. Hoy anda SONIDO; las otras pestañas llegan a medida que el firmware suma lo que necesitan.",
+    vPe: "Proyecto", peTitle: "El proyecto entero", peLead: "Todo el proyecto en grande: SONG, SEQ, SONIDO, MOD · MIX y GEN. Guardalo en un archivo, mandalo al FM-1 o traelo. Funciona con el FM-1 por USB y con el emulador.",
     peUnnamed: "SIN NOMBRE", peImport: "Abrir .%s", peExport: "Guardar .%s", peSend: "Enviar al FM-1", peFetch: "Traer del FM-1", peSound: "SONIDO",
     peSoon_song: "SONG llega con el firmware que guarda las secciones de cada canción (mutes, patrón, FILL, mutación y automatización): las secciones sobre las 6 pistas, para arrastrar y estirar.",
     peSoon_seq: "SEQ llega con el largo de nota, la probabilidad y el micro-timing en el firmware: un piano roll por pista.",
@@ -307,7 +307,7 @@ const TEXT = {
     visSrc: "Source", visSrcUsb: "%s over USB (the device's recipe)", visSrcEmu: "The emulator", visStart: "▶ Start", visStop: "Stop", visPal: "PALETTE", visNew: "Another recipe",
     visNoEmu: "Switch the emulator on (Emulator tab) and start again.", visOld: "The device did not answer: visuals over USB need JIANT BYTE with VIS.", visNone: "VIS is not available in this JIANT BYTE version. Try the emulator or any MIDI device.", visNoneEmu: "VIS is not available in this JIANT BYTE version: Studio draws from what the emulator plays.",
     tourV_visT: "Visuals", tourV_vis: "Generative visuals moving with the music, to project.", tourV_visH: "With BYTE, the emulator or any MIDI device.",
-    vPe: "Project", peTitle: "The whole project", peLead: "The whole project, big: SONG, SEQ, SOUND, MOD · MIX and GEN. Keep it in a file, send it to the FM-1 or fetch it. Works with the FM-1 over USB and with the emulator. SOUND works today; the other tabs arrive as the firmware adds what they need.",
+    vPe: "Project", peTitle: "The whole project", peLead: "The whole project, big: SONG, SEQ, SOUND, MOD · MIX and GEN. Keep it in a file, send it to the FM-1 or fetch it. Works with the FM-1 over USB and with the emulator.",
     peUnnamed: "UNTITLED", peImport: "Open .%s", peExport: "Save .%s", peSend: "Send to the FM-1", peFetch: "Fetch from the FM-1", peSound: "SOUND",
     peSoon_song: "SONG arrives with the firmware that keeps each song's sections (mutes, pattern, FILL, mutation and automation): the sections over the 6 tracks, to drag and stretch.",
     peSoon_seq: "SEQ arrives with note length, probability and micro-timing in the firmware: a piano roll per track.",
@@ -2041,6 +2041,7 @@ const PE_TABS = [["song", "SONG"], ["seq", "SEQ"], ["sound", "peSound"], ["mod",
 const peSay = (x) => { $("pestat").textContent = x; };
 function peExt() { return state.fw === "byte" ? "b1t3" : "jfm"; }
 function renderPe() {
+  peDress();
   if (!$("pebody")) return;
   const L = projLink();
   $("pename").value = pe.name || ""; $("pename").placeholder = tp("peUnnamed");
@@ -2056,6 +2057,7 @@ function renderPe() {
   if (pe.tab !== "sound") { body.innerHTML = ""; const p = document.createElement("p"); p.className = "dim"; p.textContent = tp("peSoon_" + pe.tab); body.append(p); return; }
   peSound(body, L);
 }
+function peDress() { document.querySelectorAll('#v-pe [data-t^="pe"]').forEach((e) => { e.textContent = tp(e.dataset.t); }); }
 async function peLoad(L) {                                       // the tracks, and each one's parameters by name
   const a = await L.link.request(1, [], 900); pe.info = parseInfo(a);
   const ia = a, nm = []; let i = 0; while (ia[i]) i++; i++;
@@ -2188,14 +2190,20 @@ function peSeq(body, L) {
     try { const r = await L.link.request(30, a.slice(0, len), 900, (x) => x[0] === Q.k && x[1] === i); Q.steps[i] = len === 43 ? r : [...r.slice(0, 23), ...a.slice(23)]; }
     catch (_) { peSay(tp("peSeqRefused")); }
   };
-  const wrap = el("div", "sc"), grid = el("div", "grid");
-  grid.style.cssText = `display:grid;gap:1px;grid-template-columns:44px repeat(${N},minmax(12px,1fr));min-width:${Math.max(560, N * 14)}px`;
+  /* the roll: its own horizontal scroll (the page never widens), the notes' names held at the left, black keys darker,
+     a line each beat and a stronger one each bar, the bar numbers on top; the lanes under it */
+  const CW = N > 32 ? 16 : 22, RH = 16, black = (p) => [1, 3, 6, 8, 10].includes(p % 12);
+  const wrap = el("div", "proll"), grid = el("div", "prgrid");
+  grid.style.gridTemplateColumns = `46px repeat(${N}, ${CW}px)`;
+  grid.append(el("div", "prlab prtop", ""));
+  for (let i = 0; i < N; i++) grid.append(el("div", "prbar" + (i % 16 === 0 ? " b" : ""), i % 16 === 0 ? String(i / 16 + 1) : i % 4 === 0 ? "·" : ""));
+  const edge = (i) => (i % 16 === 0 ? " bar" : i % 4 === 0 ? " beat" : "");
   for (let p = hi; p >= lo; p--) {
-    grid.append(el("div", "lab", NN[p % 12] + (Math.floor(p / 12) - 1)));
+    grid.append(el("div", "prlab" + (black(p) ? " bk" : "") + (p % 12 === 0 ? " c" : ""), NN[p % 12] + (Math.floor(p / 12) - 1)));
     for (let i = 0; i < N; i++) {
-      const a = Q.steps[i], on = a.slice(3, 3 + a[2]).includes(p), c = el("button", "cell");
-      c.type = "button"; c.style.cssText = `height:13px;min-height:0;border:0;padding:0;background:${on ? "var(--accent)" : i % 4 ? "var(--field)" : "color-mix(in srgb, var(--field) 70%, var(--line))"}`;
-      c.setAttribute("aria-label", `${NN[p % 12]} ${i + 1}`);
+      const a = Q.steps[i], on = a.slice(3, 3 + a[2]).includes(p), c = el("button", "prc" + (black(p) ? " bk" : "") + edge(i) + (on ? " on" : ""));
+      c.type = "button"; c.style.height = `${RH}px`;
+      c.setAttribute("aria-label", `${NN[p % 12]}${Math.floor(p / 12) - 1} · ${i + 1}`); c.setAttribute("aria-pressed", String(on));
       c.onclick = async () => {
         const ns = a.slice(3, 3 + a[2]);
         const next = on ? ns.filter((x) => x !== p) : ns.length < 4 ? [...ns, p] : ns;
@@ -2205,20 +2213,21 @@ function peSeq(body, L) {
       grid.append(c);
     }
   }
-  const lane = (name, get, set, max, web) => {
-    grid.append(el("div", "lab", name));
+  const lane = (name, get, set, max, web, center) => {
+    grid.append(el("div", "prlab prlane", name));
     for (let i = 0; i < N; i++) {
-      const a = Q.steps[i], v = get(a), c = el("div");
-      c.style.cssText = "height:26px;display:flex;align-items:flex-end;cursor:pointer;background:var(--field)";
-      const f = el("div"); f.style.cssText = `width:100%;height:${Math.round(v / max * 26)}px;background:${web ? "var(--hud)" : "var(--accent)"}`; c.append(f);
+      const a = Q.steps[i], v = get(a), c = el("div", "prl" + edge(i)), f = el("i");
+      if (center) { const h = Math.abs(v - 32) / 32 * 50; f.style.cssText = `height:${h}%;${v >= 32 ? "bottom:50%" : "top:50%"}`; }
+      else f.style.height = `${Math.round(v / max * 100)}%`;
+      if (web) f.className = "web"; c.append(f); c.title = `${name} ${i + 1}: ${center ? v - 32 : v}`;
       c.onclick = async (e) => { const r = c.getBoundingClientRect(), x = Math.round((1 - (e.clientY - r.top) / r.height) * max); set(a, Math.max(0, Math.min(max, x))); await write(i); renderPe(); };
       grid.append(c);
     }
   };
   lane("VEL", (a) => a[9], (a, x) => { a[9] = x; }, 127);
   lane("PROB", (a) => Math.min(100, a[13] ?? 100), (a, x) => { a[13] = x; }, 100);
-  if (Q.whole) lane("µTIME", (a) => a[23], (a, x) => { a[23] = x; }, 63, true);
-  wrap.append(grid); body.append(wrap, el("p", "dim", t(Q.whole ? "peSeqHelp" : "peSeqHelpOld")));
+  if (Q.whole) lane("µTIME", (a) => a[23], (a, x) => { a[23] = x; }, 63, true, true);
+  wrap.append(grid); body.append(wrap, el("p", "dim", tp(Q.whole ? "peSeqHelp" : "peSeqHelpOld")));
 }
 /* ---- MOD · MIX: the track's matrix (its SRC/DEST/AMT slots, AMT ±200 % where the firmware has it), the six tracks'
    levels and mutes (TRACK_MIX 28) and the global effects and master (DUMP, DESC scope 1) */
