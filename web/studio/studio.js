@@ -1447,7 +1447,7 @@ async function pjOp(op, p, q) {
 async function pjImport(p) {
   $("pjfile").onchange = async () => {
     const f = $("pjfile").files[0]; $("pjfile").value = ""; if (!f) return;
-    let file; try { file = JSON.parse(await f.text()); if (file.format !== "jiant-project") throw 0; } catch (_) { pjSay(t("pjBadFile")); return; }
+    let file; try { file = JSON.parse(await f.text()); if (!(file.format === "jiant-project" || (file.format === "jiant-fm-project" && Array.isArray(file.parts)))) throw 0; } catch (_) { pjSay(t("pjBadFile")); return; }
     if (p.open) { pjSay(t("pjRc1")); return; }
     if (p.parts && !confirm(t("pjOverwrite").replace("%s", p.n + 1).replace("%n", p.name || "—"))) return;
     await pjDo(async () => {
@@ -1476,7 +1476,7 @@ function renderPj() {
     name.maxLength = 12; name.value = p.name; name.placeholder = t("pjUnnamed"); name.disabled = !can; name.setAttribute("aria-label", t("pjName"));
     name.onchange = async () => {
       const v = name.value.toUpperCase().replace(/[^ -~]/g, "").slice(0, 12);
-      const a = await projLink().link.request(96, [p.n, 0, ...[...v].map((ch) => ch.charCodeAt(0)), 0], 2000).catch(() => null);
+      const a = await projLink().link.request(96, [p.n, 0, ...[...v].map((ch) => ch.charCodeAt(0))], 2000).catch(() => null);
       pjSay(a && !a[2] ? t("pjRenamed").replace("%s", v || "—") : t(PJ_RC[a ? a[2] : 1] || "pjRc1")); pjRead();
     };
     top.append(el("span", "num", String(p.n + 1)), name);
@@ -1492,7 +1492,7 @@ function renderPj() {
       btn("pjParts", "ghost", async () => {
         const k = "ABCD".indexOf((prompt(t("pjPartWhich")) || "").trim().toUpperCase()); if (k < 1) return;
         const v = (prompt(t("pjPartName").replace("%s", "ABCD"[k])) || "").toUpperCase().replace(/[^ -~]/g, "").slice(0, 12);
-        const a = await projLink().link.request(96, [p.n, k, ...[...v].map((ch) => ch.charCodeAt(0)), 0], 2000).catch(() => null);
+        const a = await projLink().link.request(96, [p.n, k, ...[...v].map((ch) => ch.charCodeAt(0))], 2000).catch(() => null);
         pjSay(a && !a[2] ? t("pjRenamed").replace("%s", `${p.n + 1}${"ABCD"[k]} ${v}`) : t(PJ_RC[a ? a[2] : 1] || "pjRc1"));
       }, empty));
     c.append(top, parts, acts);
