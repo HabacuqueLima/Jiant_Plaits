@@ -3,287 +3,293 @@ WEBVTT
 00:00:00.800 --> 00:00:01.337
 Hey!
 
-00:00:01.617 --> 00:00:05.992
+00:00:01.617 --> 00:00:05.991
 This is JIANT FM, a free, open-source firmware for the M-VAVE FM-1.
 
-00:00:06.272 --> 00:00:13.468
+00:00:06.271 --> 00:00:13.465
 A bio-generative, morphable, evolving instrument: living tracks that move each other, sounds that morph, and music that evolves as you play.
 
-00:00:13.748 --> 00:00:18.002
+00:00:13.745 --> 00:00:17.999
 There's a lot of new stuff in here, so let's take a relaxed tour, sector by sector.
 
-00:00:22.882 --> 00:00:23.899
+00:00:22.879 --> 00:00:23.896
 First, the sound.
 
-00:00:24.179 --> 00:00:37.041
+00:00:24.176 --> 00:00:37.035
 There are eleven synth engines in here: drums, analog, phase distortion, six-operator FM, a voice that actually sings lyrics, animal calls, bytebeat math, a drawbar organ, a west coast wavefolder, a plucked string, and additive.
 
-00:00:37.321 --> 00:00:39.900
+00:00:37.315 --> 00:00:39.895
 Plus EXT, for audio coming in over USB.
 
-00:00:40.180 --> 00:00:47.560
+00:00:40.175 --> 00:00:47.554
 The idea is one small box with many different materials, and every engine draws its own creature on the screen, so you can see what you hear.
 
-00:00:48.440 --> 00:00:53.073
+00:00:48.434 --> 00:00:53.066
 MATH plays bytebeat and floatbeat formulas, little equations that turn into sound.
 
-00:00:53.353 --> 00:00:59.283
+00:00:53.346 --> 00:00:59.281
 New here is WAVE SYNC: it locks the formula's rhythm to the song's tempo, so the glitches finally land on the beat.
 
-00:00:59.563 --> 00:01:01.809
+00:00:59.561 --> 00:01:01.808
 Chaos is welcome, as long as it grooves.
 
-00:01:02.689 --> 00:01:07.281
+00:01:02.688 --> 00:01:07.282
 And when you're stuck, roll the dice: hold EDIT, turn SELECT, and you get a brand new sound.
 
-00:01:07.561 --> 00:01:10.187
+00:01:07.562 --> 00:01:10.186
 Octave plus keeps it, octave minus throws it away.
 
-00:01:15.082 --> 00:01:19.786
+00:01:15.079 --> 00:01:19.782
 Every track has its own sixty-four step sequencer, with its own length, division and swing.
 
-00:01:20.066 --> 00:01:24.500
+00:01:20.062 --> 00:01:24.496
 So patterns of different lengths turn against each other, and the loop never quite repeats.
 
-00:01:24.780 --> 00:01:27.113
+00:01:24.776 --> 00:01:27.116
 Polyrhythm as the default, not as a trick.
 
-00:01:27.993 --> 00:01:32.710
+00:01:27.996 --> 00:01:32.712
 Hold the SEQ button and you get SEQ EDIT: twenty-five actions over any range of steps.
 
-00:01:32.990 --> 00:01:36.325
+00:01:32.992 --> 00:01:36.327
 Stretch, squeeze, repeat, nudge, invert, mutate, all with undo.
 
-00:01:36.605 --> 00:01:40.240
+00:01:36.607 --> 00:01:40.243
 Editing a pattern should feel like kneading it, not like filling in a spreadsheet.
 
-00:01:41.120 --> 00:01:42.450
+00:01:41.123 --> 00:01:42.456
 Then there are step components.
 
-00:01:42.730 --> 00:01:51.903
+00:01:42.736 --> 00:01:51.910
 Each step can carry up to two small actions: ratchets, stutters, an arpeggio, a random note, a glide, a chord, with conditions like only on the first pass, or only on fills.
 
-00:01:52.183 --> 00:01:53.660
+00:01:52.190 --> 00:01:53.666
 A step is not just a note.
 
-00:01:53.940 --> 00:01:55.110
+00:01:53.946 --> 00:01:55.117
 It's a small decision.
 
-00:01:55.990 --> 00:01:57.440
+00:01:55.997 --> 00:01:57.446
 And you can play all that live.
 
-00:01:57.720 --> 00:02:07.003
+00:01:57.726 --> 00:02:07.009
 On the step FX page, the white keys fire stutters, ratchets and chords while you hold them, and the black keys change how the playhead walks: double speed, reverse, ping-pong.
 
-00:02:07.283 --> 00:02:09.693
+00:02:07.289 --> 00:02:09.699
 Let go, and everything snaps back in phase.
 
-00:02:09.973 --> 00:02:12.099
+00:02:09.979 --> 00:02:12.105
 Perform the sequence, don't just program it.
 
-00:02:16.982 --> 00:02:22.050
+00:02:16.985 --> 00:02:22.053
 GEN writes a whole song idea with one button: engines, sounds, parts, scale, tempo, effects.
 
-00:02:22.330 --> 00:02:28.533
+00:02:22.333 --> 00:02:28.536
 Twenty-nine genres, from minimal techno to cumbia, dembow and jazz, plus EXPLORE, where every rule gets broken.
 
-00:02:28.813 --> 00:02:30.147
+00:02:28.816 --> 00:02:30.150
 Same seed, same song.
 
-00:02:30.427 --> 00:02:32.165
+00:02:30.430 --> 00:02:32.167
 The generator doesn't replace you.
 
-00:02:32.445 --> 00:02:35.531
+00:02:32.447 --> 00:02:35.528
 It's a bandmate throwing ideas, and you keep the ones you like.
 
-00:02:36.411 --> 00:02:40.392
+00:02:36.408 --> 00:02:40.388
 With the form set to MY LOOP, it takes the loop you're playing and builds a song around it.
 
-00:02:40.672 --> 00:02:47.233
+00:02:40.668 --> 00:02:47.226
 It hears your key, adds bass, chords and a counter-melody made of your own melody, and arranges a verse, a build and a break.
 
-00:02:47.513 --> 00:02:48.897
+00:02:47.506 --> 00:02:48.890
 A dark loop stays dark.
 
-00:02:49.777 --> 00:02:58.520
+00:02:49.770 --> 00:02:58.523
 Turn on RADIO and it never stops: on the last bar, a new piece comes in, right on the bar line, and the screen draws a little radio with a speaker pulsing to the beat.
 
-00:02:58.800 --> 00:03:05.019
+00:02:58.803 --> 00:03:05.022
 MOOD goes from calm to dance: slower, softer and wetter on one side, drums everywhere and the kick on the beat on the other.
 
-00:03:05.899 --> 00:03:10.714
+00:03:05.902 --> 00:03:10.716
 And RESOUND is for that moment when, in Juan's words, I like the song, but not its sounds.
 
-00:03:10.994 --> 00:03:15.057
+00:03:10.996 --> 00:03:15.059
 Glow plus A four keeps every note and gives each track a new sound by its role.
 
-00:03:15.337 --> 00:03:17.054
+00:03:15.339 --> 00:03:17.056
 Glow plus G four takes it back.
 
-00:03:17.934 --> 00:03:21.074
+00:03:17.936 --> 00:03:21.079
 And in song mode you switch each track's part, A to D, live.
 
-00:03:21.354 --> 00:03:25.746
+00:03:21.359 --> 00:03:25.749
 Record a take, lock it, and keep jamming on top: your moves get marked as yours.
 
-00:03:30.626 --> 00:03:38.686
+00:03:30.629 --> 00:03:38.689
 DRONE CLAY comes from thinking of sound as something malleable, inspired by jams with analog semi-modular monosynths, like the MiniBrute 2S.
 
-00:03:38.966 --> 00:03:42.223
+00:03:38.969 --> 00:03:42.227
 It's a sequencer that doesn't line up notes: it kneads sound.
 
-00:03:43.103 --> 00:03:46.307
+00:03:43.107 --> 00:03:46.310
 Any track can turn into one deep drone, in its own voice.
 
-00:03:46.587 --> 00:03:47.478
+00:03:46.590 --> 00:03:47.480
 That's the clay.
 
-00:03:47.758 --> 00:03:49.584
+00:03:47.760 --> 00:03:49.585
 Then four modulators are the hands.
 
-00:03:49.864 --> 00:03:55.018
+00:03:49.865 --> 00:03:55.016
 Each one picks a destination, a shape and an amount, with its own rate, euclidean rhythm and decay.
 
-00:03:55.298 --> 00:04:01.428
+00:03:55.296 --> 00:04:01.425
 Shapes go from drum hits, so a kick on any engine, to gestures, note shapes on the scale, and FM ratios.
 
-00:04:02.308 --> 00:04:04.683
+00:04:02.305 --> 00:04:04.680
 And with CLAY on, the keys stop being notes.
 
-00:04:04.963 --> 00:04:07.599
+00:04:04.960 --> 00:04:07.596
 They're gestures: you strike them, and the drone bends.
 
-00:04:07.879 --> 00:04:11.128
+00:04:07.876 --> 00:04:11.126
 Less like programming, more like having your hands on the patch cables.
 
-00:04:16.008 --> 00:04:21.636
+00:04:16.006 --> 00:04:21.634
 Every track now has an OTT, a two-band upward and downward compressor, right after the distortion.
 
-00:04:21.916 --> 00:04:23.638
+00:04:21.914 --> 00:04:23.637
 Thirty to sixty is musical.
 
-00:04:23.918 --> 00:04:25.487
+00:04:23.917 --> 00:04:25.487
 Eighty to a hundred is brutal.
 
-00:04:25.767 --> 00:04:30.816
+00:04:25.767 --> 00:04:30.818
 And the generator now puts it on the electronic genres, like dubstep, hard bass and phonk.
 
-00:04:31.096 --> 00:04:38.285
+00:04:31.098 --> 00:04:38.285
 And past eighty-five there's a new extreme zone, built because Juan asked for bass sounds, ultra compressed and saturated, dubstep style.
 
-00:04:38.565 --> 00:04:41.387
+00:04:38.565 --> 00:04:41.388
 It growls instead of fizzing, and it still never clips.
 
-00:04:41.667 --> 00:04:45.168
+00:04:41.668 --> 00:04:45.169
 Loudness as an instrument: squash it until it turns into a new sound.
 
-00:04:46.048 --> 00:04:56.057
+00:04:46.049 --> 00:04:56.063
 The distortion got six new types, taken from JIANT BYTE's formulas: ring, steps, X O R, wob, S-fold and sat, next to soft, hard, fold, crush, rectify and a valve amp.
 
-00:04:56.337 --> 00:05:00.185
+00:04:56.343 --> 00:05:00.191
 Distortion written as math: each type is a tiny formula bending the wave.
 
-00:05:01.065 --> 00:05:04.302
+00:05:01.071 --> 00:05:04.307
 Each track sends to shared delay, reverb and chorus buses.
 
-00:05:04.582 --> 00:05:09.081
+00:05:04.587 --> 00:05:09.087
 The reverb has five models, including one tuned to your scale and a granular cloud.
 
-00:05:09.361 --> 00:05:10.817
+00:05:09.367 --> 00:05:10.826
 And there's a slicer bus too.
 
-00:05:11.697 --> 00:05:15.886
-And the gate: on the reverb or the delay, hold octave plus and turn knob four.
+00:05:11.706 --> 00:05:16.239
+And the gate has its own page now: scroll the effects, and right after the reverb there's GATE.
 
-00:05:16.166 --> 00:05:18.919
+00:05:16.519 --> 00:05:19.246
+Knob one gates the reverb, knob two the delay.
+
+00:05:19.526 --> 00:05:23.082
+Raise it, and the tail cuts off sharply the moment the sound stops.
+
+00:05:23.362 --> 00:05:26.113
 That's the gated snare of the eighties, on any track.
 
-00:05:19.199 --> 00:05:21.283
+00:05:26.393 --> 00:05:28.476
 A nod to the eighties, cut to the beat.
 
-00:05:26.175 --> 00:05:28.459
+00:05:33.373 --> 00:05:35.657
 The mod matrix gives each track four slots.
 
-00:05:28.739 --> 00:05:39.475
+00:05:35.937 --> 00:05:46.673
 Sources like LFOs, envelopes, velocity, aftertouch, noise, a step sequence, even another track's envelope, routed almost anywhere, and named in plain words, like LFO to filter cutoff.
 
-00:05:39.755 --> 00:05:46.030
+00:05:46.953 --> 00:05:53.230
 The LFOs sync to the tempo, there's a slow drift wave, and MOD SEQ is a sixteen-step modulation sequencer.
 
-00:05:46.910 --> 00:05:49.133
+00:05:54.110 --> 00:05:56.334
 Four macros hold up to sixteen routes.
 
-00:05:49.413 --> 00:05:52.816
+00:05:56.614 --> 00:06:00.016
 HOME, MACROS puts them right up front, with a dice of their own.
 
-00:05:53.096 --> 00:05:54.381
+00:06:00.296 --> 00:06:01.583
 One knob, many moves.
 
-00:05:55.261 --> 00:05:58.946
+00:06:02.463 --> 00:06:06.153
 And LIFE is the heart of the whole idea: the tracks modulate each other.
 
-00:05:59.226 --> 00:06:04.711
+00:06:06.433 --> 00:06:11.920
 The drum hits close the other tracks' filters, timbres shift, the stereo moves, the sends breathe.
 
-00:06:04.991 --> 00:06:07.620
+00:06:12.200 --> 00:06:14.827
 Each track is pushed by the one before it, in a ring.
 
-00:06:07.900 --> 00:06:11.155
+00:06:15.107 --> 00:06:18.362
 An ecosystem, not a mixer: the tracks listen to each other.
 
-00:06:16.041 --> 00:06:17.410
+00:06:23.242 --> 00:06:24.610
 HOME is an ecosystem.
 
-00:06:17.690 --> 00:06:20.904
+00:06:24.890 --> 00:06:28.104
 Each track is a being that swims around and swells with its sound.
 
-00:06:21.184 --> 00:06:27.867
+00:06:28.384 --> 00:06:35.067
 Thermal colors, so cold is little and hot is a lot, and a face: the eyes close on a hit, the mouth opens with the level.
 
-00:06:28.147 --> 00:06:29.676
+00:06:35.347 --> 00:06:36.876
 A muted track falls asleep.
 
-00:06:30.556 --> 00:06:38.677
+00:06:37.756 --> 00:06:45.877
 New: VISUAL, a full-screen visual engine built from JIANT's own graphics, the envelopes, the LFOs, the beings, deformed, repeated, broken.
 
-00:06:38.957 --> 00:06:41.834
+00:06:46.157 --> 00:06:49.036
 A kick scatters the pieces, a snare turns the copies.
 
-00:06:42.114 --> 00:06:43.874
+00:06:49.316 --> 00:06:51.075
 It also works as a screensaver.
 
-00:06:44.154 --> 00:06:47.179
+00:06:51.355 --> 00:06:54.379
 The synth's own interface, turned into a visual instrument.
 
-00:06:52.075 --> 00:06:56.107
+00:06:59.275 --> 00:07:03.307
 Finally, JIANT Studio: one web page for JIANT FM and JIANT BYTE.
 
-00:06:56.387 --> 00:07:01.073
+00:07:03.587 --> 00:07:08.273
 It installs the firmware from the browser, with a backup first and a way back to the official one.
 
-00:07:01.353 --> 00:07:08.994
+00:07:08.553 --> 00:07:16.199
 It has a full editor for sounds, steps, tracks and projects, a live mirror of the screen, and a recorder for the master or the stems, plus MIDI.
 
-00:07:09.874 --> 00:07:11.177
+00:07:17.079 --> 00:07:18.381
 No FM-1 yet?
 
-00:07:11.457 --> 00:07:15.885
+00:07:18.661 --> 00:07:23.095
 Studio runs the emulator, the actual firmware, right in your browser, with sound.
 
-00:07:16.165 --> 00:07:21.564
+00:07:23.375 --> 00:07:28.772
 And radio mode plays generator pieces one after another, and your votes help make the generator better.
 
-00:07:21.844 --> 00:07:24.795
+00:07:29.052 --> 00:07:31.000
 Open by design: the whole instrument, one link away.
 
-00:07:27.275 --> 00:07:28.459
+00:07:34.480 --> 00:07:35.664
 That's JIANT FM.
 
-00:07:28.739 --> 00:07:30.023
+00:07:35.944 --> 00:07:37.228
 Free and open source.
 
-00:07:30.303 --> 00:07:35.161
+00:07:37.508 --> 00:07:42.357
 Try the emulator in your browser, and if you have an FM-1, install it from JIANT Studio.
 
-00:07:35.441 --> 00:07:37.002
+00:07:42.637 --> 00:07:44.197
 Have fun, and make some noise.
