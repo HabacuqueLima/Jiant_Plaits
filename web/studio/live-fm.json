@@ -2175,6 +2175,72 @@
     "how": "Low, the bass sits alone in LOW; higher, LOW takes the mids too. Set it between the sound's body and its brightness."
    },
    "learn": "ott"
+  },
+  "GATE/REV": {
+   "es": {
+    "what": "El gate de la reverb (FX › GATE): en 0 está apagado; más arriba, la cola de la reverb se corta poco después de que la señal que le mandás deja de sonar.",
+    "how": "Un valor bajo da el redoblante con gate de los 80; uno alto deja respirar la cola antes de cortarla."
+   },
+   "en": {
+    "what": "The reverb's gate (FX › GATE): 0 is off; above it, the reverb's tail is cut shortly after what you send it stops.",
+    "how": "Low gives the gated 80s snare; high lets the tail breathe before it is cut."
+   },
+   "learn": "reverb"
+  },
+  "GATE/DLY": {
+   "es": {
+    "what": "El gate del delay (FX › GATE): en 0 está apagado; más arriba, las repeticiones se apagan poco después de que la señal que le mandás deja de sonar.",
+    "how": "Bajo, ecos que solo suenan mientras tocás; alto, dejan unas repeticiones más antes de callarse."
+   },
+   "en": {
+    "what": "The delay's gate (FX › GATE): 0 is off; above it, the repeats stop shortly after what you send it stops.",
+    "how": "Low keeps echoes only while you play; high lets a few more repeats through before they stop."
+   },
+   "learn": "delay"
+  },
+  "BUSES/DLY": {
+   "es": {
+    "what": "El MIX del DELAY compartido: cuánto eco se oye de todas las pistas que le mandan.",
+    "how": "Es el volumen general del eco; el envío de cada pista se ajusta en FX › SENDS."
+   },
+   "en": {
+    "what": "The shared DELAY's MIX: how much echo you hear from every track that sends to it.",
+    "how": "It is the echo's overall level; each track's send is on FX › SENDS."
+   },
+   "learn": "delay"
+  },
+  "BUSES/REV": {
+   "es": {
+    "what": "El SIZE de la REVERB compartida: el tamaño del espacio para todas las pistas.",
+    "how": "Chico, una sala; grande, un salón o una catedral."
+   },
+   "en": {
+    "what": "The shared REVERB's SIZE: how big the space is, for every track.",
+    "how": "Small is a room; big is a hall or a cathedral."
+   },
+   "learn": "reverb"
+  },
+  "BUSES/CHO": {
+   "es": {
+    "what": "El DEPTH del CHORUS compartido: cuánto ondula.",
+    "how": "Poco ensancha; mucho desafina y marea."
+   },
+   "en": {
+    "what": "The shared CHORUS's DEPTH: how much it wobbles.",
+    "how": "A little widens; a lot detunes and swims."
+   },
+   "learn": "sends"
+  },
+  "BUSES/SLC": {
+   "es": {
+    "what": "El DEPTH del SLICER: cuánto corta en ritmo lo que le llega.",
+    "how": "Poco, un pulso suave; mucho, cortes marcados al tempo."
+   },
+   "en": {
+    "what": "The SLICER's DEPTH: how hard it chops what reaches it in rhythm.",
+    "how": "A little is a soft pulse; a lot, sharp cuts on the beat."
+   },
+   "learn": "sends"
   }
  },
  "engines": {
