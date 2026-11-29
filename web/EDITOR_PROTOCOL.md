@@ -286,6 +286,40 @@ projects' names travel only here and in part A's own backup object (40 + 4n): th
 **Since V10.8.48, also:** the MOD matrix's AMT1..AMT4 range is −128..127 (see "the modulation matrix"); MATH's WAVE
 enum gains SYNC (7); LIFE's third knob is STEREO (it was PUMP; LIFE has no editor id). Read `DESC` as always.
 
+## Proposal: the rest of a step, EUCLID and the playhead (not in the firmware)
+
+The web editor's piano roll (V10.8.74 data) reads and writes everything the commands above carry: a step's notes, TIE /
+REST, accent, slide, velocity, DRUM hits and their accents, chance, ratchet and lane modes (`TRACK_STEP`), LEN DIV SWING
+GATE OFS PIT and the modulation sequence (`TRACK_PARAM`), automation and locks (`MOTION` 3..7), the SLICER's pitch steps
+(`SET` scope 1, globals 48..65). A step write keeps what it does not carry (editor.c `ed_step_put`). What it cannot reach,
+and an addition that would carry it, additive under the stability contract (protocol 1.5, firmware unchanged until then):
+
+**1. 98 STEP_EXT, a step's MICRO and components** (INFO tag `45 01 1` before `43`). core.h `step_t` keeps them in bytes
+the step replies never send: MICRO (`st_micro`: `cwhen` bits 4..7 the sixteenths, `flags` bits 5..6 `SF_MFINE` the 64ths,
+−32..31), the two components (`comp`, `carg`, `comp2`, `carg2`; `CO_ACT(c)` = `c & 15` the action, `CA_*`), EVERY
+(`cwhen` bits 0..3, `EV_*`), the parts' DIV and LEN (`ctime`), C1 / C2's LENGTH (`clen[2]`, 0..31, 0xFF `CL_LEGACY`) and
+N:M (`cnm[2]`), and `LM_ONCE` (7) in the lane modes.
+
+| cmd | Request args | Reply args |
+| --- | --- | --- |
+| 98 STEP_EXT | track, index (get); track, index, micro + 32 (0..63), pack7 of the 10 bytes below (set) | track, index, rc (0 ok, 1 a value refused: the step as it was, 3 a song playing), micro + 32, then pack7 of the 10 bytes comp carg comp2 carg2 every ctime clen0 clen1 cnm0 cnm1 |
+
+The set takes pack7 of the same 10 bytes the reply sends (EVERY apart from MICRO: the firmware recombines `cwhen`),
+validated as SEQ > COMP's knobs bound them (`CO_ACT` < `CA_N`, `clen` < `CL_MAX` or `CL_LEGACY`, EVERY < `EV_N`); it
+pushes `STEP_CHANGED` like any step edit and goes through the step undo. `STEP_GET` / `TRACK_STEP` stay byte for byte.
+
+**2. 99 EUCLID, the generator's own settings** (INFO tag `55`'s caps bit 5, or a tag `47 01 1`). ui_euclid.c `eu[NTRK]`
+(HITS STEPS ROTATE of ALL and of each lane, VARY, the four MODES, ROLE, the seed) lives in RAM and only the steps it
+writes are visible. Proposed: op 0 query (track → on, lane, `a` {h, n, r}, 8 × `l[]` {h, n, r}, vary, 4 × `m[]`, role,
+seed (3 × 7 bits)); op 1 set (the same bytes; the device regenerates the pattern as a knob turn does, one UNDO point, and
+pushes `STEP_CHANGED`); op 2 OCT+ (a new variation), op 3 OCT− (the one before). The editor then shows and edits
+EUCLID itself (MODES, a melodic track's CONTOUR RANGE MOTIF ROLE) instead of writing steps of its own (what it does today:
+`eu_hit` / `eu_kit` ported, the steps written with `TRACK_STEP`).
+
+**3. The playhead.** `TRANSPORT` (40) gives the beat and the bar; a 7-bit byte per track after them (`seq_src(t,
+t->seq_idx)`, 127 stopped), sent with each step change while `WATCH` bit 5 is set, would let the roll draw each track's
+playhead as the device does (`pr_heads`).
+
 ## NRPN (1.0)
 
 Every parameter automation records, and the globals but the transport, routing, loads and engine switch, are set by

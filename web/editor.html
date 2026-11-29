@@ -156,11 +156,49 @@
   .mirror:fullscreen .mirror-bar { opacity: 0.35; transition: opacity 0.3s; }
   .mirror:fullscreen .mirror-bar:hover, .mirror:fullscreen .mirror-bar:focus-within { opacity: 1; }
   body.mirroring { overflow: hidden; }
+  :root { --r0: #08080b; --r1: #262330; --r2: #f4f1ea; --r3: #aaa8a3; --r4: #1c1b20; --r5: #000; --r6: #fb7800; --r7: #050508; --r8: #bb72ff; }   /* (the roll: the FM-1's JIANT palette, ui_palettes.h) */
+  /* the piano roll: the FM-1's screen colours (JIANT palette) whatever the page's skin; >= 40 px targets on a phone */
+  .rhud { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin: 4px 0 8px; }
+  .rcard { position: relative; background: var(--r0); border: 1px solid var(--r1); border-radius: 8px; padding: 6px 8px 8px; touch-action: none;
+           user-select: none; font-family: "Chakra Petch", "IBM Plex Mono", monospace; text-transform: uppercase; color: var(--r2); }
+  .rcard .rl { display: block; font: 500 11px/1.2 "Chakra Petch", monospace; color: var(--r3); letter-spacing: .06em; }
+  .rcard .rv { display: block; font: 600 20px/1.15 "Inter Tight", "Instrument Sans", sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rcard .rb { display: block; height: 3px; background: var(--r4); border-radius: 2px; margin: 3px 0 4px; }
+  .rcard .rb i { display: block; height: 100%; border-radius: 2px; }
+  .rcard .rpm { display: flex; gap: 4px; }
+  #p-roll .rcard .rpm button, #p-roll .rtools button, #p-roll .rinsp button, #p-roll .rdet button { min-height: 40px; min-width: 40px; }
+  .rcard .rpm button { flex: 1; padding: 0; font-size: 18px; }
+  .rtools { gap: 6px; }
+  .rtools #rollstat { flex: 1 1 100%; font-family: "Chakra Petch", monospace; text-transform: uppercase; }
+  .rmain { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 10px; align-items: start; }
+  #rollcv { display: block; width: 100%; height: min(70vh, 640px); min-height: 340px; background: var(--r5); border-radius: 8px; touch-action: none; outline: none; }
+  #rollcv:focus-visible { box-shadow: 0 0 0 2px var(--r6); }
+  .rinsp { background: var(--r7); border: 1px solid var(--r1); border-radius: 8px; padding: 8px 10px; min-width: 0; color: var(--r2);
+           font: 13px/1.4 "Chakra Petch", "IBM Plex Mono", monospace; }
+  .rinsp h3 { margin: 6px 0 4px; font: 600 12px/1.2 "Chakra Petch", monospace; letter-spacing: .08em; color: var(--r8); text-transform: uppercase; }
+  .rinsp .rrow { display: grid; grid-template-columns: 58px 1fr auto auto; gap: 6px; align-items: center; min-height: 40px; }
+  .rinsp .rrow input[type=range] { min-height: 32px; }
+  .rinsp .rrow input[type=number] { width: 72px; }
+  .rinsp .rseg button { min-width: 44px; }
+  .rnotes { display: flex; flex-wrap: wrap; gap: 6px; margin: 6px 0; }
+  .rchip { display: inline-flex; align-items: center; gap: 2px; border: 2px solid var(--nc); border-radius: 8px; padding: 0 2px; }
+  .rchip b { color: var(--nc); min-width: 3em; text-align: center; font: 600 15px "Inter Tight", sans-serif; }
+  .rchip button { padding: 0 6px; }
+  .rk { font-size: 10px; padding: 2px 4px; border-radius: 4px; color: var(--r5); }
+  .rk.lock { background: var(--r6); } .rk.auto { background: var(--r8); }
+  .rmiss { font-size: 11px; }
+  .rdet { margin-top: 10px; }
+  .rdet summary { min-height: 40px; display: flex; align-items: center; cursor: pointer; font: 600 13px "Chakra Petch", monospace; letter-spacing: .1em; }
+  .reu { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 6px 16px; }
+  .reu label { display: grid; grid-template-columns: 70px 1fr 40px; align-items: center; gap: 6px; min-height: 40px; font: 500 12px "Chakra Petch", monospace; }
+  .reu label select { grid-column: 2 / 4; }
+  .rstrip { display: block; width: 100%; height: 140px; border-radius: 6px; touch-action: none; }
+  @media (max-width: 760px) { .rmain { grid-template-columns: 1fr; } }
   [hidden] { display: none !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Noto+Sans+JP:wght@400;500&amp;family=Silkscreen&amp;family=VT323&amp;display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Michroma&amp;family=Chakra+Petch:wght@500;600&amp;family=Inter+Tight:wght@600&amp;family=IBM+Plex+Mono:wght@400;500;600&amp;family=Instrument+Sans:wght@400;500;600&amp;family=Noto+Sans+JP:wght@400;500&amp;family=Silkscreen&amp;family=VT323&amp;display=swap">
 <style id="jiant-brand">/*JIANT_UI*/</style>
 <style id="jiant-skin">
 /*SKIN-BEGIN*/
@@ -353,6 +391,7 @@
       <button role="tab" data-tab="sound" data-t="sound" data-ic="symbol_audio"></button>
       <button role="tab" data-tab="fm6" data-t="tabFm6" data-ic="ui_knob"></button>
       <button role="tab" data-tab="sequencer" data-t="tabSeq" data-ic="symbol_grid"></button>
+      <button role="tab" data-tab="roll" data-t="tabRoll" data-ic="symbol_keyboard"></button>
       <button role="tab" data-tab="tracks" data-t="tabTracks" data-ic="ui_slider_vertical"></button>
       <button role="tab" data-tab="library" data-t="library" data-ic="symbol_books"></button>
       <button role="tab" data-tab="projects" data-t="projects" data-ic="symbol_folder"></button>
@@ -439,6 +478,37 @@
         <button id="motion-clear" data-t="motionClear"></button><span id="motion-count" class="dim"></span></p>
       <table id="motion-rows"></table>
     </div>
+  </section>
+
+  <!-- the piano roll of every sequencer, drawn as the FM-1 draws it (nothing runs while it is closed) -->
+  <section class="panel" id="p-roll" data-tab="roll" data-dev hidden>
+    <div class="rhud" id="rollhud"></div>
+    <div class="bar rtools">
+      <span id="rollstat" class="dim" aria-live="polite"></span>
+      <span class="seg" id="rollvl" role="group"><button type="button" data-v="vel" aria-pressed="true">VEL</button><button type="button" data-v="chance" aria-pressed="false">CHNC</button><button type="button" data-v="ratch" aria-pressed="false">RATCH</button></span>
+      <button type="button" id="rollzout" aria-label="zoom out">−</button><button type="button" id="rollzin" aria-label="zoom in">+</button>
+      <button type="button" id="rollfit" data-t="rollFit"></button>
+      <button type="button" id="rollundo" data-t="rollUndo"></button>
+      <button type="button" id="rollreload" data-t="reload" data-ic="control_arrow_loop"></button>
+    </div>
+    <div class="rmain">
+      <canvas id="rollcv" tabindex="0" aria-label="piano roll"></canvas>
+      <div class="rinsp" id="rollinsp"></div>
+    </div>
+    <p class="dim" data-t="rollHelp"></p>
+    <details class="group rdet" id="rolleubox"><summary>EUCLID</summary>
+      <p class="dim" data-t="rollEuHelp"></p>
+      <form id="rolleu" class="reu" onsubmit="return false">
+        <label><span data-hits>HITS</span> <input type="range" name="hits" min="0" max="16" value="4"><b data-o="hits"></b></label>
+        <label><span>STEPS</span> <input type="range" name="steps" min="1" max="64" value="16"><b data-o="steps"></b></label>
+        <label><span>ROTATE</span> <input type="range" name="rot" min="0" max="15" value="0"><b data-o="rot"></b></label>
+        <label><span>LANE</span> <select name="lane"></select></label>
+        <label><span>NOTE</span> <input type="range" name="note" min="24" max="96" value="48"><b data-o="note"></b></label>
+      </form>
+      <p class="bar"><button type="button" id="rolleuprev" data-t="rollPreview"></button><button type="button" id="rolleuwrite" data-t="rollWriteSteps"></button></p>
+    </details>
+    <details class="group rdet" id="rollms"><summary>MOD SEQ</summary><p class="dim" data-t="rollMsHelp"></p><div class="rstripbox"></div></details>
+    <details class="group rdet" id="rollslc"><summary>SLICER STEPS</summary><p class="dim" data-t="rollSlcHelp"></p><div class="rstripbox"></div></details>
   </section>
 
   <section class="panel" id="p-tracks" data-tab="tracks" data-dev hidden>
@@ -709,7 +779,7 @@ const parse = {
       let r = trailer[p + 7] === 0x50 ? p + 10 : p + 7;                                   /* RATCH after FM6 v2 */
       if (trailer[r] === 0x4E && trailer[r + 1] === 1) r += 3;                            /* and the MENU settings (1.0.4) */
       if (o.syncCaps && trailer[r] === 0x52 && trailer[r + 1] === 1) { o.ratchet = trailer[r + 2]; r += 3; }   /* RATCH: max hits */
-      if (trailer[r] === 0x4C && trailer[r + 1] === 1) r += 3;                            /* parameter locks (1.1) */
+      if (trailer[r] === 0x4C && trailer[r + 1] === 1) { o.locks = trailer[r + 2]; r += 3; }   /* parameter locks (1.1): MOTION ops 5..7 */
       if (trailer[r] === 0x56 && trailer[r + 1] === 1) o.fm6Bank = trailer[r + 2];          /* (0.6.11) the voice bank's size */
       for (let k = r; k + 2 < trailer.length; k += 3)                                    /* (0.8.5) 'O': the steps' lane modes */
         if (trailer[k] === 0x4F && trailer[k + 1] === 1) { o.laneModes = trailer[k + 2]; break; }
@@ -2366,17 +2436,21 @@ function makeMockDevice(opt = {}) {
         const track = st.tracks[a[0]], m = track && track.motion;
         if (!m) return null;
         let rc = 0;
-        if (a.length > 1 && st.chainPlaying) rc = 3;
+        if (a[1] >= 5 && opt.noLocks) return null;
+        if (a.length > 1 && a[1] !== 7 && st.chainPlaying) rc = 3;
         else if (a[1] === 1) m.on = !!a[2];
         else if (a[1] === 2) m.events = [];
-        else if (a[1] === 3 || a[1] === 4) {
+        else if (a[1] === 6) m.events = m.events.filter(e => !e.kind || (a[2] !== 127 && e.step !== a[2]));   /* (1.1) a step's locks */
+        else if (a[1] === 3 || a[1] === 4 || a[1] === 5) {   /* (1.1: 5, a lock; one record per step and id, of either kind) */
           const at = m.events.findIndex(e => e.step === a[2] && e.param === a[3]);
           if (a[1] === 4) { if (at >= 0) m.events.splice(at, 1); }
           else if (at < 0 && st.tracks.reduce((n,t) => n + t.motion.events.length, 0) >= 64) rc = 2;
-          else { const e = {step:a[2],param:a[3],value:v14dec(a[4],a[5])}; if (at >= 0) m.events[at] = e; else m.events.push(e); }
+          else { const e = {step:a[2],param:a[3],value:v14dec(a[4],a[5]),kind:a[1] === 5 ? 1 : 0}; if (at >= 0) m.events[at] = e; else m.events.push(e); }
+          if (!rc && a[1] !== 4) m.on = true;
         }
         [a[0],rc,+m.on,m.events.length,64].forEach(b);
         m.events.forEach(e => {b(e.step);b(e.param);v(e.value);});
+        if (a[1] >= 5) m.events.forEach(e => b(e.kind ? 1 : 0));   /* (1.1) the kinds after ops 5..7 */
         break;
       }
       case CMD.INFO:
@@ -2386,7 +2460,7 @@ function makeMockDevice(opt = {}) {
         if (!opt.legacy && !opt.v3 && !opt.v5) {
           b(16);
           if (st.uiCaps) { b(0x55); b(1); b(st.uiCaps); b(0x4d); b(1); b(64); b(1); if (!opt.noFm6) { b(0x46); b(1); b(FM6.FACTORY_PK.length); b(0); }
-            if (syncCaps()) { b(0x53); b(1); b(syncCaps()); if (!opt.noFm6) { b(0x50); b(1); b(3); } if (ratchetOn()) { b(0x52); b(1); b(4); }
+            if (syncCaps()) { b(0x53); b(1); b(syncCaps()); if (!opt.noFm6) { b(0x50); b(1); b(3); } if (ratchetOn()) { b(0x52); b(1); b(4); if (!opt.noLocks) { b(0x4C); b(1); b(1); } }
               if (!opt.noFm6 && !opt.noVbank && ratchetOn()) { b(0x56); b(1); b(32); }
               if (lanesOn()) { b(0x4F); b(1); b(7); } } }   /* (FM6 v2: no bank, preset patches; 0.6.11: the voice bank; 0.8.5: the lanes' modes) */
           if (opt.board || opt.hostPower) { b(0x44); b(1); b(opt.board || 3); }   /* (SMK-37, ports/) 'D': the device */
@@ -2917,6 +2991,17 @@ const TEXT = {
     devicePending: "反映しました。再生を停止すると保存されます。",
 
     other: "English", connect: "接続", disconnect: "切断", mock: "モック（実機なし）",
+    tabRoll: "ピアノロール", rollFit: "全体表示", rollUndo: "元に戻す", rollReading: "ステップを読み込み中", rollGrid: "DRUM グリッド", rollNotes: "ノート",
+    rollHelp: "空いたマスをタップするとノートを追加します（DRUM トラックではヒット）。ノートをタップすると選択、もう一度タップで削除。ノートを上下にドラッグで音程、右へドラッグで長さ（TIE ステップ）。それ以外のドラッグでスクロール、ピンチ（または Ctrl + ホイール）でズーム。上の帯で小節へ移動、下のレーンでベロシティ・チャンス・ラチェットを描きます。キー: 矢印、Delete、A アクセント、S スライド、Ctrl+Z 元に戻す。変更はすぐにトラックへ書き込まれます。",
+    rollPick: "ステップを選んでください（ノート、ヒット、ステップ番号をタップ）。", rollStep: "ステップ", rollPastLen: "LEN の外", rollTapToAdd: "ノートなし: ロールをタップして追加。",
+    rollClear: "ステップを消去", rollNoHit: "ヒットなし", rollLocks: "ロックとオートメーション", rollLockParam: "パラメーター", rollAddLock: "ロックを追加",
+    rollNoLocks: "このファームウェアはオートメーションのみ（パラメーターロックなし）。", rollChordFull: "1 ステップは最大 4 ノートです。",
+    rollNoUndo: "このトラックで元に戻せる操作はありません。", rollFull: "モーションの 64 件を使い切りました", rollRefused: "本体が拒否しました",
+    rollMicroMissing: "MICRO、ステップのコンポーネント（COMP 1 / 2、EVERY、LEN、N:M）、EUCLID 自体の設定は本体に残りますが、エディタープロトコルでは読み書きできません。ここでステップを書いてもそれらは変わりません。",
+    rollEuHelp: "ユークリッドリズム（本体と同じ式）: HITS を STEPS に均等に配置し ROTATE で回転、トラックの LEN 全体に繰り返します。DRUM トラックでは ALL で DENSITY 1..8 のキット、またはレーンを選択。プレビューで枠表示、書き込みで反映（元に戻す 1 回）。",
+    rollPreview: "プレビュー", rollWriteSteps: "ステップを書き込む",
+    rollMsHelp: "トラックのモジュレーションシーケンス（MOD > SEQ）: 16 レベル。LEN・DIV・SLEW はサウンドタブ。レベルを描くと、マトリクスのソース STEP になります。",
+    rollSlcHelp: "SLICER バスのピッチステップ（グローバル、SLICER を通る全トラック）: -24..24 半音の 16 ステップ。LEN はサウンドタブのグローバル。",
     sound: "音色", engine: "エンジン", presets: "プリセット", initSound: "音色を初期化",
     track: "トラック",
     saveFile: "ファイルに保存", loadFile: "ファイルを読み込む", projects: "プロジェクト",
@@ -3023,7 +3108,19 @@ const TEXT = {
     deviceRejected: "The device rejected that setting.",
     devicePending: "Applied. Settings will save when playback stops.",
 
-    other: "日本語", connect: "Connect", disconnect: "Disconnect", mock: "Mock device (no hardware)",
+    other: "Español", connect: "Connect", disconnect: "Disconnect", mock: "Mock device (no hardware)",
+    tabRoll: "Piano roll", rollFit: "Fit", rollUndo: "Undo", rollReading: "Reading the steps", rollGrid: "DRUM grid", rollNotes: "notes",
+    rollHelp: "Tap an empty cell to add a note (a hit on a DRUM track); tap a note to select it, tap it again to remove it. Drag a note up or down to change its pitch, to the right to hold it (TIE steps). Drag elsewhere to scroll, pinch (or Ctrl + wheel) to zoom. The strip at the top jumps to a bar; the lane at the bottom draws velocity, chance or ratchet. Keys: arrows, Delete, A accent, S slide, Ctrl+Z undo. Every change is written to the track at once.",
+    rollPick: "Select a step: tap a note, a hit or a step number.", rollStep: "Step", rollPastLen: "past LEN", rollTapToAdd: "No notes: tap the roll to add one.",
+    rollClear: "Clear step", rollNoHit: "no hit", rollLocks: "Locks and automation", rollLockParam: "Parameter", rollAddLock: "Add lock",
+    rollNoLocks: "This firmware has automation only (no parameter locks).", rollChordFull: "A step holds four notes at most.",
+    rollNoUndo: "Nothing to undo on this track.", rollFull: "The 64 motion records are used", rollRefused: "Refused by the device",
+    rollMicroMissing: "MICRO, the step components (COMP 1 / 2, EVERY, LEN, N:M) and EUCLID's own settings are kept on the device but the editor protocol cannot read or write them; writing a step here keeps them as they are.",
+    rollEuHelp: "Euclidean rhythms (the device's own formula): HITS spread over STEPS, turned by ROTATE, repeated over the track's LEN. On a DRUM track ALL makes a kit from a DENSITY 1..8, or pick one lane. Preview outlines the steps, Write writes them (one undo).",
+    rollPreview: "Preview", rollWriteSteps: "Write steps",
+    rollMsHelp: "The track's modulation sequence (MOD > SEQ): 16 levels, LEN, DIV and SLEW on the Sound tab. Draw the levels; the matrix reads them as source STEP.",
+    rollSlcHelp: "The SLICER bus's pitch steps (global, every track through the SLICER): 16 steps of -24..24 semitones, LEN on the Sound tab's globals.",
+
     sound: "Sound", engine: "Engine", presets: "Presets", initSound: "Init sound",
     track: "Track",
     saveFile: "Save to file", loadFile: "Load file", projects: "Projects",
@@ -3085,9 +3182,26 @@ const TEXT = {
     system: "System", deviceL: "Device", firmware: "Firmware", sync: "Sync", tracksN: "Tracks", stepsN: "Steps", enginesL: "Engines",
     userBank: "User presets", none: "none",
   },
+  es: {
+    other: "日本語", connect: "Conectar", disconnect: "Desconectar", sound: "Sonido", tabSeq: "Secuenciador", tabTracks: "Pistas",
+    tabSettings: "Ajustes", library: "Biblioteca", projects: "Proyectos", reload: "Releer", remove: "Quitar", time: "Tiempo",
+    chance: "Chance", motionValue: "Valor", songBusy: "Pará la canción antes de editar", ready: "Listo",
+    tabRoll: "Piano roll", rollFit: "Ajustar", rollUndo: "Deshacer", rollReading: "Leyendo los pasos", rollGrid: "Grilla DRUM", rollNotes: "notas",
+    rollHelp: "Tocá una celda vacía para agregar una nota (un golpe en una pista DRUM); tocá una nota para elegirla y otra vez para borrarla. Arrastrá una nota arriba o abajo para cambiar su altura, a la derecha para sostenerla (pasos TIE). Arrastrá en otro lado para moverte, pellizcá (o Ctrl + rueda) para hacer zoom. La tira de arriba salta a un compás; el carril de abajo dibuja velocidad, chance o ratchet. Teclas: flechas, Supr, A acento, S slide, Ctrl+Z deshacer. Cada cambio se escribe en la pista al instante.",
+    rollPick: "Elegí un paso: tocá una nota, un golpe o el número de un paso.", rollStep: "Paso", rollPastLen: "fuera de LEN", rollTapToAdd: "Sin notas: tocá el roll para agregar una.",
+    rollClear: "Borrar paso", rollNoHit: "sin golpe", rollLocks: "Locks y automatización", rollLockParam: "Parámetro", rollAddLock: "Agregar lock",
+    rollNoLocks: "Este firmware solo tiene automatización (sin locks de parámetros).", rollChordFull: "Un paso tiene cuatro notas como máximo.",
+    rollNoUndo: "Nada para deshacer en esta pista.", rollFull: "Los 64 registros de motion están usados", rollRefused: "El equipo lo rechazó",
+    rollMicroMissing: "MICRO, los componentes del paso (COMP 1 / 2, EVERY, LEN, N:M) y los ajustes propios de EUCLID quedan en el equipo, pero el protocolo del editor no los puede leer ni escribir; escribir un paso acá los deja como están.",
+    rollEuHelp: "Ritmos euclidianos (la fórmula del equipo): HITS repartidos en STEPS, girados por ROTATE, repetidos a lo largo del LEN de la pista. En una pista DRUM, ALL arma un kit con una DENSIDAD 1..8, o elegí un carril. Vista previa marca los pasos, Escribir los escribe (un deshacer).",
+    rollPreview: "Vista previa", rollWriteSteps: "Escribir pasos",
+    rollMsHelp: "La secuencia de modulación de la pista (MOD > SEQ): 16 niveles; LEN, DIV y SLEW en la pestaña Sonido. Dibujá los niveles; la matriz los lee como fuente STEP.",
+    rollSlcHelp: "Los pasos de altura del bus SLICER (global, toda pista que pasa por el SLICER): 16 pasos de -24..24 semitonos; LEN en los globales de la pestaña Sonido.",
+  },
 };
-let lang = (navigator.language || "en").toLowerCase().startsWith("ja") ? "ja" : "en";
-const t = (k) => TEXT[lang][k] ?? k;
+/* (the piano roll, the formula editor) English, Spanish and Japanese; a text a language lacks is the English one */
+let lang = (() => { const l = (navigator.language || "en").toLowerCase(); return l.startsWith("ja") ? "ja" : l.startsWith("es") ? "es" : "en"; })();
+const t = (k) => TEXT[lang][k] ?? TEXT.en[k] ?? k;
 let lastKey = null, lastArg = "";
 function sayK(k, arg = "") { lastKey = k; lastArg = arg; $("status").textContent = t(k) + arg; }
 function applyLang() {
@@ -3104,13 +3218,13 @@ function applyLang() {
   renderPanels();
   if (dev) { renderSlots(); renderStepHead(); renderTrackbar(); renderMixer(); renderSysinfo(); renderFm6(); }
 }
-$("lang").addEventListener("click", () => { lang = lang === "ja" ? "en" : "ja"; applyLang(); });
+$("lang").addEventListener("click", () => { lang = { en: "es", es: "ja", ja: "en" }[lang] || "en"; applyLang(); });
 
 /* ---------------------------------------------------------------- tabs --- */
 /* one panel at a time; the last one is remembered (localStorage) and in the URL hash (#sound ...) */
-const TABS = ["sound", "fm6", "sequencer", "tracks", "library", "projects", "settings"];
+const TABS = ["sound", "fm6", "sequencer", "roll", "tracks", "library", "projects", "settings"];
 const TAB_KEY = "felucca-editor-tab";
-const TRACK_TABS = new Set(["sound", "sequencer", "tracks"]);
+const TRACK_TABS = new Set(["sound", "sequencer", "roll", "tracks"]);
 let tab = (() => {
   const h = location.hash.slice(1);
   if (TABS.includes(h)) return h;
@@ -3151,6 +3265,7 @@ function renderPanels() {
   $("hint").hidden = !hint;
   if (hint) $("hint").textContent = t(hint);
   $("trackbar").hidden = !(ready && hasTracks() && TRACK_TABS.has(want));
+  rollShow(want === "roll" && ready && hasTracks());   /* (the piano roll: read and drawn only while it shows) */
   /* the FM6 slot names: listed once the tab shows with a device (also when it was already open at connect) */
   if (ready && want === "fm6" && dev.info.fm6 && !fm6List && !fm6Asked) { fm6Asked = true; op(fm6Refresh); }
 }
@@ -3764,6 +3879,8 @@ async function afterSoundChange(msg = "ready", d = dev) {
   updateBrowser();
   refreshAll();
   await loadSteps(d);                                /* (a sound load keeps them; read anyway after a RELOAD) */
+  roll.stale = true;
+  if (roll.open && hasTracks()) await rollRead(d.sel || 0);
   if (hasTracks()) await readMixer(d);               /* the sound names and the selected strip */
   await lyricRead(d);                                /* (0.8.5) a VOICE track's lyric */
   sayK(msg);
@@ -4302,6 +4419,7 @@ function onPush(f) {
     } else if (f.cmd === CMD.STEP_CHANGED) {
       const { index } = parse[CMD.STEP_CHANGED](f.a);
       if (index < d.info.nstep) refreshStep(index);
+      if (roll.open && roll.track === (d.sel || 0) && index < d.info.nstep) rollRefreshStep(index);
     } else if (f.cmd === CMD.TRACK_CHANGED) {       /* v4: level / pan / mute of a track that is not selected */
       const c = parse[CMD.TRACK_CHANGED](f.a), x = d.mix && d.mix.tracks[c.track];
       if (!x || c.track === d.sel) return;
@@ -5256,6 +5374,828 @@ function downloadBytes(name, bytes) {
   setTimeout(() => URL.revokeObjectURL(a.href), 1000);
 }
 $("fm6export").addEventListener("click", () => downloadBytes(`${fileSlug(FM6.name(fm6v))}.syx`, FM6.singleSysex(fm6v)));
+
+/* ============================================================ ROLL (piano roll) === */
+/* Every sequencer of the device, drawn as the FM-1 draws it (firmware ui_graph.c graph_roll / graph_grid / bar_cell, the
+   JIANT palette of tools/gen_ui_palettes.py, heat_col, note_col, lz_note), edited through the editor protocol only:
+   TRACK_STEP (30) a step of any track, TRACK_PARAM (31) its LEN DIV SWING GATE OFS PIT and the modulation sequence,
+   MOTION (64; ops 5..7 the locks, INFO 4C 01) the automation and the locks, GET / SET (2, 3) scope 1 the SLICER's steps.
+   What the protocol does not carry (a step's MICRO and components, EUCLID's own settings) is said on the page; the
+   proposal for it is in EDITOR_PROTOCOL.md ("Proposal: the rest of a step"). Nothing runs while the tab is closed:
+   no timer, no drawing; the canvas draws on a change only (one frame). */
+const RPAL = (() => {
+  /* the JIANT palette as the firmware holds it (RGB565, build/gen/ui_palettes.h): bg surf text theme accent mid dim line
+     sel tint rec raise; lane and grid derived as gfx.c palette_set does */
+  const mix = (a, b, pct) => {                       /* gfx.c ux_mix: per channel, rounded half away from zero */
+    const SH = [11, 5, 0], MK = [31, 63, 31];
+    let out = 0;
+    for (let k = 0; k < 3; k++) {
+      const x = (a >> SH[k]) & MK[k], d = (((b >> SH[k]) & MK[k]) - x) * pct;
+      out |= (x + Math.trunc((d + (d >= 0 ? 50 : -50)) / 100)) << SH[k];
+    }
+    return out;
+  };
+  const css = (v) => `rgb(${(v >> 11) * 255 / 31 | 0},${((v >> 5) & 63) * 255 / 63 | 0},${(v & 31) * 255 / 31 | 0})`;
+  const U = { bg: 0x0000, surf: 0x0841, text: 0xf79d, theme: 0xbb9f, accent: 0xfbc0, mid: 0xad54, dim: 0x6b2c, line: 0x2965,
+    sel: 0x92d9, tint: 0x1864, rec: 0xfa49, raise: 0x1082 };
+  U.lane = mix(U.surf, U.theme, 10); U.grid = mix(U.surf, U.text, 6);
+  const H = [0x3955, 0x82DF, 0xFA09, 0xFBA3, 0xFDEB, 0xFF99, 0xFFFF];
+  const heat565 = (v) => { v = Math.max(0, Math.min(256, v | 0)); const k = Math.floor(v * 6 / 257); return mix(H[k], H[k + 1], Math.floor((v * 6 - k * 256) * 100 / 256)); };
+  const note565 = (n) => heat565(40 + Math.floor((n % 12) * 200 / 11));   /* ui_lzpage.c note_col */
+  const C = Object.fromEntries(Object.entries(U).map(([k, v]) => [k, css(v)]));
+  return { U, C, mix, css, heat: (v) => css(heat565(v)), note: (n) => css(note565(n)),
+    /* ui_graph.c lz_note: a note its pitch class's heat (an accent toward white), a kit's hit 115 (a chord's 146, an
+       accent 243) */
+    lz: (st, acc, n) => n >= 0 ? css(mix(note565(n), U.text, acc ? 55 : 0)) : css(heat565(acc ? 243 : st.n > 1 ? 146 : 115)),
+    card: (ratio, bip) => { let r = Math.max(0, Math.min(1000, ratio)); if (bip) r = Math.abs(r - 500) * 2; return css(heat565(Math.floor(r * 256 / 1000))); } };
+})();
+const RP = { SLEN: 29, SDIV: 30, SSWING: 31, SGATE: 32, ROOT: 25, SCALE: 26, SOFS: 81, SPOFS: 82,
+  MSLEN: 93, MSDIV: 94, MSSLW: 95, MS0: 96 };   /* core.h P_* (P_COUNT 123) */
+const R_SCALE = [0xFFF, 0xAB5, 0x5AD, 0x6AD, 0x6B5, 0x295, 0x4A9, 0x9AD, 0x5AB, 0xAD5, 0x56B, 0xAAD, 0x4E9, 0x555, 0x6DB, 0xB6D];   /* seq.c SCALE_MASK */
+const R_KB = [0, 1, 0, 1, 0, 0, 1, 0, 1, 0, 1, 0];
+const R_ABBR = ["BD", "SD", "CP", "CH", "OH", "TM", "RS", "CB"];   /* ui_graph.c drum_lane_abbr (the DRUM-X kit) */
+const R_LM = ["--", "x2", "x4", "x8", "SHORT", "GHOST", "FLAM"];   /* core.h LM_*: SEQ > STEP's HIT */
+const R_LM1 = ["", "2", "4", "8", "S", "G", "F"];
+/* motion.c motion_param: the ids a lock or an automation event can hold (P_COUNT 123; 127 the DJ FILTER, automation only) */
+const rLockable = (id, pe0, pc) => id < pc && (id <= 4 || (id >= 5 && id <= 16) || (id >= 33 && id <= 36) || id === 38 || id === 39 ||
+  id === 44 || (id >= 61 && id <= 80) || (id >= 81 && id <= 90) || id === 92 || id === 95 || (id >= 96 && id <= 111) ||
+  id === 113 || id === 114 || id >= pe0);
+/* ui_euclid.c eu_hit: lane l's hit at step i (HITS h over STEPS n, ROTATE r) */
+const euHit = (i, h, n, r) => { n = n || 1; const j = (i + n - r % n) % n; return h > 0 && (j * h) % n < h; };
+/* ui_euclid.c eu_kit: ALL, the kit a DENSITY 1..8 makes over STEPS n, ROTATE r turning the kick and the percussion */
+function euKit(dens, n, r) {
+  const KT = [[2, 0, 0, 4, 0, 0, 0, 0], [3, 2, 0, 4, 0, 0, 0, 0], [4, 2, 0, 8, 0, 0, 0, 0], [4, 2, 1, 8, 2, 0, 0, 0],
+    [5, 2, 1, 8, 2, 0, 3, 0], [5, 2, 1, 12, 2, 2, 3, 0], [6, 3, 1, 12, 3, 2, 5, 2], [7, 4, 2, 16, 4, 3, 5, 3]];
+  const KR = [0, 4, 12, 0, 6, 10, 3, 7];
+  n = n || 16; const d = (dens ? dens - 1 : 0) & 7;
+  return KR.map((kr, i) => {
+    let h = dens ? Math.floor((KT[d][i] * n + 8) / 16) : 0;
+    h = h > n ? n : KT[d][i] && !h && dens ? 1 : h;
+    return { h, n, r: (Math.floor((kr * n + 8) / 16) + ((0xE1 >> i) & 1 ? r : 0)) % n };
+  });
+}
+
+const roll = {
+  open: false, track: 0, steps: [], p: null, engine: 0, motion: null, loading: null, sel: null, lane: 0,
+  view: { sx: 0, cw: 0, top: 84, rh: 0 }, vlane: "vel", undo: [], dirty: true, raf: 0, cv: null, euPrev: null,
+};
+const rollTouch = () => matchMedia("(pointer: coarse)").matches;
+const rollDrum = () => !!dev && dev.info.engines[roll.engine] === "DRUM";
+const rollLen = () => Math.max(1, Math.min(dev.info.nstep, roll.p ? roll.p[RP.SLEN] || 16 : 16));
+const rollEmpty = () => ({ n: 0, notes: [0, 0, 0, 0], time: 2, flags: 0, vel: 0, hit: 0, acc: 0, chance: 100, ratchet: 1, lanes: [0, 0, 0, 0, 0, 0, 0, 0] });
+const rollCopy = (s) => ({ ...s, notes: s.notes.slice(), lanes: (s.lanes || [0, 0, 0, 0, 0, 0, 0, 0]).slice() });
+/* the step a column shows: itself (a NOTE), the NOTE a TIE carries (ui_graph.c pr_src), or none */
+function rollSrc(i) {
+  const len = rollLen();
+  for (let k = 0, j = i; k < len; k++, j = (j + len - 1) % len) {
+    const s = roll.steps[j];
+    if (!s) return -1;
+    if (s.time === 0) return s.n || s.hit ? j : -1;
+    if (s.time === 2) return -1;
+    if (j === 0 && i !== 0) return -1;              /* (a TIE at step 1 carries nothing back round the loop on the screen) */
+  }
+  return -1;
+}
+function rollInvalidate() {
+  roll.dirty = true;
+  if (!roll.open || roll.raf) return;
+  roll.raf = requestAnimationFrame(() => { roll.raf = 0; rollDraw(); });
+}
+
+/* ---------------------------------------------------------- reading --- */
+async function rollRead(track = dev ? dev.sel || 0 : 0) {
+  const d = dev;
+  if (!d || !d.info.ntrk) return;
+  const n = d.info.nstep, lanes = !!d.info.laneModes;
+  roll.track = track;
+  roll.loading = 0;
+  rollStatus();
+  const td = parse[CMD.TRACK_DUMP](await sessionRequest(d, req.trackDump(track)), d.info);
+  roll.engine = td.engine; roll.p = td.p;
+  const steps = [];
+  for (let i = 0; i < n; i++) {
+    const r = parse[CMD.TRACK_STEP](await sessionRequest(d, req.trackStep(track, i, null, lanes)));
+    steps.push(rollNorm(r));
+    if (i % 8 === 7) { roll.loading = i + 1; rollStatus(); }
+  }
+  assertSession(d);
+  roll.steps = steps;
+  if (track === (d.sel || 0)) for (let i = 0; i < n; i++) d.steps[i] = { ...steps[i], index: i };
+  await rollReadMotion(d);
+  roll.loading = null;
+  roll.fit = true;
+  rollStatus(); rollHud(); rollInspector(); rollInvalidate();
+}
+const rollNorm = (r) => ({ n: r.n, notes: r.notes.slice(), time: r.time, flags: r.flags, vel: r.vel, hit: r.hit | 0, acc: r.acc | 0,
+  chance: r.chance ?? 100, ratchet: r.ratchet ?? 1, lanes: r.lanes ? r.lanes.slice() : [0, 0, 0, 0, 0, 0, 0, 0] });
+/* MOTION op 7 (1.1): the records with their kinds; firmware without locks: the query (every record automation) */
+function rollParseMotion(a, kinds) {
+  const r = new Reader(a), o = { track: r.b(), rc: r.b(), on: !!r.b(), count: r.b(), max: r.b(), events: [] };
+  for (let i = 0; i < o.count; i++) o.events.push({ step: r.b(), param: r.b(), value: r.v(), kind: 0 });
+  if (kinds) for (const e of o.events) e.kind = r.b();
+  return o;
+}
+async function rollReadMotion(d = dev) {
+  if (!d.info.motionMax) { roll.motion = null; return; }
+  const k = !!d.info.locks;
+  roll.motion = rollParseMotion(await sessionRequest(d, [CMD.MOTION, k ? [roll.track, 7] : [roll.track]]), k);
+}
+async function rollMotionOp(op, step, param, value) {
+  const k = !!dev.info.locks, args = [roll.track, op];
+  if (op === 3 || op === 5) args.push(step & 63, param & 127, ...v14enc(value));
+  else if (op === 4) args.push(step & 63, param & 127);
+  else if (op === 6) args.push(step);
+  const m = rollParseMotion(await rq([CMD.MOTION, args]), k && op >= 5);
+  if (m.rc) throw new Error(t(m.rc === 2 ? "rollFull" : m.rc === 3 ? "songBusy" : "rollRefused"));
+  if (op < 5 && k) await rollReadMotion(); else roll.motion = m;
+}
+
+/* ---------------------------------------------------------- writing --- */
+/* steps written as a batch (one UNDO point); the device answers each with the step as it took it */
+async function rollWrite(changes, undoable = true) {
+  const d = dev, tr = roll.track, lanes = !!d.info.laneModes;
+  if (!changes.length) return;
+  if (undoable) { roll.undo.push({ track: tr, steps: changes.map(([i]) => [i, rollCopy(roll.steps[i])]) }); if (roll.undo.length > 40) roll.undo.shift(); }
+  for (const [i, s] of changes) roll.steps[i] = rollCopy(s);
+  rollInvalidate(); rollInspector();
+  for (const [i, s] of changes) {
+    const st = { ...s, chance: d.info.chance ? s.chance : undefined, ratchet: d.info.ratchet ? s.ratchet : undefined, lanes: lanes ? s.lanes : null };
+    if (st.chance == null) delete st.chance;
+    if (st.ratchet == null) delete st.ratchet;
+    const r = rollNorm(parse[CMD.TRACK_STEP](await sessionRequest(d, req.trackStep(tr, i, st), { key: `rstep:${tr}:${i}` })));
+    if (d !== dev || roll.track !== tr) return;
+    roll.steps[i] = r;
+    if (tr === (d.sel || 0)) { d.steps[i] = { ...r, index: i }; stepEdit.set(i, performance.now()); }
+  }
+  if (tr === (d.sel || 0) && typeof updateStepRows === "function" && d.steps.length) updateStepRows();
+  rollInvalidate(); rollInspector();
+}
+function rollDo(changes) { op(() => rollWrite(changes)); }
+async function rollParam(id, v) {
+  const d = dev, tr = roll.track;
+  const r = parse[CMD.TRACK_PARAM](await sessionRequest(d, req.trackParam(tr, id, v), { key: `rpar:${tr}:${id}` }));
+  if (d !== dev || roll.track !== tr) return;
+  roll.p[id] = r.value;
+  if (tr === (d.sel || 0) && d.dump) { d.dump.p[id] = r.value; showValue(key(0, id), r.value, false); }
+  rollHud(); rollInvalidate();
+}
+
+/* ---------------------------------------------------------- geometry --- */
+const RG = { STRIP: 30, RULER: 18, LOCK: 8, LANE: 68 };
+function rollGeom() {
+  const cv = roll.cv, w = cv.clientWidth, h = cv.clientHeight, touch = rollTouch();
+  const kw = touch ? 46 : 40, gy = RG.STRIP + RG.RULER, gh = h - gy - RG.LOCK - RG.LANE;
+  return { w, h, kw, gx: kw, gw: w - kw, gy, gh, ly: gy + gh + RG.LOCK, touch };
+}
+function rollFit() {
+  const g = rollGeom(), touch = g.touch;
+  const len = rollLen();
+  roll.view.cw = Math.max(touch ? 40 : 24, Math.min(64, g.gw / Math.min(len, touch ? 8 : 16)));
+  roll.view.rh = rollDrum() ? g.gh / 8 : touch ? 40 : 18;
+  roll.view.sx = 0;
+  /* the notes in view: the pattern's range centred (ui_graph.c pat_range) */
+  let lo = 127, hi = -1;
+  for (const s of roll.steps.slice(0, len)) if (s.time === 0) for (const n of s.notes.slice(0, s.n)) { lo = Math.min(lo, n); hi = Math.max(hi, n); }
+  if (hi < lo) lo = hi = 60;
+  const rows = g.gh / roll.view.rh;
+  roll.view.top = Math.max(rows - 1, Math.min(127, (lo + hi) / 2 + rows / 2));
+  rollClamp();
+}
+function rollClamp() {
+  const g = rollGeom(), v = roll.view, ns = dev ? dev.info.nstep : 64;
+  v.cw = Math.max(g.touch ? 14 : 8, Math.min(120, v.cw));
+  v.sx = Math.max(0, Math.min(Math.max(0, ns - g.gw / v.cw), v.sx));
+  if (rollDrum()) { v.rh = g.gh / 8; v.top = 0; return; }
+  v.rh = Math.max(g.touch ? 14 : 8, Math.min(60, v.rh));
+  const rows = g.gh / v.rh;
+  v.top = Math.max(Math.min(127, rows - 1), Math.min(127, v.top));
+}
+/* a canvas point -> {area, step, note | lane} */
+function rollHit(x, y) {
+  const g = rollGeom(), v = roll.view;
+  const step = Math.floor(v.sx + (x - g.gx) / v.cw);
+  if (y < RG.STRIP) return { area: "strip", bar: Math.floor((x - g.gx) / (g.gw / 4)) };
+  if (y < g.gy) return { area: "ruler", step };
+  if (y < g.gy + g.gh) {
+    if (x < g.gx) return { area: "keys", note: Math.round(v.top - (y - g.gy) / v.rh + 0.5 - 0.5), lane: Math.floor((y - g.gy) / v.rh) };
+    if (rollDrum()) return { area: "grid", step, lane: Math.floor((y - g.gy) / v.rh) };
+    return { area: "grid", step, note: Math.ceil(v.top - (y - g.gy) / v.rh) };
+  }
+  if (y < g.ly) return { area: "locks", step };
+  return { area: "lane", step, value: 1 - (y - g.ly - 6) / (RG.LANE - 12) };
+}
+
+/* ---------------------------------------------------------- drawing --- */
+function rollDraw() {
+  const cv = roll.cv;
+  if (!cv || !roll.open || !dev || !roll.p || !cv.clientWidth) return;
+  if (roll.fit) { roll.fit = false; rollFit(); }
+  const dpr = devicePixelRatio || 1, g = rollGeom();
+  if (cv.width !== Math.round(g.w * dpr) || cv.height !== Math.round(g.h * dpr)) { cv.width = Math.round(g.w * dpr); cv.height = Math.round(g.h * dpr); }
+  const c = cv.getContext("2d"), C = RPAL.C, v = roll.view, len = rollLen(), ns = dev.info.nstep, drum = rollDrum();
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = C.bg; c.fillRect(0, 0, g.w, g.h);
+  const colX = (i) => g.gx + (i - v.sx) * v.cw;
+  const first = Math.max(0, Math.floor(v.sx)), last = Math.min(ns - 1, Math.ceil(v.sx + g.gw / v.cw));
+  const sel = roll.sel, locks = new Map(), autos = new Map();
+  for (const e of roll.motion ? roll.motion.events : []) (e.kind ? locks : autos).set(e.step, ((e.kind ? locks : autos).get(e.step) || 0) + 1);
+  const fS = (px) => `500 ${px}px "Chakra Petch", "IBM Plex Mono", ui-monospace, monospace`;
+  const fM = (px) => `600 ${px}px "Inter Tight", "Instrument Sans", system-ui, sans-serif`;
+  /* LENTE's BAR (ui_graph.c bar_cell): the four bars as cells, each a tiny roll, the bars in view framed THEME */
+  {
+    let lo = 127, hi = -1;
+    for (const s of roll.steps.slice(0, len)) if (s.time === 0) for (const n of s.notes.slice(0, s.n)) { lo = Math.min(lo, n); hi = Math.max(hi, n); }
+    if (hi < lo) lo = hi = 60;
+    if (hi - lo < 29) { lo -= Math.floor((29 - (hi - lo)) / 2); hi = lo + 29; }
+    const bw = g.gw / 4;
+    for (let b = 0; b < 4; b++) {
+      const x = g.gx + b * bw + 1, y = 2, w = bw - 2, h = RG.STRIP - 6, inView = b * 16 < v.sx + g.gw / v.cw && (b + 1) * 16 > v.sx;
+      if (b * 16 >= len) { c.fillStyle = C.bg; c.fillRect(x, y, w, h); c.strokeStyle = C.line; c.strokeRect(x + .5, y + .5, w - 1, h - 1); continue; }
+      rrect(c, x, y, w, h, 3, C.raise);
+      if (inView) { c.strokeStyle = C.theme; c.lineWidth = 1; c.beginPath(); c.roundRect(x + .5, y + .5, w - 1, h - 1, 3); c.stroke(); }
+      const sw = w - 4, top = y + 3, nh = h - 5;
+      for (let i = 0; i < 16 && b * 16 + i < len; i++) {
+        const s = roll.steps[b * 16 + i], sx = x + 2 + i * sw / 16, mw = Math.max(1, sw / 16 - 1);
+        if (!s || s.time !== 0 || !(s.n || s.hit)) continue;
+        if (drum) { const ln = stepLanes(s); for (let l = 0; l < 8; l++) if (ln >> l & 1) { c.fillStyle = RPAL.lz(s, stepAccents(s) >> l & 1, -1); c.fillRect(sx, top + l * nh / 8, mw, Math.max(1, Math.min(2, nh / 8))); } continue; }
+        if (!s.n) continue;
+        c.fillStyle = RPAL.lz(s, s.flags & 1, s.notes[0]);
+        c.fillRect(sx, top + nh - 2 - (s.notes[0] - lo) * (nh - 2) / (hi - lo), mw, 2);
+      }
+      c.fillStyle = inView ? C.theme : C.mid; c.font = fS(10); c.textBaseline = "top"; c.fillText(String(b + 1), x + 3, y + 2);
+    }
+    c.fillStyle = C.mid; c.font = fS(10); c.textBaseline = "middle"; c.fillText(drum ? "GRID" : "ROLL", 4, RG.STRIP / 2);
+  }
+  c.save(); c.beginPath(); c.rect(g.gx, RG.STRIP, g.gw, g.h - RG.STRIP); c.clip();
+  /* the ruler: the step numbers, the beats brighter, LEN's end THEME */
+  for (let i = first; i <= last; i++) {
+    const x = colX(i);
+    c.fillStyle = i % 4 === 0 ? C.text : C.dim; c.font = fS(v.cw < 18 ? 9 : 11); c.textBaseline = "middle";
+    if (i % 4 === 0 || v.cw >= 22) c.fillText(String(i + 1), x + 3, RG.STRIP + RG.RULER / 2);
+  }
+  /* rows: the scale's tinted (ui_graph.c graph_roll), or the lanes (graph_grid) */
+  const gy = g.gy, gb = gy + g.gh;
+  if (drum) {
+    for (let l = 0; l < 8; l++) { const y = gy + l * v.rh; c.fillStyle = l === roll.lane ? C.raise : C.surf; c.fillRect(g.gx, y, g.gw, v.rh - 1); }
+  } else {
+    const mask = R_SCALE[Math.max(0, Math.min(15, roll.p[RP.SCALE] | 0))], root = roll.p[RP.ROOT] | 0;
+    const rows = Math.ceil(g.gh / v.rh) + 1;
+    for (let r = 0; r < rows; r++) {
+      const n = Math.floor(v.top) - r; if (n < 0) break;
+      const pc = n % 12;
+      const inS = mask === 0xFFF ? !R_KB[pc] : (mask >> ((n - root + 120) % 12)) & 1;
+      if (inS) { c.fillStyle = C.lane; c.fillRect(g.gx, rowY(n), g.gw, v.rh); }
+      if (pc === 0) { c.fillStyle = C.raise; c.fillRect(g.gx, rowY(n) + v.rh - 1, g.gw, 1); }
+    }
+  }
+  /* the step lines, the beats brighter; past LEN dark */
+  for (let i = first; i <= last + 1; i++) { c.fillStyle = i % 4 ? C.grid : C.line; c.fillRect(Math.round(colX(i)), gy, 1, g.gh); }
+  if (len < ns) {
+    const x = colX(len);
+    c.fillStyle = "rgba(0,0,0,.62)"; c.fillRect(x, gy, g.gw + g.gx - x, g.gh);
+    c.fillStyle = C.theme; c.fillRect(Math.round(x) - 1, RG.STRIP, 2, g.h - RG.STRIP);
+  }
+  /* EUCLID's preview: the steps it would write, outlined */
+  if (roll.euPrev) for (let i = first; i <= last; i++) {
+    const s = roll.euPrev[i]; if (!s || i >= len) continue;
+    c.strokeStyle = C.accent; c.lineWidth = 1;
+    if (drum) { const ln = stepLanes(s); for (let l = 0; l < 8; l++) if (ln >> l & 1) c.strokeRect(colX(i) + 2.5, gy + l * v.rh + 2.5, v.cw - 5, v.rh - 6); }
+    else if (s.time === 0) for (const n of s.notes.slice(0, s.n)) c.strokeRect(colX(i) + 1.5, rowY(n) + .5, v.cw - 3, v.rh - 2);
+  }
+  /* the notes / the hits */
+  for (let i = first; i <= last; i++) {
+    const s0 = roll.steps[i]; if (!s0) continue;
+    const x = colX(i), w = v.cw;
+    if (drum) {
+      const ln = s0.time === 0 ? stepLanes(s0) : 0, ac = stepAccents(s0), z = Math.min(w, v.rh) - 6;
+      for (let l = 0; l < 8; l++) {
+        const cx = x + w / 2, cy = gy + l * v.rh + (v.rh - 1) / 2;
+        if (ln >> l & 1) {
+          const col = RPAL.lz(s0, ac >> l & 1, -1), rat = s0.ratchet || 1, lm = s0.lanes ? s0.lanes[l] : 0;
+          splitRect(c, cx - z / 2, cy - z / 2, z, z, col, rat, 3);
+          if (lm) { c.fillStyle = "#000"; c.font = fM(Math.max(9, Math.min(14, z * .42))); c.textAlign = "center"; c.textBaseline = "middle"; c.fillText(R_LM1[lm], cx, cy + 1); c.textAlign = "start"; }
+          if (sel && sel.step === i && sel.lane === l) { c.strokeStyle = C.theme; c.lineWidth = 2; c.strokeRect(cx - z / 2 - 2, cy - z / 2 - 2, z + 4, z + 4); }
+        } else { c.fillStyle = i % 4 === 0 || l === roll.lane ? C.mid : C.dim; c.fillRect(cx - 1, cy - 1, 2, 2); }
+      }
+      continue;
+    }
+    const src = rollSrc(i); if (src < 0) continue;
+    const s = roll.steps[src], nx = roll.steps[(i + 1) % len], tieIn = src !== i;
+    const slide = !!(s.flags & 2) && (s.ratchet || 1) === 1 && nx && nx.time === 0 && nx.n;
+    for (let k = 0; k < s.n; k++) {
+      const n = s.notes[k], y = rowY(n), hsel = sel && sel.step === src && sel.note === n;
+      const col = hsel ? C.accent : RPAL.lz(s, s.flags & 1, n);
+      const bx = tieIn ? x - 1 : x + 1, bw = tieIn ? w + 1 : w - 2 + (slide && !tieIn ? 2 : 0);
+      if (y + v.rh < gy || y > gb) {                     /* out of view: a 1 px mark at the edge */
+        c.fillStyle = col; c.fillRect(bx, y < gy ? gy : gb - 1, bw, 1); continue;
+      }
+      splitRect(c, bx, y + 1, bw, v.rh - 2, col, tieIn ? 1 : s.ratchet || 1, 0);
+      if (!tieIn && v.rh >= 16 && w >= 26) { c.fillStyle = "#000"; c.font = fS(Math.min(11, v.rh - 6)); c.textBaseline = "middle"; c.fillText(noteName(n), bx + 3, y + v.rh / 2); }
+    }
+    if (s.hit && !tieIn) {                                /* a melodic track's hits: a small chip at the column's top */
+      c.fillStyle = RPAL.lz(s, 0, -1); c.fillRect(x + 3, gy + 2, w - 6, 3);
+    }
+  }
+  /* the selected step: a frame round its column (TEXT) */
+  if (sel && sel.step >= first && sel.step <= last) { c.strokeStyle = C.text; c.lineWidth = 1; c.strokeRect(Math.round(colX(sel.step)) + .5, gy + .5, Math.round(v.cw), g.gh - 1); }
+  /* the locks (ACCENT) and the automation (THEME): marks at the columns' foot */
+  for (let i = first; i <= last; i++) {
+    const x = colX(i), y = g.ly - RG.LOCK;
+    if (locks.get(i)) { c.fillStyle = C.accent; c.fillRect(x + 3, y + 2, v.cw - 6, 3); }
+    if (autos.get(i)) { c.fillStyle = C.theme; c.fillRect(x + 3, y + 6, Math.max(2, (v.cw - 6) / 2), 2); }
+  }
+  /* the value lane: VEL / CHANCE / RATCH, each value as heat */
+  c.fillStyle = C.surf; c.fillRect(g.gx, g.ly, g.gw, RG.LANE);
+  for (let i = first; i <= last; i++) {
+    const s = roll.steps[i]; if (!s) continue;
+    const on = s.time === 0 && (s.n || s.hit), x = colX(i), lh = RG.LANE - 12;
+    const val = roll.vlane === "vel" ? (s.vel || 96) / 127 : roll.vlane === "chance" ? (s.chance ?? 100) / 100 : ((s.ratchet || 1) - 1) / 3;
+    c.fillStyle = on ? RPAL.heat(Math.round(val * 232) + 24) : C.line;
+    const bh = Math.max(2, val * lh);
+    c.fillRect(x + Math.max(2, v.cw * .2), g.ly + 6 + lh - bh, Math.max(2, v.cw * .6), on ? bh : 2);
+  }
+  c.restore();
+  /* the keys at the left (ui_graph.c pr_keys), or the lanes' names (graph_grid) */
+  c.fillStyle = C.bg; c.fillRect(0, gy, g.kw, g.h - gy);
+  if (drum) {
+    for (let l = 0; l < 8; l++) {
+      const y = gy + l * v.rh;
+      c.fillStyle = l === roll.lane ? C.raise : C.surf; c.fillRect(0, y, g.kw - 2, v.rh - 1);
+      c.fillStyle = l === roll.lane ? C.accent : C.mid; c.font = fS(12); c.textBaseline = "middle"; c.fillText(R_ABBR[l], 8, y + v.rh / 2);
+    }
+  } else {
+    const lit = new Set(), root = roll.p[RP.ROOT] | 0;
+    if (sel) { const sr = rollSrc(sel.step); if (sr >= 0) roll.steps[sr].notes.slice(0, roll.steps[sr].n).forEach((n) => lit.add(n)); }
+    c.save(); c.beginPath(); c.rect(0, gy, g.kw, g.gh); c.clip();
+    for (let n = Math.floor(v.top); n >= 0 && rowY(n) < gb; n--) {
+      const y = rowY(n), pc = n % 12;
+      c.fillStyle = lit.has(n) ? C.text : R_KB[pc] ? C.bg : C.mid;
+      c.fillRect(6, y, g.kw - 8, v.rh - 1);
+      if ((n - root + 120) % 12 === 0) { c.fillStyle = C.theme; c.fillRect(1, y, 3, v.rh - 1); }
+      if (pc === 0 && v.rh >= 11) { c.fillStyle = lit.has(n) || !R_KB[pc] ? "#000" : C.mid; c.font = fS(Math.min(11, v.rh - 3)); c.textBaseline = "middle"; c.fillText(noteName(n), 9, y + v.rh / 2); }
+    }
+    c.restore();
+  }
+  c.fillStyle = C.mid; c.font = fS(10); c.textBaseline = "middle";
+  c.fillText(roll.vlane === "vel" ? "VEL" : roll.vlane === "chance" ? "CHNC" : "RATCH", 4, g.ly + RG.LANE / 2);
+  c.fillText("LOCK", 4, g.ly - RG.LOCK / 2);
+  roll.dirty = false;
+  function rowY(n) { return gy + (v.top - n) * v.rh; }
+}
+function rrect(c, x, y, w, h, r, fill) { c.fillStyle = fill; c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); }
+/* ui_graph.c pr_split: a box in its RATCH parts, 1 px apart */
+function splitRect(c, x, y, w, h, col, parts, r) {
+  c.fillStyle = col;
+  if (parts < 2) { if (r) { c.beginPath(); c.roundRect(x, y, w, h, r); c.fill(); } else c.fillRect(x, y, w, h); return; }
+  const pw = (w - parts + 1) / parts;
+  for (let k = 0; k < parts; k++) c.fillRect(x + k * (pw + 1), y, pw, h);
+}
+
+/* ---------------------------------------------------------- the pointer --- */
+/* one finger / the mouse: a tap adds (an empty cell), selects (a note, a hit) or removes (the selected one); a drag
+   on a note moves it (up / down: its pitch) or draws its length (right: TIE steps after it); a drag elsewhere scrolls;
+   two fingers pinch (across: the steps, up and down: the notes). The wheel scrolls, with Ctrl / ⌘ it zooms */
+const rptr = new Map();
+let rgest = null;
+function rollPointerDown(e) {
+  const cv = roll.cv;
+  cv.setPointerCapture(e.pointerId);
+  const pt = rollPt(e);
+  rptr.set(e.pointerId, pt);
+  if (rptr.size === 2) {                                 /* a pinch */
+    const [a, b] = [...rptr.values()];
+    rgest = { kind: "pinch", dx: Math.abs(a.x - b.x) || 1, dy: Math.abs(a.y - b.y) || 1, cw: roll.view.cw, rh: roll.view.rh,
+      cx: (a.x + b.x) / 2, cy: (a.y + b.y) / 2, sx: roll.view.sx, top: roll.view.top };
+    return;
+  }
+  if (rptr.size > 2) return;
+  const h = rollHit(pt.x, pt.y);
+  rgest = { kind: "press", x0: pt.x, y0: pt.y, hit: h, sx: roll.view.sx, top: roll.view.top, moved: false, t0: performance.now() };
+  if (h.area === "grid" && !rollDrum()) {
+    const src = rollSrc(h.step);
+    if (src >= 0 && roll.steps[src].notes.slice(0, roll.steps[src].n).includes(h.note)) rgest.note = { src, n: h.note };
+  }
+  if (h.area === "lane") { rgest.kind = "lane"; rgest.changes = new Map(); rollLaneAt(h, rgest); }
+}
+function rollPt(e) { const r = roll.cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+function rollPointerMove(e) {
+  if (!rptr.has(e.pointerId)) return;
+  const pt = rollPt(e); rptr.set(e.pointerId, pt);
+  const gs = rgest; if (!gs) return;
+  const v = roll.view, g = rollGeom();
+  if (gs.kind === "pinch" && rptr.size >= 2) {
+    const [a, b] = [...rptr.values()];
+    const dx = Math.abs(a.x - b.x) || 1, dy = Math.abs(a.y - b.y) || 1;
+    const sAtC = gs.sx + (gs.cx - g.gx) / gs.cw, nAtC = gs.top - (gs.cy - g.gy) / gs.rh;
+    if (gs.dx > 30) v.cw = gs.cw * dx / gs.dx;
+    if (gs.dy > 30 && !rollDrum()) v.rh = gs.rh * dy / gs.dy;
+    rollClamp();
+    const cx = (a.x + b.x) / 2, cy = (a.y + b.y) / 2;
+    v.sx = sAtC - (cx - g.gx) / v.cw; if (!rollDrum()) v.top = nAtC + (cy - g.gy) / v.rh;
+    rollClamp(); rollInvalidate(); return;
+  }
+  if (gs.kind === "lane") { rollLaneAt(rollHit(pt.x, pt.y), gs); return; }
+  const ddx = pt.x - gs.x0, ddy = pt.y - gs.y0;
+  if (!gs.moved && Math.hypot(ddx, ddy) < (g.touch ? 10 : 5)) return;
+  if (!gs.moved) {
+    gs.moved = true;
+    if (gs.note) gs.kind = Math.abs(ddy) > Math.abs(ddx) ? "pitch" : "length";
+    else if (gs.hit.area === "strip") gs.kind = "none";
+    else gs.kind = "pan";
+  }
+  if (gs.kind === "pan") {
+    v.sx = gs.sx - ddx / v.cw;
+    if (!rollDrum()) v.top = gs.top + ddy / v.rh;
+    rollClamp(); rollInvalidate();
+  } else if (gs.kind === "pitch") {
+    const d = Math.round(-ddy / v.rh), n = Math.max(0, Math.min(127, gs.note.n + d)), s = roll.steps[gs.note.src];
+    if (!gs.base) gs.base = rollCopy(s);
+    const k = gs.base.notes.indexOf(gs.note.n), nn = gs.base.notes.slice();
+    if (k >= 0 && (!gs.base.notes.slice(0, gs.base.n).includes(n) || n === gs.note.n)) { nn[k] = n; roll.steps[gs.note.src] = { ...gs.base, notes: nn }; roll.sel = { step: gs.note.src, note: n }; }
+    rollInvalidate();
+  } else if (gs.kind === "length") {
+    const h = rollHit(pt.x, pt.y), len = dev.info.nstep;   /* (past LEN too: the steps are there) */
+    gs.to = Math.max(gs.note.src, Math.min(len - 1, h.step));
+    if (!gs.base) { gs.base = roll.steps.map(rollCopy); }
+    for (let i = gs.note.src + 1; i < len; i++) {
+      const b = gs.base[i];
+      if (i <= gs.to) roll.steps[i] = { ...rollEmpty(), time: 1 };
+      else if (b.time === 1 && rollSrcIn(gs.base, i) === gs.note.src) roll.steps[i] = { ...rollEmpty() };
+      else roll.steps[i] = rollCopy(b);
+    }
+    rollInvalidate();
+  }
+}
+function rollSrcIn(steps, i) { for (let j = i; j >= 0; j--) { if (steps[j].time === 0) return j; if (steps[j].time === 2) return -1; } return -1; }
+function rollPointerUp(e) {
+  if (!rptr.has(e.pointerId)) return;
+  rptr.delete(e.pointerId);
+  const gs = rgest;
+  if (rptr.size) { if (gs && gs.kind === "pinch") rgest = { kind: "none" }; return; }
+  rgest = null;
+  if (!gs || e.type === "pointercancel") { if (gs && gs.base && gs.kind === "pitch") { roll.steps[gs.note.src] = gs.base; rollInvalidate(); } return; }
+  if (gs.kind === "lane") { const ch = [...gs.changes].map(([i, s]) => [i, s]); if (ch.length) rollDo(ch); return; }
+  if (gs.kind === "pitch" && gs.base) {
+    const after = rollCopy(roll.steps[gs.note.src]); roll.steps[gs.note.src] = gs.base;
+    if (after.notes.join() !== gs.base.notes.join()) rollDo([[gs.note.src, after]]);
+    return;
+  }
+  if (gs.kind === "length" && gs.base) {
+    const ch = [];
+    for (let i = 0; i < dev.info.nstep; i++) if (JSON.stringify(roll.steps[i]) !== JSON.stringify(gs.base[i])) ch.push([i, rollCopy(roll.steps[i])]);
+    gs.base.forEach((s, i) => { roll.steps[i] = s; });
+    rollDo(ch); return;
+  }
+  if (gs.moved) return;
+  rollTap(gs.hit);
+}
+function rollTap(h) {
+  const len = rollLen();
+  if (h.area === "strip") { if (h.bar >= 0 && h.bar < 4) { roll.view.sx = h.bar * 16; rollClamp(); rollInvalidate(); } return; }
+  if (h.area === "ruler" || h.area === "locks" || h.area === "keys") {
+    if (h.area === "keys" && rollDrum() && h.lane >= 0 && h.lane < 8) { roll.lane = h.lane; rollInvalidate(); rollInspector(); return; }
+    if (h.step >= 0 && h.step < dev.info.nstep && h.area !== "keys") { roll.sel = { step: h.step }; rollInvalidate(); rollInspector(); }
+    return;
+  }
+  if (h.area !== "grid" || h.step < 0 || h.step >= dev.info.nstep) return;
+  const i = h.step, s = rollCopy(roll.steps[i]);
+  if (rollDrum()) {
+    if (h.lane < 0 || h.lane > 7) return;
+    roll.lane = h.lane;
+    const b = 1 << h.lane, on = s.time === 0 && stepLanes(s) & b;
+    if (on && roll.sel && roll.sel.step === i && roll.sel.lane === h.lane) {   /* the selected hit, tapped again: off */
+      s.hit &= ~b; s.acc &= ~b; s.lanes[h.lane] = 0;
+      const keep = s.notes.slice(0, s.n).filter((n) => drumLane(n) !== h.lane);
+      s.n = keep.length; s.notes = keep.concat([0, 0, 0, 0]).slice(0, 4);
+      if (!s.n && !s.hit) s.time = 2;
+      roll.sel = { step: i, lane: h.lane };
+      rollDo([[i, s]]);
+    } else if (on) { roll.sel = { step: i, lane: h.lane }; rollInvalidate(); rollInspector(); }
+    else {
+      if (s.time !== 0) { Object.assign(s, rollEmpty(), { time: 0 }); }
+      s.hit |= b; if (!s.vel) s.vel = 100;
+      roll.sel = { step: i, lane: h.lane };
+      rollDo([[i, s]]);
+    }
+    return;
+  }
+  if (h.note < 0 || h.note > 127) return;
+  const src = rollSrc(i);
+  if (src >= 0 && roll.steps[src].notes.slice(0, roll.steps[src].n).includes(h.note)) {
+    if (roll.sel && roll.sel.step === src && roll.sel.note === h.note) {   /* tapped again: removed */
+      const x = rollCopy(roll.steps[src]), keep = x.notes.slice(0, x.n).filter((n) => n !== h.note);
+      x.n = keep.length; x.notes = keep.concat([0, 0, 0, 0]).slice(0, 4);
+      const ch = [[src, x]];
+      if (!x.n && !x.hit) {                                /* the last note: the step and its TIEs rest */
+        x.time = 2;
+        for (let j = src + 1; j < len && roll.steps[j].time === 1; j++) ch.push([j, rollEmpty()]);
+      }
+      roll.sel = { step: src };
+      rollDo(ch);
+    } else { roll.sel = { step: src, note: h.note }; rollInvalidate(); rollInspector(); }
+    return;
+  }
+  if (s.time !== 0) { Object.assign(s, rollEmpty(), { time: 0, vel: roll.lastVel || 100, chance: s.chance, ratchet: s.ratchet }); }
+  if (s.n >= 4) { sayK("rollChordFull"); return; }
+  s.notes[s.n++] = h.note; if (!s.vel) s.vel = roll.lastVel || 100;
+  roll.sel = { step: i, note: h.note };
+  rollDo([[i, s]]);
+}
+function rollLaneAt(h, gs) {
+  if (h.step < 0 || h.step >= dev.info.nstep) return;
+  const base = gs.changes.get(h.step) || rollCopy(roll.steps[h.step]);
+  const v = Math.max(0, Math.min(1, h.value));
+  if (roll.vlane === "vel") base.vel = Math.max(1, Math.round(v * 127));
+  else if (roll.vlane === "chance") base.chance = Math.round(v * 100);
+  else base.ratchet = 1 + Math.round(v * 3);
+  gs.changes.set(h.step, base);
+  roll.steps[h.step] = base; rollInvalidate();
+}
+function rollWheel(e) {
+  e.preventDefault();
+  const v = roll.view, g = rollGeom(), pt = rollPt(e);
+  if (e.ctrlKey || e.metaKey) {
+    const k = Math.exp(-e.deltaY * 0.0025), s = v.sx + (pt.x - g.gx) / v.cw;
+    if (e.shiftKey && !rollDrum()) v.rh *= k; else v.cw *= k;
+    rollClamp(); v.sx = s - (pt.x - g.gx) / v.cw;
+  } else if (e.shiftKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) v.sx += (e.deltaX || e.deltaY) / v.cw;
+  else if (!rollDrum()) v.top -= e.deltaY / v.rh;
+  rollClamp(); rollInvalidate();
+}
+function rollKey(e) {
+  const s = roll.sel; if (!s || !dev) return;
+  const i = s.step, st = rollCopy(roll.steps[i]);
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") { roll.sel = { step: Math.max(0, Math.min(dev.info.nstep - 1, i + (e.key === "ArrowRight" ? 1 : -1))) }; rollInvalidate(); rollInspector(); e.preventDefault(); return; }
+  if ((e.key === "ArrowUp" || e.key === "ArrowDown") && s.note != null && !rollDrum()) {
+    const k = st.notes.indexOf(s.note), n = Math.max(0, Math.min(127, s.note + (e.key === "ArrowUp" ? 1 : -1) * (e.shiftKey ? 12 : 1)));
+    if (k >= 0 && !st.notes.slice(0, st.n).includes(n)) { st.notes[k] = n; roll.sel = { step: i, note: n }; rollDo([[i, st]]); }
+    e.preventDefault(); return;
+  }
+  if (e.key === "Delete" || e.key === "Backspace") { rollClearStep(i); e.preventDefault(); }
+  if (e.key === "a" || e.key === "A") { st.flags ^= 1; rollDo([[i, st]]); }
+  if ((e.key === "s" || e.key === "S") && !rollDrum()) { st.flags ^= 2; rollDo([[i, st]]); }
+  if ((e.key === "z" || e.key === "Z") && (e.ctrlKey || e.metaKey)) { rollUndo(); e.preventDefault(); }
+}
+function rollClearStep(i) {
+  const ch = [[i, { ...rollEmpty(), chance: roll.steps[i].chance, ratchet: 1 }]];
+  for (let j = i + 1; j < rollLen() && roll.steps[j].time === 1; j++) ch.push([j, rollEmpty()]);
+  roll.sel = { step: i };
+  rollDo(ch);
+}
+function rollUndo() {
+  const u = roll.undo.pop();
+  if (!u || u.track !== roll.track) { sayK("rollNoUndo"); return; }
+  op(() => rollWrite(u.steps, false));
+}
+
+/* ---------------------------------------------------------- the HUD and the inspector --- */
+/* LEN DIV SWING GATE OFS PIT as the device's cards: the name small, the value large in its heat, a bar of how much;
+   - / + (40 px) and a drag across the card */
+const R_CARDS = [[RP.SLEN, "LEN"], [RP.SDIV, "DIV"], [RP.SSWING, "SWING"], [RP.SGATE, "GATE"], [RP.SOFS, "OFS"], [RP.SPOFS, "PIT"]];
+function rollDesc(id) { return dev && dev.pdesc[id]; }
+function rollHud() {
+  const box = $("rollhud");
+  if (!box || !roll.p) return;
+  if (!box.children.length) box.replaceChildren(...R_CARDS.map(([id, lb]) => rollCard(id, lb)));
+  for (const c of box.children) {
+    const id = +c.dataset.id, d = rollDesc(id), v = roll.p[id] ?? 0;
+    const lo = d ? d.min : 0, hi = d ? d.max : 127, ratio = Math.round((v - lo) * 1000 / ((hi - lo) || 1));
+    c.querySelector(".rv").textContent = d ? (([a, u]) => u && u !== "STEP" && u !== "ST" ? `${a} ${u}` : a)(fmtValue(d, v)) : String(v);
+    c.querySelector(".rv").style.color = RPAL.card(ratio, lo < 0);
+    c.querySelector(".rb i").style.width = `${ratio / 10}%`;
+    c.querySelector(".rb i").style.background = RPAL.card(ratio, lo < 0);
+    c.querySelector(".rl").textContent = d && d.label && d.label !== "-" ? d.label : c.dataset.lb;
+  }
+}
+function rollCard(id, lb) {
+  const step = (dir) => { const d = rollDesc(id); if (!d) return; const v = Math.max(d.min, Math.min(d.max, (roll.p[id] ?? 0) + dir)); if (v !== roll.p[id]) { roll.p[id] = v; rollHud(); op(() => rollParam(id, v)); } };
+  const card = el("div", { class: "rcard", "data-id": id, "data-lb": lb },
+    el("span", { class: "rl", text: lb }), el("span", { class: "rv" }), el("span", { class: "rb" }, el("i")),
+    el("span", { class: "rpm" }, el("button", { type: "button", "aria-label": `${lb} −`, text: "−", onclick: () => step(-1) }),
+      el("button", { type: "button", "aria-label": `${lb} +`, text: "+", onclick: () => step(1) })));
+  let drag = null;
+  card.addEventListener("pointerdown", (e) => { if (e.target.closest("button")) return; card.setPointerCapture(e.pointerId); drag = { x: e.clientX, v: roll.p[id] ?? 0 }; });
+  card.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    const d = rollDesc(id); if (!d) return;
+    const span = d.max - d.min, v = Math.max(d.min, Math.min(d.max, Math.round(drag.v + (e.clientX - drag.x) * span / 220)));
+    if (v !== roll.p[id]) { roll.p[id] = v; rollHud(); }
+  });
+  const end = () => { if (!drag) return; const v = roll.p[id]; if (v !== drag.v) op(() => rollParam(id, v)); drag = null; };
+  card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+  return card;
+}
+function rollStatus() {
+  const s = $("rollstat"); if (!s) return;
+  const eng = dev && dev.info.engines[roll.engine];
+  s.textContent = roll.loading != null ? `${t("rollReading")} ${roll.loading}/${dev ? dev.info.nstep : 64}` :
+    `T${roll.track + 1} · ${eng || ""} · ${rollDrum() ? t("rollGrid") : t("rollNotes")}`;
+}
+/* the selected step: its time, notes, velocity, accent, slide, chance, ratchet; a DRUM lane's accent and mode; its locks */
+function rollInspector() {
+  const box = $("rollinsp");
+  if (!box || !dev) return;
+  const s = roll.sel;
+  if (!s || !roll.steps[s.step]) { box.replaceChildren(el("p", { class: "dim", text: t("rollPick") })); return; }
+  if (box.contains(document.activeElement) && document.activeElement.tagName === "INPUT" && document.activeElement.type !== "range") return;
+  const i = s.step, st = roll.steps[i], drum = rollDrum();
+  const put = (f) => { const x = rollCopy(roll.steps[i]); f(x); rollDo([[i, x]]); };
+  const seg = (vals, cur, on, lbl) => el("span", { class: "seg rseg", role: "group", "aria-label": lbl }, ...vals.map(([v, txt]) =>
+    el("button", { type: "button", "aria-pressed": v === cur ? "true" : "false", text: txt, onclick: () => on(v) })));
+  const range = (lbl, v, lo, hi, on) => {
+    const r = el("input", { type: "range", min: lo, max: hi, value: v, "aria-label": lbl });
+    const o = el("span", { class: "v", text: String(v) });
+    r.addEventListener("input", () => { o.textContent = r.value; });
+    r.addEventListener("change", () => on(+r.value));
+    return el("label", { class: "rrow" }, el("span", { text: lbl }), r, o);
+  };
+  const rows = [el("h3", { text: `${t("rollStep")} ${i + 1}${i >= rollLen() ? " · " + t("rollPastLen") : ""}` })];
+  rows.push(seg([[0, "NOTE"], [1, "TIE"], [2, "REST"]], st.time, (v) => put((x) => { x.time = v; if (v === 0 && !x.vel) x.vel = 100; }), t("time")));
+  if (!drum) {
+    const notes = st.notes.slice(0, st.n);
+    rows.push(el("div", { class: "rnotes" }, ...notes.map((n) => el("span", { class: "rchip", style: `--nc:${RPAL.note(n)}` },
+      el("button", { type: "button", text: "−", "aria-label": `${noteName(n)} −1`, onclick: () => put((x) => { const k = x.notes.indexOf(n); if (k >= 0 && n > 0 && !notes.includes(n - 1)) { x.notes[k] = n - 1; roll.sel = { step: i, note: n - 1 }; } }) }),
+      el("b", { text: noteName(n) }),
+      el("button", { type: "button", text: "+", "aria-label": `${noteName(n)} +1`, onclick: () => put((x) => { const k = x.notes.indexOf(n); if (k >= 0 && n < 127 && !notes.includes(n + 1)) { x.notes[k] = n + 1; roll.sel = { step: i, note: n + 1 }; } }) }),
+      el("button", { type: "button", text: "×", "aria-label": `${t("remove")} ${noteName(n)}`, onclick: () => put((x) => { const k = x.notes.slice(0, x.n).filter((m) => m !== n); x.n = k.length; x.notes = k.concat([0, 0, 0, 0]).slice(0, 4); if (!x.n && !x.hit) x.time = 2; }) }))),
+      notes.length ? "" : el("span", { class: "dim", text: t("rollTapToAdd") })));
+  }
+  rows.push(range("VEL", st.vel, 0, 127, (v) => { roll.lastVel = v; put((x) => { x.vel = v; }); }));
+  const tg = (lbl, on, f) => el("button", { type: "button", class: "tog", "aria-pressed": on ? "true" : "false", text: lbl, onclick: f });
+  rows.push(el("div", { class: "bar" },
+    tg("ACCENT", st.flags & 1, () => put((x) => { x.flags ^= 1; })),
+    drum ? "" : tg("SLIDE", st.flags & 2, () => put((x) => { x.flags ^= 2; })),
+    el("button", { type: "button", text: t("rollClear"), onclick: () => rollClearStep(i) })));
+  if (dev.info.chance) rows.push(range(t("chance").toUpperCase(), st.chance ?? 100, 0, 100, (v) => put((x) => { x.chance = v; })));
+  if (dev.info.ratchet) rows.push(el("div", { class: "rrow" }, el("span", { text: "RATCH" }), seg([1, 2, 3, 4].slice(0, dev.info.ratchet).map((k) => [k, "x" + k]), st.ratchet || 1, (v) => put((x) => { x.ratchet = v; }), "RATCH")));
+  if (drum) {
+    const l = s.lane ?? roll.lane, b = 1 << l, on = st.time === 0 && stepLanes(st) & b;
+    rows.push(el("h3", { text: `${LANES[l]}${on ? "" : " · " + t("rollNoHit")}` }));
+    if (on) {
+      rows.push(el("div", { class: "bar" }, tg(`${R_ABBR[l]} ACC`, st.acc & b, () => put((x) => { x.acc ^= b; x.acc &= x.hit; }))));
+      if (dev.info.laneModes) rows.push(el("div", { class: "rrow" }, el("span", { text: "HIT" }), seg(R_LM.map((n, k) => [k, n]), st.lanes[l] || 0, (v) => put((x) => { x.lanes[l] = v; }), "HIT")));
+    }
+  }
+  rows.push(el("p", { class: "dim rmiss", text: t("rollMicroMissing") }));
+  rows.push(rollLocksBox(i));
+  box.replaceChildren(...rows);
+}
+/* the step's locks and automation events (MOTION): each its value, removable; a lock added (op 5) */
+function rollLocksBox(i) {
+  const d = dev, m = roll.motion;
+  if (!d.info.motionMax || !m) return el("span");
+  const evs = m.events.filter((e) => e.step === i), pe0 = d.info.pe0, pc = d.info.pcount;
+  const label = (id) => id === 127 ? "DJ FILT" : id >= pe0 && roll.track !== (d.sel || 0) ? `E${id - pe0 + 1}` : (d.pdesc[id] && d.pdesc[id].label) || `P${id}`;
+  const box = el("div", { class: "rlocks" }, el("h3", { text: `${t("rollLocks")} · ${m.count}/${m.max}` }));
+  for (const e of evs) {
+    const desc = d.pdesc[e.param], val = el("input", { type: "number", min: desc ? desc.min : -64, max: desc ? desc.max : 127, value: e.value, "aria-label": label(e.param) });
+    val.addEventListener("change", () => op(async () => { await rollMotionOp(e.kind ? 5 : 3, i, e.param, +val.value); rollInspector(); rollInvalidate(); }));
+    box.append(el("div", { class: "rrow" }, el("span", { class: e.kind ? "rk lock" : "rk auto", text: e.kind ? "LOCK" : "AUTO" }),
+      el("span", { text: label(e.param) }), val,
+      el("button", { type: "button", text: "×", "aria-label": `${t("remove")} ${label(e.param)}`, onclick: () => op(async () => { await rollMotionOp(4, i, e.param); rollInspector(); rollInvalidate(); }) })));
+  }
+  if (d.info.locks) {
+    const ids = [];
+    for (let id = 0; id < pc; id++) if (rLockable(id, pe0, pc) && d.pdesc[id] && d.pdesc[id].label !== "-" && d.pdesc[id].max > d.pdesc[id].min) ids.push(id);
+    const pick = el("select", { "aria-label": t("rollLockParam") }, ...ids.map((id) => el("option", { value: id, text: label(id) })));
+    const val = el("input", { type: "number", "aria-label": t("motionValue") });
+    const fill = () => { const ds = d.pdesc[+pick.value]; if (ds) { val.min = ds.min; val.max = ds.max; val.value = roll.p[+pick.value] ?? ds.def; } };
+    pick.addEventListener("change", fill); fill();
+    box.append(el("div", { class: "bar" }, pick, val, el("button", { type: "button", text: t("rollAddLock"),
+      onclick: () => op(async () => { const ds = d.pdesc[+pick.value]; await rollMotionOp(5, i, +pick.value, Math.max(ds.min, Math.min(ds.max, +val.value))); rollInspector(); rollInvalidate(); }) })));
+  } else box.append(el("p", { class: "dim", text: t("rollNoLocks") }));
+  return box;
+}
+
+/* ---------------------------------------------------------- EUCLID, the modulation sequence, the SLICER --- */
+/* EUCLID (ui_euclid.c eu_hit / eu_kit): HITS STEPS ROTATE over the track's LEN; a DRUM track ALL (a DENSITY: the kit) or
+   one lane, a melodic one its note. The device's own EUCLID settings and MODES live in its RAM, out of the protocol's
+   reach: this writes the steps it makes, previewed first */
+function rollEuclidSteps() {
+  const f = $("rolleu"), len = rollLen(), drum = rollDrum();
+  const h = +f.hits.value, n = +f.steps.value, r = +f.rot.value, lane = +f.lane.value, note = +f.note.value;
+  const out = [];
+  const kit = drum && lane < 0 ? euKit(Math.min(8, h), n, r) : null;
+  for (let i = 0; i < len; i++) {
+    const s = rollCopy(roll.steps[i]);
+    if (drum) {
+      let hit = lane < 0 ? 0 : s.time === 0 ? stepLanes(s) & ~(1 << lane) : 0;
+      if (lane < 0) kit.forEach((k, l) => { if (euHit(i % k.n, k.h, k.n, k.r)) hit |= 1 << l; });
+      else if (euHit(i % n, h, n, r)) hit |= 1 << lane;
+      const keepN = lane < 0 ? [] : s.time === 0 ? s.notes.slice(0, s.n).filter((x) => drumLane(x) !== lane) : [];
+      Object.assign(s, { time: hit || keepN.length ? 0 : 2, hit, acc: s.acc & hit, n: keepN.length, notes: keepN.concat([0, 0, 0, 0]).slice(0, 4), vel: s.vel || 100 });
+    } else if (euHit(i % n, h, n, r)) Object.assign(s, { time: 0, n: 1, notes: [note, 0, 0, 0], vel: s.vel || 100, hit: 0, acc: 0 });
+    else Object.assign(s, { time: 2, n: 0, notes: [0, 0, 0, 0], hit: 0, acc: 0 });
+    out.push(s);
+  }
+  return out;
+}
+function rollEuclidUi() {
+  const f = $("rolleu"), drum = rollDrum();
+  f.lane.closest("label").hidden = !drum; f.note.closest("label").hidden = drum;
+  if (!f.lane.options.length) f.lane.append(el("option", { value: -1, text: "ALL" }), ...LANES.map((n, l) => el("option", { value: l, text: n })));
+  const all = drum && +f.lane.value < 0;
+  f.querySelector("[data-hits]").textContent = all ? "DENSITY" : "HITS";
+  f.hits.max = all ? 8 : +f.steps.value;
+  if (+f.hits.value > +f.hits.max) f.hits.value = f.hits.max;
+  f.rot.max = Math.max(0, +f.steps.value - 1);
+  for (const k of ["hits", "steps", "rot"]) f.querySelector(`[data-o="${k}"]`).textContent = f[k].value;
+  f.querySelector("[data-o=note]").textContent = noteName(+f.note.value);
+  if (roll.euPrev) { roll.euPrev = rollEuclidSteps(); rollInvalidate(); }
+}
+/* the 16-step lanes: the modulation sequence (MOD > SEQ: LEN DIV SLEW and its levels, TRACK_PARAM) and the SLICER's
+   pitch steps (global 50..65, LEN 48; SET scope 1) */
+function rollStrip(box, kind) {
+  const d = dev, ms = kind === "ms";
+  if (!d || !d.dump) return;
+  const val = (k) => ms ? roll.p[RP.MS0 + k] : d.dump.g[50 + k];
+  const len = ms ? roll.p[RP.MSLEN] : d.dump.g[48];
+  const desc = ms ? d.pdesc[RP.MS0] : d.gdesc[50];
+  const lo = desc ? desc.min : ms ? 0 : -24, hi = desc ? desc.max : ms ? 127 : 24;
+  let cv = box.querySelector("canvas");
+  if (!cv) {
+    cv = el("canvas", { class: "rstrip", "aria-label": ms ? "MOD SEQ" : "SLICER" });
+    box.prepend(cv);
+    let dn = null;
+    const at = (e) => { const r = cv.getBoundingClientRect(); return { k: Math.max(0, Math.min(15, Math.floor((e.clientX - r.left) / r.width * 16))), v: Math.round(lo + (1 - (e.clientY - r.top) / r.height) * (hi - lo)) }; };
+    const setv = (p) => { const v = Math.max(lo, Math.min(hi, p.v)); if (ms) roll.p[RP.MS0 + p.k] = v; else d.dump.g[50 + p.k] = v; dn.ch.set(p.k, v); rollStrip(box, kind); };
+    cv.addEventListener("pointerdown", (e) => { cv.setPointerCapture(e.pointerId); dn = { ch: new Map() }; setv(at(e)); });
+    cv.addEventListener("pointermove", (e) => { if (dn) setv(at(e)); });
+    const up = () => { if (!dn) return; const ch = dn.ch; dn = null;
+      op(async () => { for (const [k, v] of ch) { if (ms) await rollParam(RP.MS0 + k, v); else { const r = parse[CMD.SET](await rq(req.set(1, 50 + k, v), { key: "slc:" + k })); d.dump.g[50 + k] = r.value; } } rollStrip(box, kind); }); };
+    cv.addEventListener("pointerup", up); cv.addEventListener("pointercancel", up);
+  }
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth || 300, h = cv.clientHeight || 120;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  const c = cv.getContext("2d"), C = RPAL.C;
+  c.setTransform(dpr, 0, 0, dpr, 0, 0);
+  c.fillStyle = C.surf; c.fillRect(0, 0, w, h);
+  const zero = lo < 0 ? h * hi / (hi - lo) : h;
+  for (let k = 0; k < 16; k++) {
+    const x = k * w / 16, bw = w / 16 - 3, v = val(k) ?? 0, ratio = Math.round((v - lo) * 1000 / ((hi - lo) || 1));
+    c.fillStyle = k % 4 ? C.grid : C.line; c.fillRect(Math.round(x), 0, 1, h);
+    const y = h - (v - lo) / (hi - lo) * h;
+    c.fillStyle = k < len ? RPAL.card(ratio, lo < 0) : C.dim;
+    c.fillRect(x + 2, Math.min(y, zero), bw, Math.max(2, Math.abs(zero - y)));
+  }
+  if (lo < 0) { c.fillStyle = C.mid; c.fillRect(0, Math.round(zero), w, 1); }
+}
+
+/* ---------------------------------------------------------- open / close --- */
+function rollShow(on) {
+  roll.open = on;
+  if (!on) { if (roll.raf) cancelAnimationFrame(roll.raf); roll.raf = 0; roll.euPrev = null; return; }
+  if (!roll.cv) rollBuild();
+  if (!dev || !dev.dump) return;
+  const want = dev.sel || 0;
+  if (!roll.steps.length || roll.track !== want || roll.stale) { roll.stale = false; roll.sel = null; op(() => rollRead(want)); }
+  else { rollHud(); rollInspector(); rollInvalidate(); }
+}
+function rollBuild() {
+  const cv = roll.cv = $("rollcv");
+  cv.addEventListener("pointerdown", rollPointerDown);
+  cv.addEventListener("pointermove", rollPointerMove);
+  cv.addEventListener("pointerup", rollPointerUp);
+  cv.addEventListener("pointercancel", rollPointerUp);
+  cv.addEventListener("wheel", rollWheel, { passive: false });
+  cv.addEventListener("keydown", rollKey);
+  new ResizeObserver(() => { if (roll.open) { rollClamp(); rollInvalidate(); } }).observe(cv);
+  if (document.fonts) document.fonts.ready.then(() => rollInvalidate());
+  $("rollvl").addEventListener("click", (e) => { const b = e.target.closest("button[data-v]"); if (!b) return; roll.vlane = b.dataset.v;
+    for (const x of $("rollvl").children) x.setAttribute("aria-pressed", x === b ? "true" : "false"); rollInvalidate(); });
+  $("rollfit").addEventListener("click", () => { rollFit(); rollInvalidate(); });
+  $("rollzin").addEventListener("click", () => { roll.view.cw *= 1.4; if (!rollDrum()) roll.view.rh *= 1.25; rollClamp(); rollInvalidate(); });
+  $("rollzout").addEventListener("click", () => { roll.view.cw /= 1.4; if (!rollDrum()) roll.view.rh /= 1.25; rollClamp(); rollInvalidate(); });
+  $("rollundo").addEventListener("click", rollUndo);
+  $("rollreload").addEventListener("click", () => op(() => rollRead(dev.sel || 0)));
+  const f = $("rolleu");
+  f.addEventListener("input", rollEuclidUi);
+  $("rolleuprev").addEventListener("click", () => { roll.euPrev = roll.euPrev ? null : rollEuclidSteps(); rollInvalidate(); });
+  $("rolleuwrite").addEventListener("click", () => {
+    const want = rollEuclidSteps(), ch = [];
+    want.forEach((s, i) => { if (JSON.stringify(s) !== JSON.stringify(roll.steps[i])) ch.push([i, s]); });
+    roll.euPrev = null; rollDo(ch);
+  });
+  for (const [id, kind] of [["rollms", "ms"], ["rollslc", "slc"]]) $(id).addEventListener("toggle", (e) => { if (e.target.open) rollStrip(e.target.querySelector(".rstripbox"), kind); });
+  $("rolleubox").addEventListener("toggle", (e) => { if (e.target.open) rollEuclidUi(); else { roll.euPrev = null; rollInvalidate(); } });
+}
+/* (?test=1: editor_browser_test.mjs reads the roll's state and finds a cell's place on the screen) */
+if (QS.get("test") === "1") window.jiantRollTest = {
+  roll, read: () => ({ track: roll.track, engine: roll.engine, steps: roll.steps, motion: roll.motion, p: roll.p, sel: roll.sel, view: { ...roll.view } }),
+  cell: (step, row) => {
+    const g = rollGeom(), v = roll.view, r = roll.cv.getBoundingClientRect();
+    const y = rollDrum() ? g.gy + (row + .5) * v.rh : g.gy + (v.top - row + .5) * v.rh;
+    return { x: r.left + g.gx + (step - v.sx + .5) * v.cw, y: r.top + y };
+  },
+  show: (note) => { roll.view.top = note + 4; rollClamp(); rollInvalidate(); },
+};
+async function rollRefreshStep(i) {
+  const d = dev, tr = roll.track;
+  try {
+    const r = rollNorm(parse[CMD.TRACK_STEP](await rq(req.trackStep(tr, i, null, !!d.info.laneModes), { key: `rstep:${tr}:${i}` })));
+    if (d === dev && roll.track === tr) { roll.steps[i] = r; rollInvalidate(); }
+  } catch (err) { report(err); }
+}
 
 $("connect").addEventListener("click", () => {
   if (dev) { wantConnected = false; disconnect(); } else connect();
