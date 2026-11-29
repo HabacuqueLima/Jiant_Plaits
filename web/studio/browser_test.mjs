@@ -104,7 +104,7 @@ try {
     q.on("dialog", (d) => d.accept());
     await q.waitForTimeout(800);
     await q.click('nav.views [data-go="proj"]'); await q.waitForTimeout(400);
-    await q.click("#slotsread"); await q.waitForTimeout(800);
+    await q.click(".pjmore > summary"); await q.waitForTimeout(200); await q.click("#slotsread"); await q.waitForTimeout(800);
     const before = await q.$$eval("#slots .slot .st", (x) => x.map((e) => e.textContent));
     await q.click("#slots .slot:nth-child(2) .btn.ghost"); await q.waitForTimeout(1500);
     const afterB = await q.$eval("#slots .slot:nth-child(2) .st", (e) => e.textContent);
@@ -172,12 +172,13 @@ try {
     const downloads = []; q.on("download", (d) => downloads.push(d.suggestedFilename()));
     await q.goto(URL0 + "?mock=1&notour#proj"); await q.waitForTimeout(1500);
     await q.click("#pjread"); await q.waitForTimeout(600);
-    const names = await q.$$eval("#pjgrid .pj input", (x) => x.map((e) => e.value));
-    await q.fill("#pjgrid .pj:nth-child(2) input", "intro"); await q.press("#pjgrid .pj:nth-child(2) input", "Enter"); await q.waitForTimeout(800);
-    const renamed = await q.$eval("#pjgrid .pj:nth-child(2) input", (e) => e.value);
-    await q.click("#pjgrid .pj:nth-child(1) .acts .btn:nth-child(1)"); await q.waitForTimeout(2500);   // copy 1 -> 3 (empty)
-    answers.push("2"); await q.click("#pjgrid .pj:nth-child(4) .acts .btn:nth-child(1)"); await q.waitForTimeout(3000);   // copy 4 -> 2 (used: a copy first)
-    const after = await q.$$eval("#pjgrid .pj input", (x) => x.map((e) => e.value));
+    const names = await q.$$eval("#pjgrid .pj .pjname", (x) => x.map((e) => e.textContent));
+    const open = async (n) => { if (!(await q.$(`#pjgrid .pj:nth-child(${n}).sel`))) { await q.click(`#pjgrid .pj:nth-child(${n}) .pjhead`); await q.waitForTimeout(200); } };
+    await open(2); await q.fill("#pjgrid .pj.sel .pjrow > input", "intro"); await q.press("#pjgrid .pj.sel .pjrow > input", "Enter"); await q.waitForTimeout(800);
+    const renamed = await q.$eval("#pjgrid .pj:nth-child(2) .pjname", (e) => e.textContent);
+    await open(1); await q.click("#pjgrid .pj.sel .pjg:nth-child(3) .pjto:nth-child(2)"); await q.waitForTimeout(2500);   // copy 1 -> 3 (empty)
+    await open(4); await q.click("#pjgrid .pj.sel .pjg:nth-child(3) .pjto:nth-child(2)"); await q.waitForTimeout(3000);   // copy 4 -> 2 (used: a copy first)
+    const after = await q.$$eval("#pjgrid .pj .pjname", (x) => x.map((e) => e.textContent));
     ok(names.length === 6 && names[0] === "NIGHT" && renamed === "INTRO" && after[2] === "NIGHT" && after[1] === "DUB" && downloads.some((f) => /^before-jiant-project-2/.test(f)),
       `project library: ${names.length} projects (${names[0]}), renamed (${renamed}), copied 1→3 and 4→2 over a used one (a copy first: ${downloads.join(", ")})`);
     await ctx.close();
