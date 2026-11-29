@@ -6758,11 +6758,11 @@ function mathPicture() {
     c.putImageData(img, 0, 0);
   });
 }
-/* the emulator's wasm, for the device's own sound (the site's /emu/felucca.wasm next to /editor/; ?wasm= another) */
+/* the emulator's wasm, for the device's own sound (the site's /emu/felucca.wasm two levels up from /webapp/editor/; ?wasm= another) */
 async function mathModule() {
   if (mth.mod || mth.modTried) return mth.mod;
   mth.modTried = true;
-  for (const u of [QS.get("wasm"), "../emu/felucca.wasm", "emu/felucca.wasm"].filter(Boolean)) {
+  for (const u of [QS.get("wasm"), "../../emu/felucca.wasm", "../emu/felucca.wasm", "emu/felucca.wasm"].filter(Boolean)) {
     try {
       const r = await fetch(u); if (!r.ok) continue;
       const m = await WebAssembly.compile(await r.arrayBuffer());
