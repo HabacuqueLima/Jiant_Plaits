@@ -2998,7 +2998,7 @@ function renderConn() {
 }
 document.addEventListener("click", (e) => { const p = e.target.closest("[data-path]"); if (p) { e.preventDefault(); setTarget("fm1"); $("step1").scrollIntoView({ behavior: "smooth", block: "center" }); $("find").focus({ preventScroll: true }); } });
 /* (videos) the presentation of the firmware picked, in the page's language when there is one, on the home page */
-const HOME_VIDEOS = { fm: { en: "video/jiant-fm-en.mp4" }, byte: {} };
+const HOME_VIDEOS = { fm: { en: "video/jiant-fm-en.mp4" }, byte: { en: `${SITE}JIANT-BYTE/docs/video/jiant-byte-en.mp4` } };   // (BYTE's from its own site)
 function homeVideo() {
   const set = HOME_VIDEOS[state.fw] || {}, src = set[lang] || set.en || set.es, fig = $("homevideo"), v = $("hvid");
   fig.hidden = !src; $("hvidcap").textContent = t("vidCap");
