@@ -197,6 +197,7 @@ const STYLE = `
 .pm-body button.pm-to.wide { display: inline-flex; align-items: center; gap: 8px; flex: 1 1 150px; min-width: 0; text-align: left; }
 .pm-to.wide span { font: 12px/1.2 var(--pm-mono); letter-spacing: .04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
 .pm-hint { font-size: 11px; color: var(--pm-dim); }
+.pm-r.pm-stack > input[type=text], .pm-r.pm-stack > button { flex: 1 1 100%; }
 .pm-del { display: flex; justify-content: flex-end; border-top: 1px solid var(--pm-line); padding-top: 12px; }
 .pm-dlg { display: grid; gap: 10px; padding: 12px; border: 1px solid var(--pm-acc); background: rgba(255, 122, 26, .07); min-width: 0; }
 .pm-dlg.bad { border-color: var(--pm-bad); background: rgba(255, 75, 75, .07); }
@@ -356,7 +357,7 @@ export function mountPM(root, adapter, opt = {}) {
     out.push(live(n));
     if (empty) {
       out.push(h("p", { class: "pm-note" }, L.emptyHelp));
-      if (c.save) out.push(group(L.gName, input, btn(L.save, doSaveClick, { cls: "hot", act: "save", off: !S.emu })), here("now", n));
+      if (c.save) { const g = group(L.gName, input, btn(L.save, doSaveClick, { cls: "hot", act: "save", off: !S.emu })); g.lastChild.classList.add("pm-stack"); out.push(g, here("now", n)); }
       if (c.file) out.push(group(L.gFile, btn(L.importF, () => pickFile(k, (f) => importOne(k, n, f)), { cls: c.save ? null : "go", act: "import", off: !S.emu })), here("file", n));
       if (midi && c.send) out.push(group(L.gHw(D), btn(L.get, () => askHwSource(k, n), { act: "get", off: !S.emu })), here("hw", n));
       return h("div", { class: "pm-in" }, ...out.filter(Boolean));

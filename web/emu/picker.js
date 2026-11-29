@@ -21,13 +21,13 @@
     window.AudioContext = class extends Orig { constructor(...a) { super(...a); ctxs.push(this); } };
     window.jiantEmuContexts = ctxs;
   }
-  const css = `#jv-bar{position:fixed;top:8px;right:8px;z-index:2147483647;display:flex;gap:6px;align-items:center;
+  const css = `#jv-bar{position:absolute;top:8px;right:8px;z-index:2147483647;display:flex;gap:6px;align-items:center;
     background:#16131b;color:#ece6dc;border:1px solid #3a3440;border-radius:10px;padding:6px 8px;
     font:13px/1.2 system-ui,sans-serif;box-shadow:0 4px 16px #0008;max-width:calc(100vw - 16px)}
     #jv-bar select{background:#221d29;color:#ece6dc;border:1px solid #3a3440;border-radius:6px;padding:3px 4px;font:inherit;max-width:58vw}
     #jv-bar b{color:#f2c230;font-weight:600}
     #jv-frame{position:fixed;inset:0;width:100vw;height:100vh;border:0;z-index:2147483646;background:#0d0b10}
-    #jv-note{position:fixed;top:52px;right:8px;z-index:2147483647;max-width:min(360px,calc(100vw - 16px));background:#2a2210;
+    #jv-note{position:absolute;top:52px;right:8px;z-index:2147483647;max-width:min(360px,calc(100vw - 16px));background:#2a2210;
     color:#ece6dc;border:1px solid #f2c230;border-radius:10px;padding:8px 10px;font:12px/1.4 system-ui,sans-serif}
     #jv-note button{margin-top:6px;background:#f2c230;color:#16131b;border:0;border-radius:6px;padding:3px 10px;font:inherit}`;
   const ready = (f) => document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", f) : f();
