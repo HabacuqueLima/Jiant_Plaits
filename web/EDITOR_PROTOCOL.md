@@ -320,6 +320,29 @@ EUCLID itself (MODES, a melodic track's CONTOUR RANGE MOTIF ROLE) instead of wri
 t->seq_idx)`, 127 stopped), sent with each step change while `WATCH` bit 5 is set, would let the roll draw each track's
 playhead as the device does (`pr_heads`).
 
+## Proposal: a user formula for MATH (not in the firmware)
+
+MATH plays its own formulas only: BYTE's 48 (`eng_lofi.c` `lofi_byte`, ALGO = 4 × the formula) and FLOAT's 48
+(`lofi_float`), compiled C; there is no formula VM in JIANT FM and no command that carries a formula. The web editor's
+MATH tab sends what the device has (the engine by `SET` of `G_ENGSEL`, then P_E0..P_E7 by `TRACK_PARAM`: CHIP, WAVE,
+ALGO, VARIANT, MOTION, GRIT / FEEDBK, BEND / MORPH, LOOP) and keeps a formula of one's own in the browser, heard
+through its model of the BYTE voice. To send one, additively (protocol 1.5):
+
+- **The bytecode** the editor already builds (`MathVM.rpn`, tested against its VM on every formula): a stack machine,
+  one 7-bit byte an op. `00` t, `01` a, `03 n` a constant below 128, `02` + 5 bytes a 32-bit constant (7 bits each, LSB
+  first); the binary ops `10`..`21` in this order: `+ - * / % & | ^ << >> < <= > >= == != && ||` (unsigned 32-bit, a
+  shift's count & 31, / and % by 0 give 0, a comparison 0 / 1); `30` −, `31` ~, `32` ! (unary); `40` ?: (pops z, y,
+  c). The firmware's own 48 are at most 90 bytes with a stack of 8: a limit of 128 bytes and 16 entries fits them all.
+- **100 FORMULA**: `track, op` — op 0 query (→ `track, rc, len, code`), op 1 set (`track, 1, len lo, len hi, code`),
+  op 2 clear. The device checks the code once (every op known, the stack never under 1 nor over 16, exactly 1 left)
+  and answers rc 0 or 1 (refused: the track as it was). The track's ALGO 192 (`U`, past B48) plays it through
+  `lofi_byte`'s default case: `case 48: return fvm_run(t->code, t, a)`, with VAR, MOTION, LOOP, BEND, GRIT, CHIP and
+  SYNC as for any BYTE formula. A project keeps it in a block of its own (`F` `U`: the six tracks' codes), so backups,
+  songs and Studio carry it; firmware without the block loads ALGO 192 as B48.
+- **INFO** `46 02 1 128`: formulas of up to 128 bytes. An editor without it keeps a formula of one's own local, as now.
+- The cost: an op a sample, about 2 × the stock formula's time at the same length (a switch per op instead of compiled
+  code); BYTE renders at half rate (`.half`), so a 90-byte formula stays within the budget of the heavier engines.
+
 ## NRPN (1.0)
 
 Every parameter automation records, and the globals but the transport, routing, loads and engine switch, are set by

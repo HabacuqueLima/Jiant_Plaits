@@ -156,7 +156,7 @@
   .mirror:fullscreen .mirror-bar { opacity: 0.35; transition: opacity 0.3s; }
   .mirror:fullscreen .mirror-bar:hover, .mirror:fullscreen .mirror-bar:focus-within { opacity: 1; }
   body.mirroring { overflow: hidden; }
-  :root { --r0: #08080b; --r1: #262330; --r2: #f4f1ea; --r3: #aaa8a3; --r4: #1c1b20; --r5: #000; --r6: #fb7800; --r7: #050508; --r8: #bb72ff; }   /* (the roll: the FM-1's JIANT palette, ui_palettes.h) */
+  :root { --r0: #08080b; --r1: #262330; --r2: #f4f1ea; --r3: #aaa8a3; --r4: #1c1b20; --r5: #000; --r6: #fb7800; --r7: #050508; --r8: #bb72ff; --r9: #ff4a49; --r10: #7be0a8; }   /* (the roll: the FM-1's JIANT palette, ui_palettes.h) */
   /* the piano roll: the FM-1's screen colours (JIANT palette) whatever the page's skin; >= 40 px targets on a phone */
   .rhud { display: grid; grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 6px; margin: 4px 0 8px; }
   .rcard { position: relative; background: var(--r0); border: 1px solid var(--r1); border-radius: 8px; padding: 6px 8px 8px; touch-action: none;
@@ -194,6 +194,22 @@
   .reu label select { grid-column: 2 / 4; }
   .rstrip { display: block; width: 100%; height: 140px; border-radius: 6px; touch-action: none; }
   @media (max-width: 760px) { .rmain { grid-template-columns: 1fr; } }
+  /* MATH: the formula, its picture (the formula's samples as heat), the device's knobs */
+  #p-math button, #p-math select { min-height: 40px; }
+  #p-math .seg button { min-width: 52px; }
+  .mgrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; align-items: start; }
+  #mf { width: 100%; box-sizing: border-box; font: 500 15px/1.45 "IBM Plex Mono", ui-monospace, monospace; resize: vertical; min-height: 96px; }
+  #mf[readonly] { opacity: .8; font-size: 12px; }
+  .merr { min-height: 1.4em; font: 12px/1.4 "IBM Plex Mono", monospace; margin: 4px 0; overflow-wrap: anywhere; }
+  .merr.bad { color: var(--r9); } .merr.ok { color: var(--r10); }
+  .mops { display: flex; flex-wrap: wrap; gap: 4px; }
+  #p-math .mops button { min-width: 40px; padding: 4px 8px; font: 500 13px "IBM Plex Mono", monospace; }
+  #mscope { width: 100%; aspect-ratio: 2 / 1; image-rendering: pixelated; border-radius: 6px; background: var(--r5); }
+  .mknobs { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 4px 16px; margin: 8px 0; }
+  .mk { display: grid; grid-template-columns: 66px 1fr 90px; gap: 6px; align-items: center; min-height: 40px; font: 500 12px "Chakra Petch", monospace; }
+  .mk b { font: 600 14px "Inter Tight", sans-serif; }
+  .mgram p { white-space: pre-line; font-size: 12px; }
+  @media (max-width: 760px) { .mgrid { grid-template-columns: 1fr; } }
   [hidden] { display: none !important; }
 </style>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -392,6 +408,7 @@
       <button role="tab" data-tab="fm6" data-t="tabFm6" data-ic="ui_knob"></button>
       <button role="tab" data-tab="sequencer" data-t="tabSeq" data-ic="symbol_grid"></button>
       <button role="tab" data-tab="roll" data-t="tabRoll" data-ic="symbol_keyboard"></button>
+      <button role="tab" data-tab="math" data-t="tabMath" data-ic="waveform_harmonic"></button>
       <button role="tab" data-tab="tracks" data-t="tabTracks" data-ic="ui_slider_vertical"></button>
       <button role="tab" data-tab="library" data-t="library" data-ic="symbol_books"></button>
       <button role="tab" data-tab="projects" data-t="projects" data-ic="symbol_folder"></button>
@@ -509,6 +526,32 @@
     </details>
     <details class="group rdet" id="rollms"><summary>MOD SEQ</summary><p class="dim" data-t="rollMsHelp"></p><div class="rstripbox"></div></details>
     <details class="group rdet" id="rollslc"><summary>SLICER STEPS</summary><p class="dim" data-t="rollSlcHelp"></p><div class="rstripbox"></div></details>
+  </section>
+
+  <!-- MATH's formulas: written, heard, generated, sent (works without a device; the send needs one) -->
+  <section class="panel" id="p-math" data-tab="math" hidden>
+    <p class="dim" data-t="mathHelp"></p>
+    <div class="bar"><span class="seg" id="mwave" role="group"><button type="button" data-w="5" aria-pressed="true">BYTE</button><button type="button" data-w="6" aria-pressed="false">FLOAT</button></span>
+      <select id="mstock" aria-label="ALGO"></select></div>
+    <div class="mgrid">
+      <div>
+        <textarea id="mf" rows="4" spellcheck="false" autocomplete="off" autocapitalize="off" aria-label="formula"></textarea>
+        <p id="merr" class="merr" aria-live="polite"></p>
+        <div class="mops" id="mops"></div>
+        <details class="mgram"><summary data-t="mathGrammarT"></summary><p data-t="mathGrammar"></p></details>
+      </div>
+      <canvas id="mscope" width="256" height="128" aria-label="the formula's picture"></canvas>
+    </div>
+    <div class="bar"><span class="seg" id="mchip" role="group"><button type="button" data-c="0">4BIT</button><button type="button" data-c="1">4B/2</button><button type="button" data-c="2">8BIT</button><button type="button" data-c="3">1BIT</button></span>
+      <label id="msyncl"><input type="checkbox" id="msync"> SYNC</label></div>
+    <div class="mknobs" id="mknobs"></div>
+    <p class="bar"><button type="button" id="mplay" data-t="mathPlay"></button><button type="button" id="mstop" data-t="mathStop"></button>
+      <label><input type="checkbox" id="mloop"> <span data-t="mathLoop"></span></label><span id="msrc" class="dim" aria-live="polite"></span></p>
+    <p class="bar"><label><span data-t="mathSeed"></span> <input type="number" id="mseed" min="1" value="1" style="width:7em"></label>
+      <button type="button" id="mgen" data-t="mathGen"></button><button type="button" id="mgenp" data-t="mathGenPatch"></button></p>
+    <p class="bar"><label><span data-t="track"></span> <select id="mtrk" onchange="this.dataset.touched=1"></select></label>
+      <button type="button" id="msend" data-t="mathSend"></button><button type="button" id="mread" data-t="mathRead"></button>
+      <span id="msendmsg" class="dim"></span></p>
   </section>
 
   <section class="panel" id="p-tracks" data-tab="tracks" data-dev hidden>
@@ -2889,6 +2932,389 @@ const HP_PAGES = {
 };
 const hpIds = (name) => (HP_PAGES[name] || []).flatMap((pg) => pg[2]);
 /*PROTO-END*/
+/*MATH-BEGIN*/
+/* ------------------------------------------------------- MATH: the formula VM --- */
+/* (the formula editor) MATH's formulas as the firmware has them (eng_lofi.c lofi_byte: BYTE, B01..B48; lofi_float:
+   FLOAT, F01..F48), a VM for a formula of its grammar, the BYTE voice as a model, a seeded generator. No DOM: the node
+   tests run it (web/math_test.mjs). The grammar: a C expression of t (the time) and a (VAR's variable, 1..16), unsigned
+   32-bit as the firmware computes it: numbers (decimal, 0x hex, an optional u), ( ), the unary - ~ !, then
+   * / %, + -, << >>, < <= > >=, == !=, &, ^, |, &&, || and ?: in C's precedence; a comparison or ! is 0 or 1; the
+   low 8 bits are the sample. A shift by 32 or more takes its count's low 5 bits (as the emulator's wasm), a / or % by 0
+   gives 0 (the firmware's formulas do neither) */
+const MATH_BYTE = ["(~t >> 2) * ((127 & t * (7 & t >> 10)) < (245 & t * (2 + (5 & t >> 14))))",
+  "(t * ((3 + (1 ^ (t >> 10 & 5))) * (5 + (3 & t >> 14)))) >> (t >> 8 & 3)",
+  "((-t & 4095) * (255 & t * (t & t >> 13)) >> 12) + (127 & t * (234 & t >> 8 & t >> 3) >> (3 & t >> 14))",
+  "t * (((t >> 9) ^ ((t >> 9) - 1) ^ 1) % 13)",
+  "((t >> 13 | t % 24) & (t >> 7 | t % 19)) << 3",
+  "t * (t ^ (t + (t >> 15 | 1)) ^ (((t - 1280) ^ t) >> 10))",
+  "(t * (0xCA98 >> (t >> 9 & 14) & 15)) | t >> 8",
+  "(t * (t >> 8 | t >> 9) & 46 & t >> 8) ^ ((t & t >> 13) | t >> 6)",
+  "(t >> 4) * (13 & 0x8898A989 >> (t >> 11 & 30))",
+  "t * (t >> ((8 * ((t >> 15) | (t >> 8))) & 31) & (20 | (((t >> 19) * 5) >> (t & 31)) | t >> 3))",
+  "(t & t % 255) - (t * 3 & t >> 13 & t >> 6)",
+  "(t * (t >> 9 | t >> 13) & (t >> 6 | t >> 11) & 127) + ((t >> 4) * (3 + (t >> 12 & 3)) & 64)",
+  "t + (t & (t ^ t >> 6)) - t * ((t >> 9) & (t % 16 ? 2 : 6) & t >> 9)",
+  "t * (t >> 11 & t >> 8 & 123 & t >> 3)",
+  "(t * 9 & t >> 4) | (t * 5 & t >> 7) | (t * 3 & t >> 10)",
+  "(t * ((t & 4096 ? (t % 65536 < 59392 ? 7 : t & 7) : 16) + (1 & t >> 14)) >> (3 & -t >> (t & 2048 ? 2 : 10))) | t >> (t & 16384 ? (t & 4096 ? 10 : 3) : 2)",
+  "(t * ((3 + (1 ^ (t >> 10 & 5))) * (a + (3 & t >> 14)))) >> (t >> 8 & 3)",
+  "t * ((t >> (a & 15) | t >> 8) & 63 & t >> 4)",
+  "(t * a & t >> 7) | (t * 3 & t >> 10)",
+  "(t >> a | t) * (t >> 9 & 7)",
+  "t * (t >> 8 & a) ^ t >> 4",
+  "(t * a & t >> 8) * (t >> 12 & 3)",
+  "t * (0x9AD5 >> (t >> (8 + (a & 3)) & 14) & 15)",
+  "(t ^ t >> a) * (t >> 10 & 5)",
+  "t >> 2 & (t * a >> 6 | t >> 9)",
+  "(t | t >> a | t >> 7) * (t >> 13 & 7)",
+  "t * ((t >> 11 & 3) + a) & t >> 6",
+  "(t * (a | 1) % (257 - (t >> 10 & 127))) & 255",
+  "t * (t >> 10 & 7 & a) | t >> 5",
+  "(t >> 5 & t >> 7) * a + (t >> 9 & 32)",
+  "t * (t >> 12 & a ? 3 : 2) & t >> 6",
+  "(t * a >> 4 | t >> 3) ^ (t >> 7 & t >> 11)",
+  "(t * (t >> 5 | t >> 8)) >> (t >> 16 & 7)",
+  "t * ((t >> 12 | t >> 8) & 63 & t >> 4)",
+  "(t >> 6 | t | t >> (t >> 16 & 7)) * 10 + (t >> 11 & 7)",
+  "(t | (t >> 9 | t >> 7)) * t & (t >> 11 | t >> 9)",
+  "(t * 5 & t >> 7) | (t * 3 & t * 4 >> 10)",
+  "(t >> 7 | t | t >> 6) * 10 + 4 * ((t & t >> 13) | t >> 6)",
+  "t & 4096 ? (t * (t ^ t % 255) | t >> 4) >> 1 : (t >> 3) | (t & 8192 ? t << 2 : t)",
+  "(t * (t >> 9 | t >> 13) & 16) * 8 + (t >> 6 & t >> 8 & 31)",
+  "((t >> 4) * (t >> 5 & 0x2A)) | t >> 3",
+  "t * ((t >> 3 | t >> 9) & 82 & t >> 9)",
+  "(t * a & t >> 4) | (t >> 5 & t * (a + 1) >> 7)",
+  "t * (t >> ((t >> 11 & 3) + 4) & a * 3)",
+  "(t >> 2) * ((t >> (8 + (a & 3)) & 7) | (t >> 12 & 3))",
+  "(t * (0x5A3C >> (t >> 11 & 12) & 15)) >> (t >> 14 & 1)",
+  "(t * (t >> 13 & 1 ? 3 : 4) & t >> 5) | (t * (a + 2) >> 9 & t >> 7)",
+  "(t ^ t >> a) * ((t >> 9) % 5 + 1)"];
+/* FLOAT's formulas (sines of t, the firmware's own fixed-point functions): shown, previewed through the emulator and
+   sent; not edited (the VM is BYTE's) */
+const MATH_FLOAT = [["sin(t (t>>11 ^ t>>13 & 7))", "return S(x * (((t >> 11) ^ (t >> 13)) & 7) + x) * E >> 15;"],
+  ["FM, its index walking", "return S(x + PM(S(x * 3), (int32_t)((t >> 10) & 15) * 3));"],
+  ["a melody, a nibble table", "return S((x >> 4) * R[(0x36364689 >> ((st & 7) * 4)) & 7]) * E >> 15;"],
+  ["a ring, rhythmic", "return S(x * (1 + ((t >> 12) & 3))) * S(x * (((t >> 9) & 7) + 1)) >> 15;"],
+  ["a kick, a bass", "{\n  uint32_t k = fr < 1024 ? (1024 - fr) * (1024 - fr) >> 6 : 0;\n  *aux += (int32_t)k + 40;\n  a = (st & 1) ? 0 : sine_i((uint32_t)*aux << 13) * (int32_t)(1024 - (fr < 1024 ? fr : 1024)) >> 10;\n  return (a + (S(x >> 1) >> 1)) >> 1;"],
+  ["Sierpinski partials", "return S(x * ((((t >> 9) & (t >> 11)) & 7) | 1)) * E >> 15;"],
+  ["drive, rhythmic", "return softclip(S(x * (1 + (st & 1))) * (1 + (int32_t)((t >> 11) & 7) * 3) >> 1);"],
+  ["fifths and octaves", "return S((x >> 4) * R[(st * 3 + (st >> 2)) & 7] * (1 + (st & 1)));"],
+  ["two arpeggios", "{\n  static const uint8_t H[8] = {2, 3, 4, 5, 6, 8, 5, 3};\n  return (S(x * H[(t >> 9) & 7] >> 1) + S(x * H[(t >> 11) & 7] >> 2)) >> 1;"],
+  ["a snare, a tone", "h = (t * 2654435761) >> 17;\n  a = (st & 1) ? (int32_t)h - 16384 : 0;\n  return (mulq15(a, E) + S(x)) >> 1;"],
+  ["a pluck of FM", "return S(x + PM(S(x * (((t >> 12) & 7) + 1)), E >> 10));"],
+  ["a vibrato, deep (4 Hz)", "return S(x + PM(S(t << 2), 6));"],
+  ["folded, rhythmic", "return S((uint32_t)(S(x) * (2 + (int32_t)((t >> 11) & 7))) >> 2);"],
+  ["rectified, leaping", "a = S(x * (1 + (st & 1))); b = S((x >> 4) * (24 + (st & 6) * 4));\n  return (a < 0 ? -a : a) - (b < 0 ? -b : b);"],
+  ["a staircase sine", "return S(x & ~((1 << (4 + (st & 7))) - 1));"],
+  ["partials mod 7", "return S(x * (((t >> 8) % 7) + 1)) * E >> 15;"],
+  ["three against four", "{\n  int32_t e3 = 32767 - (int32_t)((t % 3072) * 10), e4 = E;\n  return (mulq15(S(x * (1 + (st & 1))), e4) + mulq15(S((x >> 4) * (24 + (st & 2) * 8)), e3 > 0 ? e3 : 0)) >> 1;"],
+  ["a riser each bar", "return S((x >> 6) * (64 + ((t >> 6) & 255))) * E >> 15;"],
+  ["beating, gated", "return mulq15(S(x * (1 + st % 3)) * ((t >> 10) & 1 ? 1 : 0) + S(x + (t << 2)), 16384);"],
+  ["odd partials, built up", "{\n  uint32_t k, n = 1 + ((t >> 11) & 3);\n  for (a = 0, k = 0; k < n; k++)\n  a += S(x * (2 * k + 1)) / (int32_t)(2 * k + 1);\n  return a * 3 >> 2;"],
+  ["leaps", "return S(x * (2 + ((st * 5) & 7)) >> 1);"],
+  ["a drum loop", "{\n  uint32_t k = fr < 768 ? (768 - fr) * (768 - fr) >> 6 : 0;\n  *aux += (int32_t)k + 30;\n  a = (st & 3) == 0 ? sine_i((uint32_t)*aux << 13) * (int32_t)(768 - (fr < 768 ? fr : 768)) / 768 : 0;\n  b = (t >> (8 + (st & 3))) & 1 ? (int32_t)(((t * 2654435761) >> 17) - 16384) * (int32_t)(1024 - (t & 1023)) >> 12 : 0;\n  return (a + b + (S(x >> 1) >> 2)) >> 1;"],
+  ["bytebeat in it", "return S(x * (1 + (((t >> 9) & (t >> 7)) & 7)) + (((t >> 9) & (t >> 7) & 255) << 9));"],
+  ["FM 5:2, stepped", "return S(x * 2 + PM(S(x * 5), (int32_t)((t >> 11) & 3) * 8));"],
+  ["squared", "a = S(x * (1 + (st & 3))); return mul64_sh15(a, a < 0 ? -a : a) * E >> 15;"],
+  ["a bit of t dropped: jumps", "return S(x & ~(1 << (8 + (st & 7)))) * E >> 15;"],
+  ["a descending line", "return S((x >> 4) * (34 - ((t >> 11) & 15)) >> 1) * E >> 15;"],
+  ["a partial, struck", "return (S(x) + mulq15(S(x * (((t >> 13) & 3) + 2)), E)) >> 1;"],
+  ["FM, its index a 1 Hz sine", "return S(x + PM(S(x * 2), S(t) >> 10));"],
+  ["a glide up partials", "return S((x >> 4) * (16 + ((t >> 7) & 63)));"],
+  ["a random line", "h = ((st + 1) * 2654435761) >> 29; return S((x >> 4) * R[h]) * E >> 15;"],
+  ["euclid hats, a chord", "a = ((st * 5) & 7) < 5 ? E : 0;\n  b = (int32_t)(((t * 2654435761) >> 17) - 16384) * (int32_t)(512 - (t & 511)) >> 11;\n  h = (x >> 4) * R[(st >> 1) & 7] >> 4;\n  return (S(h * 16) + S(h * 20) + S(h * 24)) / 4 + (mulq15(b, a) >> 1);\n  }"],
+  ["partials mod 5, stepped", "return S(x * (st % 5 + 1)) * E >> 15;"],
+  ["FM 7:1, plucked", "return S(x + PM(S(x * 7), E >> 11));"],
+  ["a fifth over a line", "return (S(x) + S(x * 3 >> 1) + S((x >> 4) * R[st & 7])) / 3;"],
+  ["a melody with rests", "return (st & 3) != 3 ? S((x >> 4) * R[(st * 5) & 7] * 2) * E >> 15 : 0;"],
+  ["a sub's FM, growling", "return S(x + PM(S(x >> 1), (int32_t)((t >> 9) & 15) * 2));"],
+  ["half rectified", "a = S(x); return a > 0 ? a : a / 4;"],
+  ["tremolo, octave leaps", "return S(x * (1 + ((t >> 10) & 1) * 2)) * S(t << 1) >> 15;"],
+  ["a stair arpeggio", "return S((x >> 3) * (8 + ((t >> 8) & 7))) * E >> 15;"],
+  ["the 2nd into the 3rd", "return (mulq15(S(x * 2), E) + mulq15(S(x * 3), 32767 - E)) >> 1;"],
+  ["FM 5:1, its index stepped", "return S(x + PM(S(x * 5), (int32_t)(st & 7) * 4));"],
+  ["a gated pad", "return fr < 1024 ? S((x >> 4) * R[(t >> 13) & 7]) * E >> 15 : 0;"],
+  ["driven, two partials", "return softclip((S(x) * 3 + S(x * 2) * 2) >> 1);"],
+  ["xor partials", "return S(x * ((((t >> 9) ^ (t >> 12)) & 7) | 1));"],
+  ["chirps", "return S((x >> 5) * (32 + ((t >> 5) & 31))) * E >> 15;"],
+  ["a ring over a sub", "return (S(x) * S(x * (1 + (st & 3))) >> 15) + (S(x >> 1) >> 2);"],
+  ["FM 3:1, its index a slow sine", "return S(x + PM(S(x * 3), S(t << 1) >> 11));"]];
+/* eng_lofi.c BYTE_T0: each formula's start (512 t steps) */
+const MATH_T0 = [0, 0, 0, 0, 0, 0, 0, 31, 0, 0, 0, 0, 0, 4, 2, 0, 0, 0, 16, 0, 7, 16, 0, 1, 8, 15, 8, 0, 15, 23, 8, 0];
+const MathVM = (() => {
+  const BIN = [["?"], ["||"], ["&&"], ["|"], ["^"], ["&"], ["==", "!="], ["<", "<=", ">", ">="], ["<<", ">>"], ["+", "-"], ["*", "/", "%"]];
+  const OPS = ["<<", ">>", "<=", ">=", "==", "!=", "&&", "||", "+", "-", "*", "/", "%", "&", "|", "^", "~", "!", "<", ">", "?", ":", "(", ")"];
+  function lex(src) {
+    const out = [];
+    for (let i = 0; i < src.length;) {
+      const c = src[i];
+      if (/\s/.test(c)) { i++; continue; }
+      let m;
+      if ((m = /^(0[xX][0-9a-fA-F]+|\d+)[uU]?/.exec(src.slice(i)))) {
+        const v = Number(m[1].toLowerCase().startsWith("0x") ? BigInt(m[1]) : BigInt(m[1]));
+        if (v > 0xFFFFFFFF) throw { message: "number too large (32 bits)", pos: i };
+        out.push({ k: "n", v: v >>> 0, pos: i }); i += m[0].length; continue;
+      }
+      if ((m = /^[A-Za-z_]\w*/.exec(src.slice(i)))) {
+        if (m[0] !== "t" && m[0] !== "a") throw { message: `unknown name "${m[0]}" (only t and a)`, pos: i };
+        out.push({ k: "id", v: m[0], pos: i }); i += m[0].length; continue;
+      }
+      const op = OPS.find((o) => src.startsWith(o, i));
+      if (!op) throw { message: `unexpected "${c}"`, pos: i };
+      out.push({ k: "op", v: op, pos: i }); i += op.length;
+    }
+    out.push({ k: "end", pos: src.length });
+    return out;
+  }
+  function parse(src) {
+    const tk = lex(String(src)); let i = 0;
+    const peek = () => tk[i], take = () => tk[i++];
+    const want = (v) => { const x = take(); if (x.k !== "op" || x.v !== v) throw { message: `expected "${v}"`, pos: x.pos }; };
+    function prim() {
+      const x = take();
+      if (x.k === "n") return { n: x.v };
+      if (x.k === "id") return { id: x.v };
+      if (x.k === "op" && x.v === "(") { const e = cond(); want(")"); return e; }
+      if (x.k === "op" && ["-", "~", "!", "+"].includes(x.v)) { const e = prim(); return x.v === "+" ? e : { u: x.v, e }; }
+      throw { message: x.k === "end" ? "the formula ends too soon" : `unexpected "${x.v}"`, pos: x.pos };
+    }
+    function bin(lv) {
+      if (lv >= BIN.length) return prim();
+      let l = bin(lv + 1);
+      while (peek().k === "op" && BIN[lv].includes(peek().v)) { const o = take().v; l = { o, l, r: bin(lv + 1) }; }
+      return l;
+    }
+    function cond() {
+      const c = bin(1);
+      if (peek().k === "op" && peek().v === "?") { take(); const y = cond(); want(":"); return { q: c, y, z: cond() }; }
+      return c;
+    }
+    const e = cond();
+    if (peek().k !== "end") throw { message: `unexpected "${peek().v}"`, pos: peek().pos };
+    return e;
+  }
+  /* the expression as JavaScript on uint32 numbers (only what parse built: numbers, t, a, operators) */
+  function js(e) {
+    if (e.n != null) return String(e.n);
+    if (e.id) return e.id;
+    if (e.u) { const x = js(e.e); return e.u === "-" ? `((0-${x})>>>0)` : e.u === "~" ? `((~${x})>>>0)` : `(${x}?0:1)`; }
+    if (e.q) return `(${js(e.q)}?${js(e.y)}:${js(e.z)})`;
+    const l = js(e.l), r = js(e.r);
+    switch (e.o) {
+      case "+": return `((${l}+${r})>>>0)`;
+      case "-": return `((${l}-${r})>>>0)`;
+      case "*": return `(Math.imul(${l},${r})>>>0)`;
+      case "/": return `D(${l},${r})`;
+      case "%": return `M(${l},${r})`;
+      case "&": return `((${l}&${r})>>>0)`;
+      case "|": return `((${l}|${r})>>>0)`;
+      case "^": return `((${l}^${r})>>>0)`;
+      case "<<": return `((${l}<<(${r}&31))>>>0)`;
+      case ">>": return `(${l}>>>(${r}&31))`;
+      case "&&": return `(${l}&&${r}?1:0)`;
+      case "||": return `(${l}||${r}?1:0)`;
+      default: return `(${l}${e.o === "==" ? "===" : e.o === "!=" ? "!==" : e.o}${r}?1:0)`;
+    }
+  }
+  const D = (x, y) => (y ? Math.floor(x / y) >>> 0 : 0), M = (x, y) => (y ? x % y : 0);
+  /* a canonical text (two formulas the same: one text) */
+  function canon(e) {
+    if (e.n != null) return String(e.n);
+    if (e.id) return e.id;
+    if (e.u) return `${e.u}(${canon(e.e)})`;
+    if (e.q) return `(${canon(e.q)})?(${canon(e.y)}):(${canon(e.z)})`;
+    return `(${canon(e.l)})${e.o}(${canon(e.r)})`;
+  }
+  function size(e) { return e.n != null || e.id ? 1 : e.u ? 1 + size(e.e) : e.q ? 1 + size(e.q) + size(e.y) + size(e.z) : 1 + size(e.l) + size(e.r); }
+  const STOCK = new Map(MATH_BYTE.map((s, k) => [canon(parse(s)), k]));
+  /* compile: {ok, fn (t, a) -> 0..255, stock (the B number - 1 when it is one of the firmware's), size, uses a} or
+     {ok: false, error, pos} */
+  function compile(src) {
+    try {
+      const e = parse(src);
+      if (size(e) > 400) return { ok: false, error: "too long (400 terms at most)", pos: 0 };
+      const body = js(e);
+      const f = new Function("D", "M", `return function(t,a){return (${body})&255;}`)(D, M);
+      return { ok: true, fn: f, stock: STOCK.get(canon(e)) ?? -1, size: size(e), usesA: /a/.test(body), canon: canon(e) };
+    } catch (err) { return { ok: false, error: err.message || String(err), pos: err.pos ?? 0 }; }
+  }
+  /* (the proposal, EDITOR_PROTOCOL.md "Proposal: a user formula") the formula as the bytecode a firmware VM would run:
+     a stack machine, one byte an op, 7-bit clean: 0x00 t, 0x01 a, 0x02 + 5 bytes a constant (7 bits each, LSB first), 0x03 + 1 byte a constant below 128,
+     0x10.. the binary ops in BINOP's order, 0x30 - 0x31 ~ 0x32 ! (unary), 0x40 ?: (pops z y c) */
+  const BINOP = ["+", "-", "*", "/", "%", "&", "|", "^", "<<", ">>", "<", "<=", ">", ">=", "==", "!=", "&&", "||"];
+  function rpn(src) {
+    const e = parse(src), out = [];
+    let depth = 0, max = 0;
+    const push = () => { depth++; max = Math.max(max, depth); };
+    (function walk(x) {
+      if (x.n != null) { if (x.n < 128) { out.push(0x03, x.n); } else { out.push(0x02); for (let k = 0; k < 5; k++) out.push((x.n >>> (7 * k)) & 127); } push(); return; }
+      if (x.id) { out.push(x.id === "t" ? 0x00 : 0x01); push(); return; }
+      if (x.u) { walk(x.e); out.push(0x30 + ["-", "~", "!"].indexOf(x.u)); return; }
+      if (x.q) { walk(x.q); walk(x.y); walk(x.z); out.push(0x40); depth -= 2; return; }
+      walk(x.l); walk(x.r); out.push(0x10 + BINOP.indexOf(x.o)); depth--;
+    })(e);
+    return { code: out, stack: max };
+  }
+  /* the bytecode run as the firmware VM would (the test: rpn(f) == compile(f) for every formula) */
+  function run(code, t, a) {
+    const st = []; let sp = 0;
+    for (let i = 0; i < code.length;) {
+      const op = code[i++];
+      if (op === 0x00) st[sp++] = t >>> 0;
+      else if (op === 0x01) st[sp++] = a >>> 0;
+      else if (op === 0x03) st[sp++] = code[i++];
+      else if (op === 0x02) { let v = 0; for (let k = 0; k < 5; k++) v += code[i++] * 2 ** (7 * k); st[sp++] = v >>> 0; }
+      else if (op >= 0x30 && op <= 0x32) { const x = st[sp - 1]; st[sp - 1] = op === 0x30 ? (0 - x) >>> 0 : op === 0x31 ? (~x) >>> 0 : x ? 0 : 1; }
+      else if (op === 0x40) { const z = st[--sp], y = st[--sp], c = st[sp - 1]; st[sp - 1] = c ? y : z; }
+      else {
+        const r = st[--sp], l = st[sp - 1], o = BINOP[op - 0x10];
+        st[sp - 1] = o === "+" ? (l + r) >>> 0 : o === "-" ? (l - r) >>> 0 : o === "*" ? Math.imul(l, r) >>> 0 : o === "/" ? D(l, r) :
+          o === "%" ? M(l, r) : o === "&" ? (l & r) >>> 0 : o === "|" ? (l | r) >>> 0 : o === "^" ? (l ^ r) >>> 0 :
+          o === "<<" ? (l << (r & 31)) >>> 0 : o === ">>" ? l >>> (r & 31) : o === "<" ? +(l < r) : o === "<=" ? +(l <= r) :
+          o === ">" ? +(l > r) : o === ">=" ? +(l >= r) : o === "==" ? +(l === r) : o === "!=" ? +(l !== r) :
+          o === "&&" ? +(!!l && !!r) : +(!!l || !!r);
+      }
+    }
+    return st[0] & 255;
+  }
+  return { compile, parse, canon, rpn, run };
+})();
+/* eng_lofi.c lofi_mut: VAR as a mutation of the time (v >> 4 the way, v & 15 how much) */
+function mathMut(t, v) {
+  const k = v & 15;
+  switch ((v >> 4) & 7) {
+    case 0: return t >>> 0;
+    case 1: return (t + Math.imul(t >>> (9 - (k >> 1)), k + 1)) >>> 0;
+    case 2: return (t ^ (t >>> (2 + (k >> 1)))) >>> 0;
+    case 3: return (t | (t >>> (1 + (k >> 1)))) >>> 0;
+    case 4: return (t & ~(1 << (2 + (k >> 1)))) >>> 0;
+    case 5: { const m = ((1 << (3 + (k >> 1))) - 1) >>> 0; return ((t & ~m) | (~t & m)) >>> 0; }
+    case 6: return Math.imul(t, 3 + k) >>> 0;
+    default: return (t ^ Math.imul(t >>> 3, (Math.imul(k + 1, 0x9E3779B1) >>> 0) >>> 24)) >>> 0;
+  }
+}
+/* eng_lofi.c lofi_motion: MOTION 0..127 -> the slow time's speed, Q8 (64: 256, as written) */
+function mathMotion(m) { const e = Math.max(0, Math.min(127, m >= 128 ? m - 128 : m)) + 64; return ((16 + (e & 15)) << (e >> 4)) >>> 4; }
+/* the BYTE voice (lofi_byte_render) as a model: the note's time t (31 x its frequency a second), MOTION's slow bits,
+   LOOP's window, the start, VAR's mutation, BEND's fold, the 8 bits as a sample, GRIT's / 4B/2's hold, CHIP's bits, the
+   two smoothing poles; then LOFI_GAIN, the DC out and a plain envelope (the FILTER page open; the effects not here). opt: {fn, f
+   (a stock index: its start), note, chip, var, motion, grit, bend, loop, rate, secs, gate} -> Float32Array */
+function mathRenderByte(o) {
+  const rate = o.rate || 44100, n = Math.round((o.secs || 2) * rate), out = new Float32Array(n);
+  const fn = o.fn, vr = Math.max(0, Math.min(127, o.var | 0)), a = 1 + (vr >> 3), chip = o.chip ?? 2;
+  const bits = chip === 2 ? 8 : chip === 3 ? 1 : 4;
+  let hold = (1 + (chip === 1 ? 1 : 0)) * (1 + ((o.grit | 0) >> 3));
+  const bs = o.bend ? 13 - Math.floor(o.bend / 11) : 0;
+  const lm = o.loop ? ((1 << (17 - Math.floor(o.loop * 12 / 127))) - 1) >>> 0 : 0xFFFFFFFF;
+  const t0 = (o.f >= 0 && o.f < 32 ? MATH_T0[o.f] : 0) << 9;
+  const mul = mathMotion(o.motion | 0);
+  /* the firmware's integers: inc (pitch_inc, a turn = 2^32 at 44.1 kHz), ti = (inc >> 8) * 31 t a sample (Q24), the slow
+     time ((ti >> 8) * mul) >> 16 a sample (Q8: truncated, as the device's) */
+  const inc = Math.round(440 * Math.pow(2, ((o.note ?? 60) - 69) / 12) / 44100 * 4294967296) * 44100 / rate;
+  const ti = Math.floor(inc / 256) * 31, tsi = Math.floor(Math.floor(ti / 256) * mul / 65536);
+  let tt = 0, tf = 0, ts = 0, held = 0, cnt = 0, l1 = 0, l2 = 0, dx = 0, dy = 0;
+  const dk = 1 - 2 * Math.PI * 20 / rate;                /* (the output's DC out, as the device's mix: ~20 Hz) */
+  const gate = Math.round((o.gate ?? (o.secs || 2) * 0.8) * rate), atk = rate * 0.004, rel = rate * 0.08;
+  for (let i = 0; i < n; i++) {
+    if (--cnt <= 0) {
+      const te = mul === 256 ? tt : ((tt & 255) | ((ts >>> 8) & ~255)) >>> 0;
+      const tl = mathMut((((te & lm) >>> 0) + t0) >>> 0, vr), tw = bs ? (tl ^ (tl >>> bs)) >>> 0 : tl;
+      let s = (fn(tw, a) & 255) * 256 - 32640;
+      if (bits < 8) s = ((s + (1 << (15 - bits))) >> (16 - bits)) << (16 - bits);
+      held = s; cnt = hold;
+    }
+    tf += ti; tt = (tt + Math.floor(tf / 16777216)) >>> 0; tf %= 16777216;
+    ts = (ts + tsi) >>> 0;
+    l1 += (((held >> 1) - l1) * 2) / 4;
+    l2 += ((l1 - l2) * 2) / 4;
+    const env = Math.min(1, i / atk) * (i < gate ? 1 : Math.max(0, 1 - (i - gate) / rel));
+    dy = l2 - dx + dk * dy; dx = l2;
+    out[i] = dy / 32768 * 0.13 * env;                     /* (0.13: as loud as the emulator's MATH, its median) */
+  }
+  return out;
+}
+/* the generator: random but musical, seeded (xorshift32, as ui_euclid.c eu_rnd). Built from the families of the
+   firmware's own formulas: a melody read from a nibble table (B07, B23, B46), Sierpinski and its rhythms (B14, B42),
+   the multiplied-and-shifted classics (B01 B02 B18 B41), modulo textures (B05), a bass of t's slow bits (B09); combined
+   with | ^ + and a rhythmic gate. Each is tried in the model and kept only if it moves (not a drone) and is not noise */
+function mathRng(seed) { let s = (seed >>> 0) || 0x9E3779B9; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; }; }
+function mathGenerate(seed) {
+  const r = mathRng(seed), pick = (a) => a[r() % a.length], rn = (lo, hi) => lo + r() % (hi - lo + 1);
+  const NIB = [[4, 5, 6, 8], [6, 8, 9, 12], [3, 4, 6, 8, 9], [5, 6, 8, 10, 12], [8, 9, 10, 12, 15], [4, 6, 9, 12]];   /* ratios: just intervals */
+  const table = () => { const set = pick(NIB); let h = 0; for (let k = 0; k < 4; k++) h = (h << 4) | pick(set); return "0x" + (h >>> 0).toString(16).toUpperCase(); };
+  const sh = () => rn(9, 13), fast = () => rn(3, 8);
+  const terms = [
+    () => `t * (${table()} >> (t >> ${sh()} & 12) & 15)`,
+    () => `(t * ${pick([3, 5, 7, 9])} & t >> ${fast()})`,
+    () => `t * (t >> ${sh()} & t >> ${rn(8, 10)} & ${pick([63, 123, 47, 29])} & t >> ${fast()})`,
+    () => `(t & t >> ${rn(6, 9)})`,
+    () => `t * ((t >> ${rn(9, 12)} | t >> ${rn(8, 10)}) & ${pick([63, 46, 82, 29])} & t >> ${rn(4, 9)})`,
+    () => `((t >> ${rn(10, 13)} | t % ${pick([24, 19, 13, 37])}) & (t >> ${fast()} | t % ${pick([16, 23, 31])})) << ${rn(1, 3)}`,
+    () => `(t >> ${rn(3, 5)}) * (${pick([7, 13, 11])} & ${table()} >> (t >> ${sh()} & 12))`,
+    () => `t * (t >> ${sh()} & a) ^ t >> ${rn(3, 5)}`,
+    () => `(t * a & t >> ${rn(6, 9)}) | (t * ${pick([2, 3, 5])} & t >> ${rn(9, 11)})`,
+  ];
+  const gates = [(x) => x, (x) => `(${x}) * (t >> ${sh()} & 1 ? 1 : ${pick([2, 3])})`, (x) => `(${x}) >> (t >> ${rn(12, 15)} & ${pick([1, 3])})`,
+    (x) => `(${x}) & (t >> ${rn(9, 12)} & ${pick([1, 3, 5])} ? 255 : ${pick([127, 63, 0])})`];
+  let best = null;
+  for (let tries = 0; tries < 24; tries++) {
+    const k = r() % 3, a1 = pick(terms)(), op = pick(["|", "^", "+"]);
+    const src = pick(gates)(k ? `(${a1}) ${op} (${pick(terms)()})` : a1);
+    const c = MathVM.compile(src); if (!c.ok) continue;
+    const sc = mathScore(c.fn, 1 + (r() % 16));
+    if (!best || sc > best.sc) best = { src, sc };
+    if (sc > 0.55) break;
+  }
+  return best.src;
+}
+/* how musical a formula sounds, 0..1: it changes over time (bars apart), it is neither silent nor white noise */
+function mathScore(fn, a) {
+  const N = 8192, at = (t) => fn(t, a) & 255;
+  let zc = 0, mean = 0, prev = at(0);
+  for (let t = 1; t < N; t++) { const v = at(t); if ((v >= 128) !== (prev >= 128)) zc++; mean += v; prev = v; }
+  const zr = zc / N;
+  const blk = (t0) => { let h = 0; for (let t = 0; t < 2048; t++) h = (h + at(t0 + t) * (t + 1)) >>> 0; return h; };
+  const pages = new Set([0, 16384, 32768, 49152, 65536, 98304].map(blk)).size;
+  const moves = (pages - 1) / 5, noisy = zr > 0.35 ? 0 : 1, flat = zr < 0.002 ? 0 : 1;
+  return moves * noisy * flat * (1 - Math.abs(zr - 0.08));
+}
+/* a MATH sound's eight values (P_E0..P_E7, eng_lofi.c ENG_LOFI .edit): BYTE {CHIP, WAVE 5 (7: SYNC), ALGO, VARIANT,
+   MOTION, GRIT, BEND, LOOP}; FLOAT {ALGO B, WAVE 6, ALGO, VARIANT, MOTION, FEEDBK, MORPH, LOOP}. ALGO is the formula x 4 */
+function mathValues(o) {
+  return o.wave === 6 ? [(o.algoB | 0) * 4, 6, o.f * 4, o.var | 0, o.motion | 0, o.fbk | 0, o.morph | 0, o.loop | 0]
+    : [o.chip ?? 2, o.sync ? 7 : 5, o.f * 4, o.var | 0, o.motion | 0, o.grit | 0, o.bend | 0, o.loop | 0];
+}
+/* the emulator (felucca.wasm with editor-api.h) playing it: a fresh device, track 1 made MATH as the editor's send does
+   (SET of G_ENGSEL: the engine and its first preset, then the eight values), the other tracks out of the mix, a note on
+   MIDI channel 1 held for o.gate seconds. dry: the FILTER open, no envelope or effects (the model's comparison).
+   ex: a new instance's exports -> {l, r} at 44.1 kHz, the device's own samples */
+function mathEmuRender(ex, o) {
+  const ed = (a) => { new Uint8Array(ex.memory.buffer, ex.web_ed_buf(), a.length).set(a); const n = ex.web_ed(a.length);
+    return n ? Array.from(new Uint8Array(ex.memory.buffer, ex.web_ed_reply(), n)) : null; };
+  const v14 = (v) => { const u = Math.max(-8192, Math.min(8191, v | 0)) + 8192; return [u & 127, u >> 7]; };
+  ex._initialize(); ex.web_nor_erase(); ex.web_master(o.master ?? 700); ex.web_seed(1); ex.web_boot();
+  for (let i = 0; i < 12; i++) ex.web_render(1024);
+  ed([27, 0]); ed([3, 1, 20, ...v14(3)]);
+  const info = ed([1]), pe0 = info ? info[info.indexOf(0) + 5] : 115;   /* (INFO: version, 0, NENGINES P_COUNT G_COUNT NSTEP P_E0) */
+  const dry = o.dry ? { 113: 127, 114: 0, 33: 0, 34: 0, 35: 0, 36: 0, 1: 0, 3: 127, 5: 0, 6: 0, 7: 0, 51: 0, 54: 0, 57: 0, 60: 0, 13: 0, 14: 0, 15: 0, 16: 0 } : {};
+  for (const [id, v] of Object.entries(dry)) ed([31, 0, +id, ...v14(v)]);
+  mathValues(o).forEach((v, k) => ed([31, 0, pe0 + k, ...v14(v)]));
+  ex.web_mix_skip(0x3E);
+  for (let i = 0; i < 8; i++) ex.web_render(1024);
+  const secs = o.secs || 2, n = Math.round(secs * 44100), gate = Math.round((o.gate ?? secs * 0.8) * 44100);
+  const l = new Float32Array(n), r = new Float32Array(n);
+  ex.web_midi(0x90, o.note ?? 60, o.vel ?? 100);
+  for (let k = 0; k < n; k += 1024) {
+    const m = Math.min(1024, n - k);
+    if (k <= gate && gate < k + m) ex.web_midi(0x80, o.note ?? 60, 0);
+    ex.web_render(m);
+    l.set(new Float32Array(ex.memory.buffer, ex.web_out_l(), m), k);
+    r.set(new Float32Array(ex.memory.buffer, ex.web_out_r(), m), k);
+  }
+  return { l, r };
+}
+/*MATH-END*/
+
 
 /* ===================================================================== UI === */
 if (typeof document !== "undefined") (() => {
@@ -2991,6 +3417,16 @@ const TEXT = {
     devicePending: "反映しました。再生を停止すると保存されます。",
 
     other: "English", connect: "接続", disconnect: "切断", mock: "モック（実機なし）",
+    tabMath: "MATH", mathHelp: "MATH の数式。BYTE はバイトビート（時間 t の式、その下位 8 ビットが音）、FLOAT はその正弦版です。本体の 48 + 48 から選び、編集または自作し、試聴、生成、トラックへ送信できます。本体は内蔵の数式だけを演奏します。自作の数式はここで（MATH の BYTE ボイスのモデルで）聴けますが、ファームウェアがユーザー数式に対応するまで送れません（EDITOR_PROTOCOL.md の提案を参照）。",
+    mathGrammarT: "文法（ファームウェアと同じ）", mathGrammar: "t: 時間。ノート 1 周期に 31 ステップ（C4 で約 8 kHz）。MOTION は遅いビットの速さ（0: 1/16、64: そのまま、128..255 SYNC: 小節に同期）、LOOP は t を窓に閉じ込め、VARIANT は t を変形（方法: VAR / 16、量: VAR % 16）し a = 1 + VAR / 8（1..16）を与え、BEND は t を折り返します。\n数値: 123、0x1F（u は任意）。演算子は C と同じで、すべて符号なし 32 ビット: ( )、単項 - ~ !、* / %、+ -、<< >>、< <= > >=、== !=、&、^、|、&&、||、c ? x : y。比較と ! は 0 か 1。下位 8 ビットが鳴ります（CHIP: 8、4、1 ビット）。\n例（本体）: t * (42 & t >> 10) · t * (0xCA98 >> (t >> 9 & 14) & 15) | t >> 8 · (t >> 13 | t % 24) & (t >> 7 | t % 19)。",
+    mathOwn: "— 自作 —", mathFloatRo: "FLOAT の数式はファームウェアの C（固定小数点の正弦）です。試聴と送信のみ。編集は BYTE で。",
+    mathErr: "エラー:", mathAt: "位置", mathIsStock: "本体の数式: 送信できます", mathOwnOk: "自作の数式: ここで試聴のみ、送信不可", mathTerms: "項",
+    mathPlay: "再生", mathStop: "停止", mathLoop: "ループ", mathRendering: "計算中…", mathNoEmu: "エミュレーターに届きません: FLOAT は試聴できません。",
+    mathFixFirst: "先に数式を直してください。", mathSrcEmu: "試聴: エミュレーターのサンプル（本体のコード）", mathSrcModel: "試聴: MATH の BYTE ボイスのモデル（自作の数式）",
+    mathSeed: "シード", mathGen: "数式を生成", mathGenPatch: "音色を生成", mathGenerated: "生成しました: シード",
+    mathSend: "トラックへ送る", mathRead: "トラックから読む", mathConnect: "送るには FM-1（またはエミュレーター）を接続してください。",
+    mathOwnNoSend: "送信不可: 本体は内蔵の BYTE 数式 48 個のみ演奏します。", mathSent: "送信しました:", mathSentClamped: "送信しました（本体が一部の値を補正）:",
+    mathNotMath: "MATH トラックではありません:", mathReadOk: "読みました:",
     tabRoll: "ピアノロール", rollFit: "全体表示", rollUndo: "元に戻す", rollReading: "ステップを読み込み中", rollGrid: "DRUM グリッド", rollNotes: "ノート",
     rollHelp: "空いたマスをタップするとノートを追加します（DRUM トラックではヒット）。ノートをタップすると選択、もう一度タップで削除。ノートを上下にドラッグで音程、右へドラッグで長さ（TIE ステップ）。それ以外のドラッグでスクロール、ピンチ（または Ctrl + ホイール）でズーム。上の帯で小節へ移動、下のレーンでベロシティ・チャンス・ラチェットを描きます。キー: 矢印、Delete、A アクセント、S スライド、Ctrl+Z 元に戻す。変更はすぐにトラックへ書き込まれます。",
     rollPick: "ステップを選んでください（ノート、ヒット、ステップ番号をタップ）。", rollStep: "ステップ", rollPastLen: "LEN の外", rollTapToAdd: "ノートなし: ロールをタップして追加。",
@@ -3109,6 +3545,16 @@ const TEXT = {
     devicePending: "Applied. Settings will save when playback stops.",
 
     other: "Español", connect: "Connect", disconnect: "Disconnect", mock: "Mock device (no hardware)",
+    tabMath: "MATH", mathHelp: "MATH's formulas. BYTE is bytebeat: a formula of the time t whose low 8 bits are the sound; FLOAT its sibling of sines. Pick one of the device's 48 + 48, edit it or write your own, hear it, generate one, and send it to a track. The device plays only its own formulas: a formula of yours is heard here (the model of MATH's BYTE voice) but cannot be sent until the firmware takes user formulas (see the proposal in EDITOR_PROTOCOL.md).",
+    mathGrammarT: "Grammar (the firmware's)", mathGrammar: "t: the time, 31 steps a cycle of the note (C4: about 8 kHz); MOTION runs its slow bits at their own speed (0: 1/16, 64: as written, 128..255 SYNC: on the bar), LOOP holds t in a window, VARIANT mutates t (its way: VAR / 16, how much: VAR % 16) and gives a = 1 + VAR / 8 (1..16), BEND folds t.\nNumbers: 123, 0x1F (an optional u). Operators as in C, all unsigned 32-bit: ( ), unary - ~ !, then * / %, + -, << >>, < <= > >=, == !=, &, ^, |, &&, ||, c ? x : y. A comparison or ! gives 0 or 1. The low 8 bits are played (CHIP: 8, 4 or 1 of them).\nExamples (the device's): t * (42 & t >> 10) · t * (0xCA98 >> (t >> 9 & 14) & 15) | t >> 8 · (t >> 13 | t % 24) & (t >> 7 | t % 19).",
+    mathOwn: "— your own —", mathFloatRo: "FLOAT's formulas are the firmware's own C (sines in fixed point): listen and send; edit BYTE formulas.",
+    mathErr: "Error:", mathAt: "at", mathIsStock: "the device's own formula: it can be sent", mathOwnOk: "Your formula: heard here, not sendable", mathTerms: "terms",
+    mathPlay: "Play", mathStop: "Stop", mathLoop: "Loop", mathRendering: "Rendering…", mathNoEmu: "The emulator is not reachable from here: no sound for FLOAT.",
+    mathFixFirst: "Fix the formula first.", mathSrcEmu: "Heard: the emulator's own samples (the device's code)", mathSrcModel: "Heard: the model of MATH's BYTE voice (your formula)",
+    mathSeed: "Seed", mathGen: "Generate formula", mathGenPatch: "Generate sound", mathGenerated: "Generated: seed",
+    mathSend: "Send to track", mathRead: "Read track", mathConnect: "Connect the FM-1 (or the emulator) to send.",
+    mathOwnNoSend: "Not sendable: the device plays its own 48 BYTE formulas only.", mathSent: "Sent to", mathSentClamped: "Sent (some values clamped by the device) to",
+    mathNotMath: "Not a MATH track:", mathReadOk: "Read from",
     tabRoll: "Piano roll", rollFit: "Fit", rollUndo: "Undo", rollReading: "Reading the steps", rollGrid: "DRUM grid", rollNotes: "notes",
     rollHelp: "Tap an empty cell to add a note (a hit on a DRUM track); tap a note to select it, tap it again to remove it. Drag a note up or down to change its pitch, to the right to hold it (TIE steps). Drag elsewhere to scroll, pinch (or Ctrl + wheel) to zoom. The strip at the top jumps to a bar; the lane at the bottom draws velocity, chance or ratchet. Keys: arrows, Delete, A accent, S slide, Ctrl+Z undo. Every change is written to the track at once.",
     rollPick: "Select a step: tap a note, a hit or a step number.", rollStep: "Step", rollPastLen: "past LEN", rollTapToAdd: "No notes: tap the roll to add one.",
@@ -3183,6 +3629,16 @@ const TEXT = {
     userBank: "User presets", none: "none",
   },
   es: {
+    tabMath: "MATH", mathHelp: "Las fórmulas de MATH. BYTE es bytebeat: una fórmula del tiempo t cuyos 8 bits bajos son el sonido; FLOAT, su hermana de senos. Elegí una de las 48 + 48 del equipo, editala o escribí la tuya, escuchala, generá una y mandala a una pista. El equipo toca solo sus propias fórmulas: una tuya se escucha acá (el modelo de la voz BYTE de MATH) pero no se puede mandar hasta que el firmware acepte fórmulas de usuario (ver la propuesta en EDITOR_PROTOCOL.md).",
+    mathGrammarT: "Gramática (la del firmware)", mathGrammar: "t: el tiempo, 31 pasos por ciclo de la nota (C4: unos 8 kHz); MOTION mueve sus bits lentos a su propia velocidad (0: 1/16, 64: tal cual, 128..255 SYNC: con el compás), LOOP encierra t en una ventana, VARIANT muta t (la forma: VAR / 16, cuánto: VAR % 16) y da a = 1 + VAR / 8 (1..16), BEND pliega t.\nNúmeros: 123, 0x1F (con u opcional). Operadores como en C, todo sin signo de 32 bits: ( ), unarios - ~ !, luego * / %, + -, << >>, < <= > >=, == !=, &, ^, |, &&, ||, c ? x : y. Una comparación o ! da 0 o 1. Suenan los 8 bits bajos (CHIP: 8, 4 o 1).\nEjemplos (del equipo): t * (42 & t >> 10) · t * (0xCA98 >> (t >> 9 & 14) & 15) | t >> 8 · (t >> 13 | t % 24) & (t >> 7 | t % 19).",
+    mathOwn: "— la tuya —", mathFloatRo: "Las fórmulas FLOAT son el C del firmware (senos en punto fijo): escuchalas y mandalas; se editan las BYTE.",
+    mathErr: "Error:", mathAt: "en", mathIsStock: "una fórmula del equipo: se puede mandar", mathOwnOk: "Tu fórmula: se escucha acá, no se puede mandar", mathTerms: "términos",
+    mathPlay: "Tocar", mathStop: "Parar", mathLoop: "Repetir", mathRendering: "Calculando…", mathNoEmu: "No se llega al emulador desde acá: FLOAT sin sonido.",
+    mathFixFirst: "Corregí la fórmula primero.", mathSrcEmu: "Suena: las muestras del emulador (el código del equipo)", mathSrcModel: "Suena: el modelo de la voz BYTE de MATH (tu fórmula)",
+    mathSeed: "Semilla", mathGen: "Generar fórmula", mathGenPatch: "Generar sonido", mathGenerated: "Generado: semilla",
+    mathSend: "Mandar a la pista", mathRead: "Leer pista", mathConnect: "Conectá el FM-1 (o el emulador) para mandar.",
+    mathOwnNoSend: "No se puede mandar: el equipo toca solo sus 48 fórmulas BYTE.", mathSent: "Mandado a", mathSentClamped: "Mandado (el equipo ajustó algún valor) a",
+    mathNotMath: "No es una pista MATH:", mathReadOk: "Leído de", track: "Pista",
     other: "日本語", connect: "Conectar", disconnect: "Desconectar", sound: "Sonido", tabSeq: "Secuenciador", tabTracks: "Pistas",
     tabSettings: "Ajustes", library: "Biblioteca", projects: "Proyectos", reload: "Releer", remove: "Quitar", time: "Tiempo",
     chance: "Chance", motionValue: "Valor", songBusy: "Pará la canción antes de editar", ready: "Listo",
@@ -3222,7 +3678,7 @@ $("lang").addEventListener("click", () => { lang = { en: "es", es: "ja", ja: "en
 
 /* ---------------------------------------------------------------- tabs --- */
 /* one panel at a time; the last one is remembered (localStorage) and in the URL hash (#sound ...) */
-const TABS = ["sound", "fm6", "sequencer", "roll", "tracks", "library", "projects", "settings"];
+const TABS = ["sound", "fm6", "sequencer", "roll", "math", "tracks", "library", "projects", "settings"];
 const TAB_KEY = "felucca-editor-tab";
 const TRACK_TABS = new Set(["sound", "sequencer", "roll", "tracks"]);
 let tab = (() => {
@@ -3266,6 +3722,7 @@ function renderPanels() {
   if (hint) $("hint").textContent = t(hint);
   $("trackbar").hidden = !(ready && hasTracks() && TRACK_TABS.has(want));
   rollShow(want === "roll" && ready && hasTracks());   /* (the piano roll: read and drawn only while it shows) */
+  mathShow(want === "math");                           /* (MATH: built when it first shows; its sound stops when it goes) */
   /* the FM6 slot names: listed once the tab shows with a device (also when it was already open at connect) */
   if (ready && want === "fm6" && dev.info.fm6 && !fm6List && !fm6Asked) { fm6Asked = true; op(fm6Refresh); }
 }
@@ -5530,7 +5987,10 @@ async function rollWrite(changes, undoable = true) {
   if (tr === (d.sel || 0) && typeof updateStepRows === "function" && d.steps.length) updateStepRows();
   rollInvalidate(); rollInspector();
 }
-function rollDo(changes) { op(() => rollWrite(changes)); }
+/* the roll's operations one after another (a read never between a batch's writes) */
+let rollChain = Promise.resolve();
+function rollSerial(fn) { rollChain = rollChain.then(() => op(fn)); return rollChain; }
+function rollDo(changes) { return rollSerial(() => rollWrite(changes)); }
 async function rollParam(id, v) {
   const d = dev, tr = roll.track;
   const r = parse[CMD.TRACK_PARAM](await sessionRequest(d, req.trackParam(tr, id, v), { key: `rpar:${tr}:${id}` }));
@@ -5945,7 +6405,7 @@ function rollClearStep(i) {
 function rollUndo() {
   const u = roll.undo.pop();
   if (!u || u.track !== roll.track) { sayK("rollNoUndo"); return; }
-  op(() => rollWrite(u.steps, false));
+  rollSerial(() => rollWrite(u.steps, false));
 }
 
 /* ---------------------------------------------------------- the HUD and the inspector --- */
@@ -6148,7 +6608,7 @@ function rollShow(on) {
   if (!roll.cv) rollBuild();
   if (!dev || !dev.dump) return;
   const want = dev.sel || 0;
-  if (!roll.steps.length || roll.track !== want || roll.stale) { roll.stale = false; roll.sel = null; op(() => rollRead(want)); }
+  if (!roll.steps.length || roll.track !== want || roll.stale) { roll.stale = false; roll.sel = null; rollSerial(() => rollRead(want)); }
   else { rollHud(); rollInspector(); rollInvalidate(); }
 }
 function rollBuild() {
@@ -6167,7 +6627,7 @@ function rollBuild() {
   $("rollzin").addEventListener("click", () => { roll.view.cw *= 1.4; if (!rollDrum()) roll.view.rh *= 1.25; rollClamp(); rollInvalidate(); });
   $("rollzout").addEventListener("click", () => { roll.view.cw /= 1.4; if (!rollDrum()) roll.view.rh /= 1.25; rollClamp(); rollInvalidate(); });
   $("rollundo").addEventListener("click", rollUndo);
-  $("rollreload").addEventListener("click", () => op(() => rollRead(dev.sel || 0)));
+  $("rollreload").addEventListener("click", () => rollSerial(() => rollRead(dev.sel || 0)));
   const f = $("rolleu");
   f.addEventListener("input", rollEuclidUi);
   $("rolleuprev").addEventListener("click", () => { roll.euPrev = roll.euPrev ? null : rollEuclidSteps(); rollInvalidate(); });
@@ -6179,6 +6639,221 @@ function rollBuild() {
   for (const [id, kind] of [["rollms", "ms"], ["rollslc", "slc"]]) $(id).addEventListener("toggle", (e) => { if (e.target.open) rollStrip(e.target.querySelector(".rstripbox"), kind); });
   $("rolleubox").addEventListener("toggle", (e) => { if (e.target.open) rollEuclidUi(); else { roll.euPrev = null; rollInvalidate(); } });
 }
+/* ============================================================ MATH (the formula editor) === */
+/* MATH's formulas: write or edit one (BYTE: the VM above, the firmware's grammar), its picture, its sound (the emulator's
+   own samples when the device can play it: one of the firmware's formulas; the BYTE model otherwise), a seeded
+   generator, and a send to a track (the eight values by TRACK_PARAM after the engine). The device plays its 48 + 48
+   formulas only: a formula of one's own stays in the browser (the proposal: EDITOR_PROTOCOL.md "a user formula"). Nothing
+   is built or run until the tab opens; audio only on Play */
+const MATH_ENG = 3;                                        /* the engine byte: LOFI, named MATH by INFO */
+const mth = { built: false, wave: 5, f: 0, c: null, src: "", seed: 1, ctx: null, node: null, mod: null, modTried: false, raf: 0,
+  v: { note: 60, chip: 2, var: 0, motion: 0, grit: 0, bend: 0, loop: 0, sync: 0, algoB: 0, fbk: 0, morph: 0 } };
+const M_KNOBS = {
+  5: [["note", "NOTE", 24, 96], ["var", "VARIANT", 0, 127], ["motion", "MOTION", 0, 255], ["grit", "GRIT", 0, 127], ["bend", "BEND", 0, 127], ["loop", "LOOP", 0, 127]],
+  6: [["note", "NOTE", 24, 96], ["algoB", "ALGO B", 0, 47], ["morph", "MORPH", 0, 127], ["var", "VARIANT", 0, 127], ["motion", "MOTION", 0, 255], ["fbk", "FEEDBK", 0, 127], ["loop", "LOOP", 0, 127]],
+};
+const M_OPS = ["t", "a", "(", ")", "+", "-", "*", "/", "%", "&", "|", "^", "~", "<<", ">>", "?:", "<", ">", "==", "!", "t >> 11", "t * (t >> 8 & 31)", "0xCA98 >> (t >> 9 & 14) & 15"];
+function mathShow(on) {
+  if (!on) { mathStop(); return; }
+  if (!mth.built) mathBuild();
+  mathSendUi();
+}
+function mathBuild() {
+  mth.built = true;
+  $("mwave").addEventListener("click", (e) => { const b = e.target.closest("button[data-w]"); if (b) mathSetWave(+b.dataset.w); });
+  $("mstock").addEventListener("change", () => mathLoadStock(+$("mstock").value));
+  $("mf").addEventListener("input", () => mathCompile());
+  $("mops").replaceChildren(...M_OPS.map((o) => el("button", { type: "button", text: o, onclick: () => mathInsert(o === "?:" ? " ? : " : o.length > 2 ? o : ` ${o} `.replace(/^ ([ta()~!]) $/, "$1")) })));
+  $("mplay").addEventListener("click", () => mathPlay());
+  $("mstop").addEventListener("click", () => mathStop());
+  $("mgen").addEventListener("click", () => { mth.seed = mathSeed(); const src = mathGenerate(mth.seed); mathSetWave(5, true); $("mf").value = src; mathCompile(); sayK("mathGenerated", ` #${mth.seed}`); });
+  $("mgenp").addEventListener("click", () => mathGenPatch());
+  $("mseed").addEventListener("change", () => { mth.seed = Math.max(1, +$("mseed").value | 0); });
+  $("msend").addEventListener("click", () => mathSend());
+  $("mread").addEventListener("click", () => mathRead());
+  $("msync").addEventListener("change", () => { mth.v.sync = $("msync").checked ? 1 : 0; });
+  $("mchip").addEventListener("click", (e) => { const b = e.target.closest("button[data-c]"); if (!b) return; mth.v.chip = +b.dataset.c; mathKnobs(); mathPicture(); });
+  mathSetWave(5, true);
+  mathLoadStock(4);                                          /* B05: BYTEBEAT's own */
+}
+function mathSeed() { const v = Math.max(1, +$("mseed").value | 0); $("mseed").value = String(v + 1); return v; }
+function mathSetWave(w, keep) {
+  mth.wave = w;
+  for (const b of $("mwave").children) b.setAttribute("aria-pressed", +b.dataset.w === w ? "true" : "false");
+  const names = w === 6 ? MATH_FLOAT.map(([d], k) => `F${String(k + 1).padStart(2, "0")}  ${d}`) : MATH_BYTE.map((s, k) => `B${String(k + 1).padStart(2, "0")}  ${s.length > 46 ? s.slice(0, 44) + "…" : s}`);
+  $("mstock").replaceChildren(...(w === 5 ? [el("option", { value: -1, text: t("mathOwn") })] : []), ...names.map((n, k) => el("option", { value: k, text: n })));
+  $("mf").readOnly = w === 6;
+  $("mchip").hidden = w === 6; $("msyncl").hidden = w === 6;
+  $("mops").hidden = w === 6;
+  mathKnobs();
+  if (!keep) mathLoadStock(mth.f);
+}
+function mathLoadStock(k) {
+  if (k < 0) return;
+  mth.f = k;
+  $("mf").value = mth.wave === 6 ? MATH_FLOAT[k][1] : MATH_BYTE[k];
+  $("mstock").value = String(k);
+  mathCompile();
+}
+function mathInsert(s) {
+  const ta = $("mf"); if (ta.readOnly) return;
+  const a = ta.selectionStart ?? ta.value.length, b = ta.selectionEnd ?? a;
+  ta.value = ta.value.slice(0, a) + s + ta.value.slice(b);
+  ta.selectionStart = ta.selectionEnd = a + s.length; ta.focus();
+  mathCompile();
+}
+/* the formula checked as typed: its error and where, or what it is (one of the firmware's: sendable) */
+function mathCompile() {
+  const src = $("mf").value, msg = $("merr");
+  if (mth.wave === 6) { mth.c = null; msg.className = "dim"; msg.textContent = t("mathFloatRo"); mathPicture(); mathSendUi(); return; }
+  mth.c = MathVM.compile(src);
+  if (!mth.c.ok) {
+    msg.className = "merr bad";
+    msg.textContent = `${t("mathErr")} ${mth.c.error} (${t("mathAt")} ${mth.c.pos + 1}): ${src.slice(Math.max(0, mth.c.pos - 12), mth.c.pos)}▸${src.slice(mth.c.pos, mth.c.pos + 12)}`;
+  } else {
+    if (mth.c.stock >= 0) mth.f = mth.c.stock;
+    $("mstock").value = String(mth.c.stock >= 0 ? mth.c.stock : -1);
+    msg.className = "merr ok";
+    msg.textContent = mth.c.stock >= 0 ? `B${String(mth.c.stock + 1).padStart(2, "0")} · ${t("mathIsStock")}` : `${t("mathOwnOk")} (${mth.c.size} ${t("mathTerms")}${mth.c.usesA ? ", a" : ""})`;
+  }
+  mathPicture(); mathSendUi();
+}
+/* the knobs: the device's E values of the wave */
+function mathKnobs() {
+  const box = $("mknobs"), v = mth.v;
+  box.replaceChildren(...M_KNOBS[mth.wave].map(([k, lb, lo, hi]) => {
+    const r = el("input", { type: "range", min: lo, max: hi, value: v[k], "aria-label": lb });
+    const o = el("b", { text: mathKnobText(k, v[k]) });
+    r.addEventListener("input", () => { v[k] = +r.value; o.textContent = mathKnobText(k, v[k]); mathPicture(); });
+    return el("label", { class: "mk" }, el("span", { text: lb }), r, o);
+  }));
+  for (const b of $("mchip").children) b.setAttribute("aria-pressed", +b.dataset.c === v.chip ? "true" : "false");
+  $("msync").checked = !!v.sync;
+}
+function mathKnobText(k, x) {
+  if (k === "note") return noteName(x);
+  if (k === "motion") return x >= 128 ? `SYNC ${x - 128}` : String(x);
+  if (k === "var") return `${x} · a=${1 + (x >> 3)}`;
+  if (k === "algoB") return `F${String(x + 1).padStart(2, "0")}`;
+  return String(x);
+}
+/* the formula's picture: 128 rows of 256 samples of what it plays (VAR's mutation, BEND, the start), each its heat */
+function mathPicture() {
+  if (mth.raf) return;
+  mth.raf = requestAnimationFrame(() => {
+    mth.raf = 0;
+    const cv = $("mscope"), c = cv.getContext("2d"), W = 256, H = 128;
+    const img = c.createImageData(W, H), v = mth.v, d = img.data;
+    const fn = mth.wave === 5 && mth.c && mth.c.ok ? mth.c.fn : null;
+    const heat = [];
+    for (let k = 0; k < 256; k++) { const m = /rgb\((\d+),(\d+),(\d+)\)/.exec(RPAL.heat(k)); heat.push([+m[1], +m[2], +m[3]]); }
+    const vr = v.var, a = 1 + (vr >> 3), bs = v.bend ? 13 - Math.floor(v.bend / 11) : 0, t0 = (mth.f < 32 && mth.c && mth.c.stock >= 0 ? MATH_T0[mth.f] : 0) << 9;
+    const lm = v.loop ? ((1 << (17 - Math.floor(v.loop * 12 / 127))) - 1) >>> 0 : 0xFFFFFFFF;
+    for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+      let s = 0;
+      if (fn) { const tl = mathMut(((((y * 512 + x * 2) & lm) >>> 0) + t0) >>> 0, vr); s = fn(bs ? (tl ^ (tl >>> bs)) >>> 0 : tl, a); }
+      const [r, g, b] = fn ? heat[s] : [12, 11, 16], i = (y * W + x) * 4;
+      d[i] = r; d[i + 1] = g; d[i + 2] = b; d[i + 3] = 255;
+    }
+    c.putImageData(img, 0, 0);
+  });
+}
+/* the emulator's wasm, for the device's own sound (the site's /emu/felucca.wasm next to /editor/; ?wasm= another) */
+async function mathModule() {
+  if (mth.mod || mth.modTried) return mth.mod;
+  mth.modTried = true;
+  for (const u of [QS.get("wasm"), "../emu/felucca.wasm", "emu/felucca.wasm"].filter(Boolean)) {
+    try {
+      const r = await fetch(u); if (!r.ok) continue;
+      const m = await WebAssembly.compile(await r.arrayBuffer());
+      if (WebAssembly.Module.exports(m).some((x) => x.name === "web_ed")) { mth.mod = m; return m; }
+    } catch (e) { /* the next */ }
+  }
+  return null;
+}
+async function mathRender() {
+  const v = mth.v, secs = 3, o = { ...v, wave: mth.wave, f: mth.f, secs, gate: 2.4 };
+  const exact = mth.wave === 6 || (mth.c && mth.c.ok && mth.c.stock >= 0);
+  if (exact) {
+    const m = await mathModule();
+    if (m) { const inst = await WebAssembly.instantiate(m, {}); const r = mathEmuRender(inst.exports, o); return { ...r, src: "emu" }; }
+    if (mth.wave === 6) return null;
+  }
+  if (!mth.c || !mth.c.ok) return null;
+  const l = mathRenderByte({ ...o, fn: mth.c.fn, f: mth.c.stock, rate: 44100 });
+  return { l, r: l, src: "model" };
+}
+async function mathPlay() {
+  mathStop();
+  $("msrc").textContent = t("mathRendering");
+  const r = await mathRender();
+  if (!r) { $("msrc").textContent = t(mth.wave === 6 ? "mathNoEmu" : "mathFixFirst"); return; }
+  const G = 6;                                               /* (the device's level at MASTER 700, heard: both paths alike) */
+  mth.ctx = mth.ctx || new (window.AudioContext || window.webkitAudioContext)();
+  const buf = mth.ctx.createBuffer(2, r.l.length, 44100);
+  buf.getChannelData(0).set(r.l.map((x) => Math.max(-1, Math.min(1, x * G))));
+  buf.getChannelData(1).set(r.r.map((x) => Math.max(-1, Math.min(1, x * G))));
+  const n = mth.ctx.createBufferSource(); n.buffer = buf; n.loop = $("mloop").checked; n.connect(mth.ctx.destination);
+  if (mth.ctx.state === "suspended") await mth.ctx.resume();
+  n.start(); mth.node = n; mth.last = r;
+  n.onended = () => { if (mth.node === n) mth.node = null; };
+  $("msrc").textContent = t(r.src === "emu" ? "mathSrcEmu" : "mathSrcModel");
+}
+function mathStop() { if (mth.node) { try { mth.node.stop(); } catch (e) { /* stopped */ } mth.node = null; } }
+/* a sound the device plays: one of its formulas (a musical choice of them), VAR's mutation, MOTION, BEND, LOOP, the bits;
+   seeded, so a seed is the same sound again */
+function mathGenPatch() {
+  mth.seed = mathSeed();
+  const r = mathRng(mth.seed * 2654435761), pick = (a) => a[r() % a.length], v = mth.v;
+  const byte = r() % 4 !== 0;
+  mathSetWave(byte ? 5 : 6, true);
+  const f = byte ? pick([0, 1, 3, 4, 5, 6, 7, 10, 11, 13, 14, 16, 17, 18, 21, 22, 25, 26, 29, 32, 33, 36, 37, 39, 40, 43, 45, 46])
+    : pick([1, 2, 3, 5, 7, 8, 10, 15, 19, 22, 23, 27, 28, 33, 34, 35, 39, 40, 41, 44, 47]);
+  Object.assign(v, { var: pick([0, 0, 8, 16 + (r() % 8), 32 + (r() % 8), 48 + (r() % 6), 80 + (r() % 8), 96 + (r() % 6)]),
+    motion: pick([0, 0, 24, 48, 64, 64, 80, 128 + 64, 128 + 48]), grit: pick([0, 0, 0, 16, 40]), bend: pick([0, 0, 0, 30, 60, 90]),
+    loop: pick([0, 0, 0, 40, 70, 90]), chip: pick([2, 2, 2, 0, 1]), sync: 0, algoB: r() % 48, morph: pick([0, 0, 40, 80]), fbk: pick([0, 0, 20, 50]) });
+  mathKnobs();
+  mathLoadStock(f);
+  sayK("mathGenerated", ` #${mth.seed}`);
+}
+function mathSendUi() {
+  const b = $("msend"), why = $("msendmsg"); if (!b) return;
+  const ok = mth.wave === 6 || (mth.c && mth.c.ok && mth.c.stock >= 0);
+  const ntrk = dev && dev.info && dev.info.ntrk ? dev.info.ntrk : 0, sel = $("mtrk");
+  if (sel.options.length !== ntrk) sel.replaceChildren(...Array.from({ length: ntrk }, (_, i) => el("option", { value: i, text: `T${i + 1}` })));
+  if (dev && dev.sel != null && !sel.dataset.touched) sel.value = String(dev.sel);
+  b.disabled = !dev || !dev.dump || !ok || !ntrk; $("mread").disabled = !dev || !dev.dump || !ntrk;
+  why.textContent = !dev ? t("mathConnect") : ok ? "" : t("mathOwnNoSend");
+}
+/* the sound to a track: selected (TRACK), made MATH (SET of G_ENGSEL: the device's own engine change, its first preset),
+   then its eight values (TRACK_PARAM), read back */
+async function mathSend() {
+  const d = dev, tr = +$("mtrk").value;
+  await op(async () => {
+    if (tr !== (d.sel || 0)) d.sel = parse[CMD.TRACK](await rq(req.track(tr))).sel;
+    const td = parse[CMD.TRACK_DUMP](await rq(req.trackDump(tr)), d.info);
+    if (td.engine !== MATH_ENG) { selfLoad(true); await rq(req.set(1, gEng(), MATH_ENG)); }
+    const vals = mathValues({ ...mth.v, wave: mth.wave, f: mth.f }), got = [];
+    for (let k = 0; k < 8; k++) got.push(parse[CMD.TRACK_PARAM](await rq(req.trackParam(tr, d.info.pe0 + k, vals[k]))).value);
+    await afterSoundChange("ready");
+    const same = got.every((x, k) => x === vals[k]);
+    sayK(same ? "mathSent" : "mathSentClamped", ` T${tr + 1}: ${mth.wave === 6 ? "F" : "B"}${String(mth.f + 1).padStart(2, "0")}`);
+  });
+}
+/* a MATH track's sound into the editor (its formula and values) */
+async function mathRead() {
+  const d = dev, tr = +$("mtrk").value;
+  await op(async () => {
+    const td = parse[CMD.TRACK_DUMP](await rq(req.trackDump(tr)), d.info);
+    if (td.engine !== MATH_ENG) { sayK("mathNotMath", ` T${tr + 1}`); return; }
+    const e = td.p.slice(d.info.pe0, d.info.pe0 + 8), w = e[1] === 6 ? 6 : 5, v = mth.v;
+    if (w === 6) Object.assign(v, { algoB: e[0] >> 2, var: e[3], motion: e[4], fbk: e[5], morph: e[6], loop: e[7] });
+    else Object.assign(v, { chip: e[0], sync: e[1] === 7 ? 1 : 0, var: e[3], motion: e[4], grit: e[5], bend: e[6], loop: e[7] });
+    mathSetWave(w, true); mathKnobs(); mathLoadStock(Math.min(47, e[2] >> 2));
+    sayK("mathReadOk", ` T${tr + 1}`);
+  });
+}
+
 /* (?test=1: editor_browser_test.mjs reads the roll's state and finds a cell's place on the screen) */
 if (QS.get("test") === "1") window.jiantRollTest = {
   roll, read: () => ({ track: roll.track, engine: roll.engine, steps: roll.steps, motion: roll.motion, p: roll.p, sel: roll.sel, view: { ...roll.view } }),
@@ -6187,7 +6862,10 @@ if (QS.get("test") === "1") window.jiantRollTest = {
     const y = rollDrum() ? g.gy + (row + .5) * v.rh : g.gy + (v.top - row + .5) * v.rh;
     return { x: r.left + g.gx + (step - v.sx + .5) * v.cw, y: r.top + y };
   },
+  idle: () => rollChain,
   show: (note) => { roll.view.top = note + 4; rollClamp(); rollInvalidate(); },
+  math: () => ({ built: mth.built, playing: !!mth.node, wave: mth.wave, f: mth.f, v: { ...mth.v }, ok: !!(mth.c && mth.c.ok), stock: mth.c ? mth.c.stock : null, src: $("mf").value, last: mth.last ? mth.last.src : null }),
+  mathRender: async () => { const r = await mathRender(); return r ? { src: r.src, n: r.l.length, peak: r.l.reduce((m, x) => Math.max(m, Math.abs(x)), 0) } : null; },
 };
 async function rollRefreshStep(i) {
   const d = dev, tr = roll.track;

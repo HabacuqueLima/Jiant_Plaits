@@ -100,7 +100,7 @@ async function dragCell(p, from, to) {
   for (let k = 1; k <= 8; k++) await p.mouse.move(a.x + (z.x - a.x) * k / 8, a.y + (z.y - a.y) * k / 8);
   await p.mouse.up(); await p.waitForTimeout(400);
 }
-const idle = (p) => p.waitForFunction(() => !document.querySelector("#rollstat").textContent.includes("/"), null, { timeout: 30000 }).then(() => p.waitForTimeout(300));
+const idle = (p) => p.evaluate(() => window.jiantRollTest.idle()).then(() => p.waitForFunction(() => !document.querySelector("#rollstat").textContent.includes("/"), null, { timeout: 30000 })).then(() => p.waitForTimeout(300));
 async function openRoll(qs, vp = { width: 1280, height: 900 }, touch = false, init = null) {
   const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2, hasTouch: touch, isMobile: touch });
   p.on("pageerror", (e) => { console.log("pageerror:", e.message); fails++; });
@@ -165,7 +165,7 @@ async function openRoll(qs, vp = { width: 1280, height: 900 }, touch = false, in
   await p.click("#rolleubox summary");
   await p.$eval("#rolleu [name=steps]", (e) => { e.value = 8; e.dispatchEvent(new Event("input", { bubbles: true })); });
   await p.$eval("#rolleu [name=hits]", (e) => { e.value = 3; e.dispatchEvent(new Event("input", { bubbles: true })); });
-  await p.click("#rolleuprev"); await p.click("#rolleuwrite"); await p.waitForTimeout(800);
+  await p.click("#rolleuprev"); await p.click("#rolleuwrite"); await idle(p);
   await p.click("#rollreload"); await idle(p);
   r = await R(p);
   const eu = (i) => (i % 8 * 3) % 8 < 3;
@@ -241,8 +241,66 @@ if (fs.existsSync(WASM)) {
   await p.click("#rollundo"); await p.waitForTimeout(400); await p.click("#rollundo"); await p.waitForTimeout(400);
   check("roll (firmware): UNDO twice: the step as it was", dev([30, mel, free])[7] === r.steps[free].time);
   if (OUT) await p.screenshot({ path: path.join(OUT, "roll-firmware-desktop.png"), fullPage: true });
+  /* (Part 2) MATH on the firmware: a sound sent to track 3, read back from the device, and read into the editor */
+  await p.click("#tabs button[data-tab='math']"); await p.waitForTimeout(300);
+  await p.click("#mgenp"); await p.waitForTimeout(200);
+  const before = await p.evaluate(() => window.jiantRollTest.math());
+  await p.selectOption("#mtrk", "2"); await p.dispatchEvent("#mtrk", "change");
+  await p.click("#msend"); await p.waitForFunction(() => /T3/.test(document.querySelector("#status").textContent), null, { timeout: 30000 });
+  const td = dev([29, 2]), pe0 = 115, e = Array.from({ length: 8 }, (_, k) => (td[3 + (pe0 + k) * 2] | td[4 + (pe0 + k) * 2] << 7) - 8192);
+  check(`MATH (firmware): a generated sound sent to track 3: engine MATH, ${before.wave === 6 ? "F" : "B"}${before.f + 1} (E ${e.join(" ")})`,
+    td[1] === 3 && e[1] === before.wave && e[2] === before.f * 4 && e[3] === before.v.var && e[4] === before.v.motion && e[7] === before.v.loop);
+  await p.click("#mgen"); await p.click("#mread"); await p.waitForTimeout(800);
+  const after = await p.evaluate(() => window.jiantRollTest.math());
+  check("MATH (firmware): read back from the track into the editor", after.wave === before.wave && after.f === before.f && after.v.var === before.v.var && after.stock !== -1 || (after.wave === 6 && after.f === before.f));
+  if (OUT) await p.screenshot({ path: path.join(OUT, "math-firmware-desktop.png"), fullPage: true });
   await p.close();
 } else console.log(`editor (browser): the roll on the firmware: no ${WASM} (EMU_WASM=...)`.padEnd(80) + " skip");
+/* (Part 2) the formula editor without a device: the grammar, the picture, the sound (the emulator's for the device's
+   formulas, the model for one's own), the generator; on a phone too */
+for (const [vp, touch, tag] of [[{ width: 1280, height: 900 }, false, "desktop"], [{ width: 390, height: 844 }, true, "phone"]]) {
+  const p = await b.newPage({ viewport: vp, deviceScaleFactor: 2, hasTouch: touch, isMobile: touch });
+  p.on("pageerror", (e) => { console.log("pageerror:", e.message); fails++; });
+  if (fs.existsSync(WASM)) await p.route("http://emu.test/felucca.wasm", (r) => r.fulfill({ body: fs.readFileSync(WASM), contentType: "application/wasm", headers: { "access-control-allow-origin": "*" } }));
+  await p.goto(`${page0}?test=1&mock=1&wasm=http://emu.test/felucca.wasm#sound`);
+  const cold = await p.evaluate(() => window.jiantRollTest.math().built);
+  await p.click("#tabs button[data-tab='math']"); await p.waitForTimeout(300);
+  let m = await p.evaluate(() => window.jiantRollTest.math());
+  check(`MATH (${tag}): nothing built until the tab opens, then B05 (BYTEBEAT's formula)`, !cold && m.built && m.ok && m.stock === 4);
+  await p.fill("#mf", "t * (42 & t >> 10"); await p.waitForTimeout(100);
+  check(`MATH (${tag}): an error said with its place`, /18/.test(await p.textContent("#merr")) && (await p.getAttribute("#merr", "class")).includes("bad"));
+  await p.fill("#mf", "t * (42 & t >> 10) | t >> 6"); await p.waitForTimeout(100);
+  m = await p.evaluate(() => window.jiantRollTest.math());
+  const rm = await p.evaluate(() => window.jiantRollTest.mathRender());
+  check(`MATH (${tag}): one's own formula heard through the model (peak ${rm && rm.peak.toFixed(2)}), not sendable`, m.ok && m.stock === -1 && rm && rm.src === "model" && rm.peak > 0.01 && await p.isDisabled("#msend"));
+  await p.selectOption("#mstock", "6"); await p.waitForTimeout(100);
+  if (fs.existsSync(WASM)) {
+    const re = await p.evaluate(() => window.jiantRollTest.mathRender());
+    check(`MATH (${tag}): a device formula (B07) heard through the emulator's own code (peak ${re && re.peak.toFixed(3)})`, re && re.src === "emu" && re.peak > 0.005);
+    await p.click("#mwave button[data-w='6']"); await p.selectOption("#mstock", "27");
+    const rf = await p.evaluate(() => window.jiantRollTest.mathRender());
+    check(`MATH (${tag}): FLOAT F28 through the emulator`, rf && rf.src === "emu" && rf.peak > 0.005);
+    await p.click("#mplay"); await p.waitForFunction(() => /emulator|emulador/.test(document.querySelector("#msrc").textContent), null, { timeout: 20000 });
+    await p.click("#mstop");
+    await p.click("#mwave button[data-w='5']");
+  }
+  await p.fill("#mseed", "5"); await p.click("#mgen"); await p.waitForTimeout(100);
+  const g1 = (await p.evaluate(() => window.jiantRollTest.math())).src;
+  await p.fill("#mseed", "5"); await p.click("#mgen"); await p.waitForTimeout(100);
+  m = await p.evaluate(() => window.jiantRollTest.math());
+  check(`MATH (${tag}): the generator, seeded: seed 5 twice, the same formula, valid`, m.ok && m.src === g1);
+  await p.click("#mgenp"); await p.waitForTimeout(100);
+  m = await p.evaluate(() => window.jiantRollTest.math());
+  check(`MATH (${tag}): a generated sound is one the device plays`, m.wave === 6 || m.stock >= 0);
+  if (touch) {
+    const small = await p.$$eval("#p-math button, #p-math select", (a) => a.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 39.5).map((x) => x.textContent));
+    check("MATH (phone): every button at least 40 px high", !small.length, small.join());
+  }
+  await p.click("#tabs button[data-tab='sound']");
+  check(`MATH (${tag}): its sound stops with the tab`, !(await p.evaluate(() => window.jiantRollTest.math().playing)));
+  if (OUT) { await p.click("#tabs button[data-tab='math']"); await p.selectOption("#mstock", "4"); await p.waitForTimeout(300); await p.screenshot({ path: path.join(OUT, `math-${tag}.png`), fullPage: true }); }
+  await p.close();
+}
 await b.close();
 console.log(fails ? `EDITOR BROWSER TEST FAILED (${fails})` : "editor browser test passed");
 process.exit(fails ? 1 : 0);
