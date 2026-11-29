@@ -1525,6 +1525,158 @@
      "how": "A slow LFO to SHAPE makes the kit change colour bar by bar."
     }
    }
+  },
+  "HIVE": {
+   "DECAY": {
+    "es": {
+     "what": "En HIVE, cuánto tardan las cuerdas en apagarse: de 0,08 s a 20 s, el mismo tiempo en todo el teclado. Pasado 100 es SELF: se sostienen solas.",
+     "how": "Bajo para plucks secos, a la mitad para campanas; pasá 100 para un drone que dura mientras tenés la tecla (o con HOLD)."
+    },
+    "en": {
+     "what": "In HIVE, how long the strings take to die away: 0.08 s to 20 s, the same time across the keyboard. Past 100 it is SELF: they sustain themselves.",
+     "how": "Low for dry plucks, halfway for bells; go past 100 for a drone that lasts while you hold the key (or with HOLD)."
+    }
+   },
+   "TONE": {
+    "es": {
+     "what": "En HIVE, cuántos agudos sobreviven en cada vuelta de la cuerda: abajo terciopelo, arriba alambre. El nivel queda parejo.",
+     "how": "Bajalo para una cuerda oscura y redonda; subilo para brillo metálico. FILTER en MOTION y la matriz con CUT lo mueven. (En DIST y DELAY, TONE es su tono.)"
+    },
+    "en": {
+     "what": "In HIVE, how many highs survive each trip round the string: velvet at the bottom, wire at the top. The level stays even.",
+     "how": "Lower it for a dark, round string; raise it for metallic shine. FILTER on MOTION and the matrix's CUT move it. (On DIST and DELAY, TONE is their tone.)"
+    }
+   },
+   "STIFF": {
+    "es": {
+     "what": "En HIVE, la rigidez de las cuerdas: estira sus parciales, de cuerda a campana.",
+     "how": "En 0 es una cuerda pura; subilo para campanas y placas (CAMPANA, PLACA)."
+    },
+    "en": {
+     "what": "In HIVE, the strings' stiffness: it stretches their partials, from string to bell.",
+     "how": "At 0 it is a pure string; raise it for bells and plates (CAMPANA, PLACA)."
+    }
+   },
+   "BITE": {
+    "es": {
+     "what": "En HIVE, una saturación dentro del lazo de cada cuerda: cruje, se ensancha y gana armónicos.",
+     "how": "Un poco le da cuerpo a un pluck y más, el zumbido de SITAR; con DECAY en SELF sube el nivel y el gruñido del drone (AULLIDO)."
+    },
+    "en": {
+     "what": "In HIVE, a saturation inside each string's loop: it crackles, widens and gains harmonics.",
+     "how": "A little gives a pluck body and more, SITAR's buzz; with DECAY on SELF it raises the drone's level and growl (AULLIDO)."
+    }
+   },
+   "STRIKE": {
+    "es": {
+     "what": "En HIVE, cómo se golpean las cuerdas: PLUCK, GRIT, KNOCK, NOISE o FELT (un golpe por nota), PULSE (uno en cada tiempo), RAIN (gotas al azar mientras tenés la tecla) o NONE (solo el arco).",
+     "how": "Cada golpe es una ráfaga corta de bytebeat. KNOCK suena a maza, FELT a martillo blando; con NONE subí BOW, si no, no suena."
+    },
+    "en": {
+     "what": "In HIVE, how the strings are struck: PLUCK, GRIT, KNOCK, NOISE or FELT (one hit per note), PULSE (one on every beat), RAIN (random drops while you hold the key) or NONE (the bow only).",
+     "how": "Each hit is a short bytebeat burst. KNOCK sounds like a mallet, FELT like a soft hammer; with NONE raise BOW, or nothing sounds."
+    }
+   },
+   "BOW": {
+    "es": {
+     "what": "En HIVE, un arco: un ruido de fricción que excita las cuerdas mientras tenés la tecla apretada. En 0 está apagado.",
+     "how": "Con STRIKE en NONE salen chelos y armónicas de vidrio (CHELO, VIDRIO). Su color lo da TONE."
+    },
+    "en": {
+     "what": "In HIVE, a bow: a friction noise that drives the strings while you hold the key. At 0 it is off.",
+     "how": "With STRIKE on NONE you get cellos and glass harmonicas (CHELO, VIDRIO). TONE sets its colour."
+    }
+   },
+   "PLACE": {
+    "es": {
+     "what": "En HIVE, dónde golpea STRIKE la cuerda: del 6 % al 50 % de su largo.",
+     "how": "Abajo, cerca del puente, suena fina y brillante; arriba, al medio, hueca."
+    },
+    "en": {
+     "what": "In HIVE, where STRIKE hits the string: 6 % to 50 % of its length.",
+     "how": "Low, near the bridge, it sounds thin and bright; high, at the middle, hollow."
+    }
+   },
+   "HOLD": {
+    "es": {
+     "what": "En HIVE, con ON el sonido sigue al soltar las teclas: con DECAY en SELF, un drone que no se apaga.",
+     "how": "STOP, MUTE, HOLD en OFF, la misma nota otra vez o PANIC lo sueltan. (En ARP, HOLD sostiene el arpegio.)"
+    },
+    "en": {
+     "what": "In HIVE, with ON the sound keeps going after you let go of the keys: with DECAY on SELF, a drone that never dies.",
+     "how": "STOP, MUTE, HOLD OFF, the same note again or PANIC release it. (On ARP, HOLD keeps the arpeggio going.)"
+    }
+   },
+   "TUNE": {
+    "es": {
+     "what": "En HIVE, la afinación de los dos pares de cuerdas: 5+9 (raíz, quinta, octava, novena), UNI, 4+8, OCT, MIN7, MAJ7, TRI o SUB.",
+     "how": "La primera tecla es la raíz del primer par y la más nueva la del segundo; con una sola, los dos salen de ella. TRI aúlla; SUB baja el segundo par una octava."
+    },
+    "en": {
+     "what": "In HIVE, the tuning of the two pairs of strings: 5+9 (root, fifth, octave, ninth), UNI, 4+8, OCT, MIN7, MAJ7, TRI or SUB.",
+     "how": "The first key is the first pair's root and the newest the second's; with one key, both come from it. TRI howls; SUB drops the second pair an octave."
+    }
+   },
+   "SWARM": {
+    "es": {
+     "what": "En HIVE, hasta la mitad desafina las cuatro cuerdas (hasta ±12 cents: batidos lentos); pasada la mitad, cada cuerda mueve el largo de su pareja: de un batido a un aullido.",
+     "how": "Poco para un coro suave; arriba de la mitad gruñe y aúlla, igual de hondo a cualquier volumen. SHAPE en MOTION y la matriz lo mueven."
+    },
+    "en": {
+     "what": "In HIVE, up to halfway it detunes the four strings (up to ±12 cents: slow beating); past halfway each string moves its partner's length: from a beat to a howl.",
+     "how": "A little for a soft chorus; past halfway it growls and howls, as deep at any volume. SHAPE on MOTION and the matrix move it."
+    }
+   },
+   "BLOOM": {
+    "es": {
+     "what": "En HIVE, un eco saturado de la mezcla que florece encima de las cuerdas; un poco vuelve a entrar en ellas.",
+     "how": "En 0 no hay eco; subilo para pads que se abren. Su tiempo es TIME, en la misma página."
+    },
+    "en": {
+     "what": "In HIVE, a saturated echo of the mix that blooms over the strings; a little of it goes back into them.",
+     "how": "At 0 there is no echo; raise it for pads that open up. Its time is TIME, on the same page."
+    }
+   },
+   "TIME": {
+    "es": {
+     "what": "En HIVE, el tiempo del eco de BLOOM: de 30 ms a 650 ms, o a tempo de 1/16 a 1/2.",
+     "how": "Corto espesa las cuerdas; largo o a tempo repite. Cuanto más largo, más oscuro, como un eco analógico. (En FX › DELAY, TIME es el tiempo del delay.)"
+    },
+    "en": {
+     "what": "In HIVE, the time of BLOOM's echo: 30 ms to 650 ms, or synced from 1/16 to 1/2.",
+     "how": "Short thickens the strings; long or synced repeats. The longer, the darker, like an analog echo. (On FX › DELAY, TIME is the delay's time.)"
+    }
+   },
+   "RATE": {
+    "es": {
+     "what": "En HIVE (MOTION), la velocidad del LFO de la pista, el que mueve SWARM (con SHAPE) y TONE (con FILTER).",
+     "how": "Lento para que el enjambre respire; girado a la izquierda pasado el más lento queda a tempo. (En ARP, AUTO PAN o SLICER, RATE es su propia velocidad.)"
+    },
+    "en": {
+     "what": "In HIVE (MOTION), the speed of the track's LFO, the one that moves SWARM (through SHAPE) and TONE (through FILTER).",
+     "how": "Slow so the swarm breathes; turned left past the slowest it locks to tempo. (On ARP, AUTO PAN or SLICER, RATE is their own speed.)"
+    }
+   },
+   "SHAPE": {
+    "es": {
+     "what": "En HIVE, cuánto mueven el LFO (LFO DEST) o la envolvente (ENV DEST) a SWARM.",
+     "how": "Un LFO lento a SHAPE hace que las cuerdas se desafinen y se crucen solas, como en DRONE QUINTA o COLMENA."
+    },
+    "en": {
+     "what": "In HIVE, how much the LFO (LFO DEST) or the envelope (ENV DEST) moves SWARM.",
+     "how": "A slow LFO to SHAPE makes the strings drift apart and cross on their own, as in DRONE QUINTA or COLMENA."
+    }
+   },
+   "FILTER": {
+    "es": {
+     "what": "En HIVE, cuánto mueven el LFO (LFO DEST) o la envolvente (ENV DEST) a TONE, el brillo de las cuerdas.",
+     "how": "Positivo abre TONE, negativo lo cierra. Con el LFO el brillo respira; con la envolvente cambia con cada nota."
+    },
+    "en": {
+     "what": "In HIVE, how much the LFO (LFO DEST) or the envelope (ENV DEST) moves TONE, the strings' brightness.",
+     "how": "Positive opens TONE, negative closes it. With the LFO the brightness breathes; with the envelope it changes with each note."
+    }
+   }
   }
  }
 }

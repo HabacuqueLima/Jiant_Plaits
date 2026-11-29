@@ -178,7 +178,7 @@
   {
    "id": "engines",
    "name": {"es": "Motores", "en": "Engines"},
-   "lead": {"es": "Tres motores, todos hechos de fórmulas: MATH las toca como voces, WAVE las vuelve tablas y DRUM-W las golpea.", "en": "Three engines, all made of formulas: MATH plays them as voices, WAVE turns them into tables and DRUM-W strikes them."},
+   "lead": {"es": "Motores hechos de fórmulas: MATH las toca como voces, WAVE las vuelve tablas, DRUM-W las golpea y HIVE golpea cuerdas con ellas.", "en": "Engines made of formulas: MATH plays them as voices, WAVE turns them into tables, DRUM-W strikes them and HIVE strikes strings with them."},
    "items": [
     {
      "id": "math-byte",
@@ -369,6 +369,62 @@
      "where": {"es": "Pista DRUM-W › EDIT: PLAY, PAD (WAVE · SHAPE · MOVE · BODY · NOISE) y KIT (COLOR · MIX).", "en": "DRUM-W track › EDIT: PLAY, PAD (WAVE · SHAPE · MOVE · BODY · NOISE) and KIT (COLOR · MIX)."},
      "anim": {"kind": "drum", "params": {"voices": 8}},
      "since": "v0.16"
+    },
+    {
+     "id": "hive",
+     "name": "HIVE",
+     "tag": {"es": "Cuatro cuerdas que se golpean o se frotan", "en": "Four strings you strike or bow"},
+     "statement": {
+      "es": "Un enjambre de cuatro cuerdas afinadas en dos pares. Las golpeás con una ráfaga de bytebeat o las frotás con un arco; si las dejás, se sostienen solas y se contagian entre ellas.",
+      "en": "A swarm of four strings tuned in two pairs. You strike them with a bytebeat burst or bow them; let them, and they sustain themselves and infect each other."
+     },
+     "how": {
+      "es": [
+       "EDIT mantenido + PRESETS salta de motor hasta HIVE: KOTO o CAMPANA para golpear, DRONE QUINTA o VIDRIO para un drone.",
+       "STRING: DECAY (de 0,08 s a 20 s, igual en todo el teclado; pasado 100, SELF: se sostienen solas), TONE (de terciopelo a alambre), STIFF (de cuerda a campana) y BITE (saturación dentro del lazo).",
+       "TOUCH: STRIKE elige el golpe (PLUCK, GRIT, KNOCK, NOISE, FELT; PULSE en cada tiempo, RAIN en gotas, NONE solo el arco) y BOW frota mientras tenés la tecla.",
+       "PLACE es dónde golpea, del puente (fino) al medio (hueco); HOLD en ON deja sonar el drone al soltar.",
+       "En HOME, las cuatro perillas son DECAY, TONE, SWARM y BLOOM; las ocho de STRING, TOUCH y COLONY son destinos de la matriz."
+      ],
+      "en": [
+       "EDIT held + PRESETS jumps engine by engine to HIVE: KOTO or CAMPANA to strike, DRONE QUINTA or VIDRIO for a drone.",
+       "STRING: DECAY (0.08 s to 20 s, the same across the keyboard; past 100, SELF: they sustain themselves), TONE (velvet to wire), STIFF (string to bell) and BITE (saturation inside the loop).",
+       "TOUCH: STRIKE picks the hit (PLUCK, GRIT, KNOCK, NOISE, FELT; PULSE on every beat, RAIN in drops, NONE the bow only) and BOW bows while you hold the key.",
+       "PLACE is where it strikes, from the bridge (thin) to the middle (hollow); HOLD on ON keeps the drone going after you let go.",
+       "On HOME the four knobs are DECAY, TONE, SWARM and BLOOM; the eight on STRING, TOUCH and COLONY are matrix destinations."
+      ]
+     },
+     "where": {"es": "Pista HIVE › EDIT › SOUND › STRING y TOUCH.", "en": "HIVE track › EDIT › SOUND › STRING and TOUCH."},
+     "anim": {"kind": "string", "params": {}},
+     "since": "v0.17"
+    },
+    {
+     "id": "hive-colony",
+     "name": "HIVE · COLONY",
+     "tag": {"es": "Afinación, enjambre y eco", "en": "Tuning, swarm and echo"},
+     "statement": {
+      "es": "Las cuatro cuerdas no tocan solas: se afinan en acordes, se desafinan entre ellas hasta aullar y un eco saturado florece encima. Doce presets muestran hasta dónde llega.",
+      "en": "The four strings don't play alone: they tune into chords, detune against each other until they howl, and a saturated echo blooms on top. Twelve presets show how far it goes."
+     },
+     "how": {
+      "es": [
+       "TUNE afina los pares: 5+9, UNI, 4+8, OCT, MIN7, MAJ7, TRI o SUB. La primera tecla es la raíz del primer par y la más nueva la del segundo.",
+       "SWARM: hasta la mitad desafina (batidos lentos, hasta ±12 cents); pasada la mitad cada cuerda mueve a su pareja, de batido a aullido.",
+       "BLOOM es un eco saturado que florece encima de las cuerdas; TIME, su tiempo: de 30 ms a 650 ms o a tempo, de 1/16 a 1/2.",
+       "MOTION: RATE del LFO de la pista, su profundidad en SHAPE y FILTER y la de la envolvente en FILTER. SHAPE mueve SWARM y FILTER mueve TONE.",
+       "Presets: DRONE QUINTA, VIDRIO, KOTO, CAMPANA, CHELO, COLMENA, AULLIDO, TANPURA, ABISMO, PLACA, SITAR y LLUVIA."
+      ],
+      "en": [
+       "TUNE tunes the pairs: 5+9, UNI, 4+8, OCT, MIN7, MAJ7, TRI or SUB. The first key is the first pair's root and the newest the second's.",
+       "SWARM: up to halfway it detunes (slow beating, up to ±12 cents); past halfway each string moves its partner, from a beat to a howl.",
+       "BLOOM is a saturated echo that blooms over the strings; TIME is its time: 30 ms to 650 ms or synced, 1/16 to 1/2.",
+       "MOTION: the track LFO's RATE, its depth on SHAPE and FILTER, and the envelope's on FILTER. SHAPE moves SWARM and FILTER moves TONE.",
+       "Presets: DRONE QUINTA, VIDRIO, KOTO, CAMPANA, CHELO, COLMENA, AULLIDO, TANPURA, ABISMO, PLACA, SITAR and LLUVIA."
+      ]
+     },
+     "where": {"es": "Pista HIVE › EDIT › SOUND › COLONY y MOTION.", "en": "HIVE track › EDIT › SOUND › COLONY and MOTION."},
+     "anim": {"kind": "swarm", "params": {}},
+     "since": "v1.1b9"
     },
     {
      "id": "filter",
