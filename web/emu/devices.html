@@ -227,19 +227,12 @@ h1 .fm { background: var(--heat); -webkit-background-clip: text; background-clip
 .bench #xfer .ask { background: var(--glass); }
 .bench #xfer .msg.bad { color: var(--red); } .bench #xfer .msg.good { color: var(--cyan); }
 .bench #xfer progress { accent-color: var(--orange); }
-/* the Project Manager (pm-ui.js's panel) in the page's look, as the FM-1 panel */
+/* the Project Manager (pm-ui.js's panel): its own HUD card, in the page's colours (its --pm-* tokens; light theme too) */
 .bench #pm { --fg: var(--text); --edge: var(--rule); padding: 14px 18px; margin: 0; max-width: none; border: 0; color: var(--text); font: 13px/1.6 var(--mono); }
 .bench #pm summary { cursor: pointer; color: var(--line); font: 500 11px/1.5 var(--mono); letter-spacing: .12em; text-transform: uppercase; }
 .bench #pm summary::marker { color: var(--orange); }
-.bench #pm .pm-body { --pm-acc: var(--orange); }
-.bench #pm button { font: 500 11px/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; border: 1px solid var(--rule); background: var(--bg); color: var(--line); }
-.bench #pm button:hover:not(:disabled) { border-color: var(--yellow); color: var(--yellow); }
-.bench #pm button.go { background: var(--yellow); border-color: var(--yellow); color: var(--on-accent); }
-.bench #pm button.hot { background: var(--orange); border-color: var(--orange); color: var(--on-accent); }
-.bench #pm .pm-tabs button { border: 0; } .bench #pm .pm-tabs button[aria-pressed="true"] { background: var(--line); color: var(--bg); }
-.bench #pm .pm-item { background: transparent; border: 0; color: var(--text); text-transform: none; letter-spacing: 0; font: 13px/1.4 var(--mono); }
-.bench #pm select, .bench #pm input[type=text] { background: var(--bg); color: var(--text); border: 1px solid var(--rule); padding: 4px; }
-.bench #pm .msg.bad { color: var(--red); }
+.bench #pm .pm-body { --pm-bg: var(--bg); --pm-panel: var(--glass); --pm-field: var(--bg); --pm-fg: var(--text); --pm-dim: var(--dim); --pm-line: var(--rule);
+  --pm-hud: var(--yellow); --pm-acc: var(--orange); --pm-sel: var(--violet); --pm-bad: var(--red); --pm-on: var(--on-accent); --pm-mono: var(--mono); }
 /* the MPC's lights and pad glow */
 .mpc .pad-glow { opacity: .18; transition: opacity .5s; }
 .mpc.on .pad-glow { opacity: 1; }

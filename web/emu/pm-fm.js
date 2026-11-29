@@ -52,6 +52,8 @@ async function engines(side) {
 }
 
 // ---------------------------------------------------------------------------------------------- reading a side
+/* a project's parts A..D as the panel's chips (lit: that part holds something) */
+const chipsOf = (parts) => [0, 1, 2, 3].map((k) => ({ label: "ABCD"[k], on: !!(parts & (1 << k)) }));
 async function projList(side) {
   let a = null;
   try { a = await side.request([95, []], { timeout: 1500, retries: 1 }); } catch (_) {}
@@ -59,12 +61,12 @@ async function projList(side) {
     return Array.from({ length: a[1] }, (_, i) => {
       const b = 2 + i * 15, parts = a[b + 1];
       return { n: a[b], used: !!parts, parts, name: String.fromCharCode(...a.slice(b + 3, b + 15).filter((c) => c)),
-               open: !!(a[b + 2] & 1), draft: !!(a[b + 2] & 2), detail: [0, 1, 2, 3].map((k) => parts & (1 << k) ? "ABCD"[k] : "-").join("") };
+               open: !!(a[b + 2] & 1), draft: !!(a[b + 2] & 2), detail: [0, 1, 2, 3].map((k) => parts & (1 << k) ? "ABCD"[k] : "-").join(""), chips: chipsOf(parts) };
     });
   }
   const cat = await X.catalog(side, await engines(side));   // (firmware before V10.8.54: the sections' own names)
   return cat.songs.map((s) => ({ n: s.n, used: s.used, parts: s.stored.reduce((m, v, k) => m | (v ? 1 << k : 0), 0), name: s.name,
-                                 open: false, draft: false, detail: s.stored.map((v, k) => v ? "ABCD"[k] : "-").join("") }));
+                                 open: false, draft: false, detail: s.stored.map((v, k) => v ? "ABCD"[k] : "-").join(""), chips: chipsOf(s.stored.reduce((m, v, k) => m | (v ? 1 << k : 0), 0)) }));
 }
 async function presetList(side) {
   const names = await engines(side), out = [];
