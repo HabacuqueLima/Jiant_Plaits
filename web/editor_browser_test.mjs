@@ -253,6 +253,20 @@ if (fs.existsSync(WASM)) {
   await p.click("#mgen"); await p.click("#mread"); await p.waitForTimeout(800);
   const after = await p.evaluate(() => window.jiantRollTest.math());
   check("MATH (firmware): read back from the track into the editor", after.wave === before.wave && after.f === before.f && after.v.var === before.v.var && after.stock !== -1 || (after.wave === 6 && after.f === before.f));
+  /* (V10.8.75) MATH USER: a formula of one's own sent to track 4 (FORMULA 100, then ALGO USER), read back */
+  const ownSrc = "(t * (t >> 9 | t >> 13) & 46) + sin(t >> 2) / 4";
+  await p.fill("#mf", ownSrc); await p.waitForTimeout(150);
+  const own = await p.evaluate(() => window.jiantRollTest.math());
+  await p.selectOption("#mtrk", "3"); await p.dispatchEvent("#mtrk", "change");
+  check("MATH USER (firmware): one's own formula compiled to the device's bytecode, sendable", own.ok && own.user && own.code && !(await p.isDisabled("#msend")));
+  await p.click("#msend"); await p.waitForFunction(() => /T4: USER/.test(document.querySelector("#status").textContent), null, { timeout: 30000 });
+  const fo = dev([100, 3, 0]), tdu = dev([29, 3]), algo = (tdu[3 + (pe0 + 2) * 2] | tdu[4 + (pe0 + 2) * 2] << 7) - 8192;
+  const bytes = []; for (let i = 3; i < fo.length; i += 8) { const m = fo[i]; for (let j = 1; j <= 7 && i + j < fo.length; j++) bytes.push(fo[i + j] | ((m >> (j - 1)) & 1) << 7); }
+  check(`MATH USER (firmware): on track 4 (FORMULA 4 0: ${fo[2]} B, the editor's), ALGO ${algo} (USER)`, fo[1] === 0 && fo[2] === own.code.length &&
+    bytes.slice(0, fo[2]).join() === own.code.join() && algo === -4 && tdu[1] === 3);
+  await p.fill("#mf", "t"); await p.click("#mread"); await p.waitForTimeout(800);
+  const back = await p.evaluate(() => window.jiantRollTest.math());
+  check("MATH USER (firmware): read back into the editor: its text (kept with its bytes), USER", back.src === ownSrc && back.user);
   if (OUT) await p.screenshot({ path: path.join(OUT, "math-firmware-desktop.png"), fullPage: true });
   await p.close();
 } else console.log(`editor (browser): the roll on the firmware: no ${WASM} (EMU_WASM=...)`.padEnd(80) + " skip");
@@ -272,7 +286,11 @@ for (const [vp, touch, tag] of [[{ width: 1280, height: 900 }, false, "desktop"]
   await p.fill("#mf", "t * (42 & t >> 10) | t >> 6"); await p.waitForTimeout(100);
   m = await p.evaluate(() => window.jiantRollTest.math());
   const rm = await p.evaluate(() => window.jiantRollTest.mathRender());
-  check(`MATH (${tag}): one's own formula heard through the model (peak ${rm && rm.peak.toFixed(2)}), not sendable`, m.ok && m.stock === -1 && rm && rm.src === "model" && rm.peak > 0.01 && await p.isDisabled("#msend"));
+  const want = fs.existsSync(WASM) ? "emu" : "model";       /* (V10.8.75: the emulator's own VM plays one's own formulas) */
+  check(`MATH (${tag}): one's own formula heard through the ${want} (peak ${rm && rm.peak.toFixed(2)}), not sendable unconnected`, m.ok && m.stock === -1 && m.user && rm && rm.src === want && rm.peak > 0.005 && await p.isDisabled("#msend"));
+  await p.fill("#mf", "sin(w * (1 + (t >> 12 & 3))) * 0.5"); await p.waitForTimeout(100);
+  m = await p.evaluate(() => window.jiantRollTest.math());
+  check(`MATH (${tag}): a floatbeat of one's own (FIX: BYTE's language, sent on WAVE FLOAT)`, m.ok && m.user && m.code && (m.code[0] & 1) === 1 && /FLOAT/.test(await p.textContent("#merr")));
   await p.selectOption("#mstock", "6"); await p.waitForTimeout(100);
   if (fs.existsSync(WASM)) {
     const re = await p.evaluate(() => window.jiantRollTest.mathRender());

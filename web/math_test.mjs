@@ -8,6 +8,10 @@
 //   a C compiler: the hashes made again from that source
 // - the proposed bytecode (EDITOR_PROTOCOL.md "a user formula"): the same samples as the VM, its size and stack
 // - the generator: seeded (one seed, one formula), every formula valid and moving
+// - (V10.8.75) MATH USER: FVM, the port of JIANT BYTE's compiler, against BYTE's own (web/math_fvm_gold.json: 142 texts
+//   compiled by BYTE's fvm_compile, serialized, run by its fvm_run): the same bytes for every one, the same values from
+//   FVM.run (JIANT FM's math_user.c) at three a's; the refused ones refused; pack7 both ways; the generator's formulas
+//   compile to at most 64 bytes; given EMU_WASM, a formula sent with FORMULA (100) to the emulator plays and reads back
 // - EMU_WASM (default build/emu/felucca.wasm): the BYTE model against the emulator's own samples, formula by formula
 //   (the waveforms' correlation), and the eight values a send writes, read back
 import fs from "fs";
@@ -17,7 +21,7 @@ import { execFileSync } from "child_process";
 const HERE = path.dirname(new URL(import.meta.url).pathname);
 const html = fs.readFileSync(path.join(HERE, "editor.html"), "utf8");
 const core = html.slice(html.indexOf("/*MATH-BEGIN*/"), html.indexOf("/*MATH-END*/"));
-const X = new Function(core + "; return { MATH_BYTE, MATH_FLOAT, MathVM, mathMut, mathMotion, mathGenerate, mathScore, mathRenderByte, mathEmuRender, mathValues };")();
+const X = new Function(core + "; return { MATH_BYTE, MATH_FLOAT, MathVM, FVM, mathMut, mathMotion, mathGenerate, mathScore, mathRenderByte, mathEmuRender, mathValues };")();
 let fails = 0;
 const ok = (c, what) => { console.log(`${what.padEnd(96)} ${c ? "ok" : "FAIL"}`); if (!c) fails++; };
 const fnv = (h, x) => Math.imul(h ^ x, 16777619) >>> 0;
@@ -82,6 +86,37 @@ const MUT_HASH = 3332514091;
   ok(moving >= 36, `generator: every formula valid, ${moving} of 40 changing over time without being noise`);
   console.log("  e.g. seed 1: " + gen[0] + "\n       seed 2: " + gen[1]);
 }
+/* ---- (V10.8.75) MATH USER: the port of BYTE's compiler against BYTE's */
+{
+  const G = JSON.parse(fs.readFileSync(path.join(HERE, "math_fvm_gold.json"), "utf8"));
+  let same = 0, bad = [], vals = 0, refused = 0;
+  for (const x of G) {
+    const c = X.FVM.compile(x.src);
+    if (!x.code || x.code.length > 64) { if (c.ok) bad.push(x.src); else refused++; continue; }
+    if (!c.ok || c.code.join() !== x.code.join()) { bad.push(x.src); continue; }
+    same++;
+    let k = 0;
+    for (; k < 3; k++) {
+      let h = 2166136261;
+      const a = [1, 7, 16][k];
+      for (let i = 0; i < 4160; i++) {
+        const t = i < 4096 ? Math.imul(i, k + 1) >>> 0 : X.FVM.hash((Math.imul(i, 7919) + k) >>> 0);
+        h = fnv(h, X.FVM.run(c.code, t, Math.imul(t, 2654435761) >>> 0, a));
+      }
+      if (h !== x.hash[k]) break;
+    }
+    if (k === 3) vals++;
+  }
+  ok(!bad.length && same >= 135, `FVM: JIANT BYTE's fvm_compile's bytes for ${same} formulas (93 of BYTE's 96 factory, every operator)${bad.length ? " NOT: " + bad.slice(0, 3).join(" | ") : ""}`);
+  ok(vals === same, `FVM.run: BYTE's fvm_run's values for all ${vals} (3 x 4160 each)`);
+  ok(refused >= 7, `FVM: BYTE's ph() lp() eu() and the ones over 64 bytes refused (${refused})`);
+  const e1 = X.FVM.compile("t * (42 & t >> 10"), e2 = X.FVM.compile("t + q"), e3 = X.FVM.compile("lp(sin(w), 0.5)");
+  ok(!e1.ok && e1.pos === 17 && !e2.ok && e2.pos === 4 && !e3.ok, `FVM: errors say what and where (${e1.error} ${e1.pos}, ${e2.error} ${e2.pos}, ${e3.error})`);
+  const p = Array.from({ length: 64 }, (_, i) => (i * 37 + 5) & 255);
+  ok(X.FVM.unpack7(X.FVM.pack7(p)).join() === p.join() && X.FVM.pack7(p).every((b) => b < 128), "pack7: 64 bytes there and back, every byte 7-bit");
+  const gen = Array.from({ length: 40 }, (_, k) => X.FVM.compile(X.mathGenerate(k + 1)));
+  ok(gen.every((c) => c.ok && c.code.length <= 64 && !c.fix), `generator: its 40 formulas are MATH USER formulas (INT, ${Math.max(...gen.map((c) => c.code.length))} B the longest)`);
+}
 /* ---- the model against the emulator */
 const WASM = process.env.EMU_WASM || path.join(HERE, "..", "build", "emu", "felucca.wasm");
 if (fs.existsSync(WASM)) {
@@ -109,6 +144,22 @@ if (fs.existsSync(WASM)) {
   const back = (k) => { const q = [31, 0, 115 + k]; new Uint8Array(ex.memory.buffer, ex.web_ed_buf(), 3).set(q); const n = ex.web_ed(3); const a = new Uint8Array(ex.memory.buffer, ex.web_ed_reply(), n); return (a[2] | a[3] << 7) - 8192; };
   const want = X.mathValues(o), got = want.map((_, k) => back(k));
   ok(got.join() === want.join() && r.l.some((x) => Math.abs(x) > 1e-3), `the emulator takes a send's eight values (ALGO 188 = B48, MOTION 200: SYNC) and sounds: ${got.join(" ")}`);
+  { /* (V10.8.75) a formula of one's own: FORMULA (100) to the emulator, ALGO USER: it plays; B01's text as USER: B01's samples */
+    const ex2 = await fresh(), b01 = X.FVM.compile(X.MATH_BYTE[0]).code;
+    const o2 = { wave: 5, f: 0, chip: 2, var: 0, motion: 0, note: 60, secs: 0.6, dry: true };
+    const u = X.mathEmuRender(ex2, { ...o2, user: true, code: b01 }), s0 = X.mathEmuRender(await fresh(), o2);
+    if (!u.formula) console.log("MATH USER on the emulator: its firmware has no FORMULA (before V10.8.75)".padEnd(96) + " skip");
+    else {
+      let d = 0; for (let i = 0; i < u.l.length; i++) d = Math.max(d, Math.abs(u.l[i] - s0.l[i]));
+      ok(d === 0, `MATH USER on the emulator: B01's bytecode at ALGO USER plays B01's samples, bit for bit (C4: under the 11 kHz cap)`);
+      const q = [100, 0, 0]; new Uint8Array(ex2.memory.buffer, ex2.web_ed_buf(), 3).set(q);
+      const n = ex2.web_ed(3), a = Array.from(new Uint8Array(ex2.memory.buffer, ex2.web_ed_reply(), n));
+      ok(a[1] === 0 && a[2] === b01.length && X.FVM.unpack7(a.slice(3)).slice(0, a[2]).join() === b01.join(), `FORMULA 0 0: the formula read back (${a[2]} B)`);
+      const f20 = X.FVM.compile(X.MATH_FLOAT[19][0] === "odd partials, built up" ? "(sin(w)+((t>>11&3)>0?sin(w*3)/3:0.)+((t>>11&3)>1?sin(w*5)/5:0.)+((t>>11&3)>2?sin(w*7)/7:0.))*3/4" : "sin(w)");
+      const uf = X.mathEmuRender(await fresh(), { ...o2, wave: 6, user: true, code: f20.code });
+      ok(f20.ok && f20.fix && uf.formula && uf.l.some((x) => Math.abs(x) > 1e-3), `MATH USER, FIX on WAVE FLOAT (F20's text in BYTE's FIX, ${f20.code && f20.code.length} B): it sounds`);
+    }
+  }
 } else console.log(`model vs emulator: no ${WASM} (EMU_WASM=...)`.padEnd(96) + " skip");
 console.log(fails ? `MATH TESTS FAILED (${fails})` : "math tests passed");
 process.exit(fails ? 1 : 0);
