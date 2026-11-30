@@ -307,11 +307,23 @@ for (const [vp, touch, tag] of [[{ width: 1280, height: 900 }, false, "desktop"]
   await p.fill("#mseed", "5"); await p.click("#mgen"); await p.waitForTimeout(100);
   m = await p.evaluate(() => window.jiantRollTest.math());
   check(`MATH (${tag}): the generator, seeded: seed 5 twice, the same formula, valid`, m.ok && m.src === g1);
+  /* the generator's family and CHAOS: FM at 80 a FIX formula (sent on WAVE FLOAT), RHYTHM at 0 an INT one; the family's
+     name in the status; the same seed, family and CHAOS the same formula */
+  const fams = await p.$$eval("#mfam option", (a) => a.map((o) => o.value));
+  await p.selectOption("#mfam", "fm"); await p.fill("#mchaos", "80"); await p.fill("#mseed", "9"); await p.click("#mgen"); await p.waitForTimeout(100);
+  const gf = await p.evaluate(() => window.jiantRollTest.math()), st1 = await p.textContent("#status");
+  await p.selectOption("#mfam", "rhythm"); await p.fill("#mchaos", "0"); await p.click("#mgen"); await p.waitForTimeout(100);
+  const gr = await p.evaluate(() => window.jiantRollTest.math());
+  await p.selectOption("#mfam", "fm"); await p.fill("#mchaos", "80"); await p.fill("#mseed", "9"); await p.click("#mgen"); await p.waitForTimeout(100);
+  const gf2 = await p.evaluate(() => window.jiantRollTest.math());
+  check(`MATH (${tag}): the generator's families (${fams.length - 1} and any) and CHAOS: FM 80 a FIX formula, RHYTHM 0 an INT one, seeded`,
+    fams[0] === "any" && fams.length >= 7 && gf.ok && gf.user && gf.fix && /FLOAT/.test(await p.textContent("#merr")) && /FM/.test(st1) && /80/.test(st1) &&
+    gr.ok && gr.user && !gr.fix && gf2.src === gf.src, `${gf.src} | ${gr.src}`);
   await p.click("#mgenp"); await p.waitForTimeout(100);
   m = await p.evaluate(() => window.jiantRollTest.math());
   check(`MATH (${tag}): a generated sound is one the device plays`, m.wave === 6 || m.stock >= 0);
   if (touch) {
-    const small = await p.$$eval("#p-math button, #p-math select", (a) => a.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 39.5).map((x) => x.textContent));
+    const small = await p.$$eval("#p-math button, #p-math select, #p-math input[type=range]", (a) => a.filter((x) => x.offsetParent && x.getBoundingClientRect().height < 39.5).map((x) => x.textContent || x.id));
     check("MATH (phone): every button at least 40 px high", !small.length, small.join());
   }
   await p.click("#tabs button[data-tab='sound']");

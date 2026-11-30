@@ -195,7 +195,8 @@
   .rstrip { display: block; width: 100%; height: 140px; border-radius: 6px; touch-action: none; }
   @media (max-width: 760px) { .rmain { grid-template-columns: 1fr; } }
   /* MATH: the formula, its picture (the formula's samples as heat), the device's knobs */
-  #p-math button, #p-math select { min-height: 40px; }
+  #p-math button, #p-math select, #p-math input[type=range] { min-height: 40px; }
+  .mchaos { display: inline-flex; align-items: center; gap: 6px; } #mchaos { width: 140px; } #mchaosv { min-width: 2.2em; font: 600 14px "Inter Tight", sans-serif; }
   #p-math .seg button { min-width: 52px; }
   .mgrid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 12px; align-items: start; }
   #mf { width: 100%; box-sizing: border-box; font: 500 15px/1.45 "IBM Plex Mono", ui-monospace, monospace; resize: vertical; min-height: 96px; }
@@ -547,7 +548,9 @@
     <div class="mknobs" id="mknobs"></div>
     <p class="bar"><button type="button" id="mplay" data-t="mathPlay"></button><button type="button" id="mstop" data-t="mathStop"></button>
       <label><input type="checkbox" id="mloop"> <span data-t="mathLoop"></span></label><span id="msrc" class="dim" aria-live="polite"></span></p>
-    <p class="bar"><label><span data-t="mathSeed"></span> <input type="number" id="mseed" min="1" value="1" style="width:7em"></label>
+    <p class="bar mgenbar"><label><span data-t="mathSeed"></span> <input type="number" id="mseed" min="1" value="1" style="width:7em"></label>
+      <label><span data-t="mathFamily"></span> <select id="mfam"></select></label>
+      <label class="mchaos"><span data-t="mathChaos"></span> <input type="range" id="mchaos" min="0" max="100" value="40"> <b id="mchaosv">40</b></label>
       <button type="button" id="mgen" data-t="mathGen"></button><button type="button" id="mgenp" data-t="mathGenPatch"></button></p>
     <p class="bar"><label><span data-t="track"></span> <select id="mtrk" onchange="this.dataset.touched=1"></select></label>
       <button type="button" id="msend" data-t="mathSend"></button><button type="button" id="mread" data-t="mathRead"></button>
@@ -3612,40 +3615,287 @@ function mathRenderByte(o) {
   }
   return out;
 }
-/* the generator: random but musical, seeded (xorshift32, as ui_euclid.c eu_rnd). Built from the families of the
-   firmware's own formulas: a melody read from a nibble table (B07, B23, B46), Sierpinski and its rhythms (B14, B42),
-   the multiplied-and-shifted classics (B01 B02 B18 B41), modulo textures (B05), a bass of t's slow bits (B09); combined
-   with | ^ + and a rhythmic gate. Each is tried in the model and kept only if it moves (not a drone) and is not noise */
+/* the generator (the owner: "poco versátiles, cambios muy suaves"): seeded (xorshift32, as ui_euclid.c eu_rnd), in
+   families each its own sound, and CHAOS (0 .. 100) changing the formula's build, not only its numbers. A formula of
+   JIANT FM's MATH USER (V10.8.75): FVM compiles it to at most 64 bytes and a stack of 12, with none of ph() lp() hp()
+   eu() nor FUNC's calls and only t w a n v; INT (bytebeat, WAVE BYTE: 5) or FIX (floatbeat, WAVE FLOAT: 6).
+     mathGenerate(seed)                   a text (as before): a family from the seed, CHAOS 40
+     mathGenerate(seed, {family, chaos})  {src, fix, wave (5 | 6), family, chaos, bytes, stack}; family one of
+                                          MATH_FAMILIES' ids or "any" (from the seed); one (seed, family, chaos) is
+                                          one formula
+   CHAOS: 0 the family's own shapes with its musical numbers; then, the higher, the more odd numbers in them and the more
+   rewrites of the formula (each one kept only while it still fits the device): from a rhythmic gate or a second voice
+   (20 ..) to t or w bent into another time, a bit-crush, an xor, a phase modulation (30 ..), to a modulo, a waveshaper,
+   a switch between two formulas, another family's formula mixed in (55 ..), and t replaced by a whole other formula,
+   every t bent, two formulas multiplied (80 ..). Each is heard (FVM.run, as the device) before it is kept: sounding in
+   most of four places far apart, not stuck at one value, not white noise, changing over time; else the next try (a
+   seed's tries are its own, so the same again) */
+const MATH_FAMILIES = [
+  { id: "sierpinski", en: "Sierpinski / XOR", es: "Sierpinski / XOR", ja: "シェルピンスキー / XOR", fix: false },
+  { id: "melodic", en: "Melodic", es: "Melódica", ja: "メロディ", fix: false },
+  { id: "fm", en: "FM / float", es: "FM / float", ja: "FM / フロート", fix: true },
+  { id: "glitch", en: "Glitch / granular", es: "Glitch / granular", ja: "グリッチ / グラニュラー", fix: false },
+  { id: "drone", en: "Drone", es: "Drone", ja: "ドローン", fix: true },
+  { id: "rhythm", en: "Rhythm", es: "Ritmo", ja: "リズム", fix: false },
+  { id: "chip", en: "Chip / pulse", es: "Chip / pulso", ja: "チップ / パルス", fix: false },
+];
 function mathRng(seed) { let s = (seed >>> 0) || 0x9E3779B9; return () => { s ^= s << 13; s >>>= 0; s ^= s >>> 17; s ^= s << 5; s >>>= 0; return s; }; }
-function mathGenerate(seed) {
-  const r = mathRng(seed), pick = (a) => a[r() % a.length], rn = (lo, hi) => lo + r() % (hi - lo + 1);
-  const NIB = [[4, 5, 6, 8], [6, 8, 9, 12], [3, 4, 6, 8, 9], [5, 6, 8, 10, 12], [8, 9, 10, 12, 15], [4, 6, 9, 12]];   /* ratios: just intervals */
-  const table = () => { const set = pick(NIB); let h = 0; for (let k = 0; k < 4; k++) h = (h << 4) | pick(set); return "0x" + (h >>> 0).toString(16).toUpperCase(); };
-  const sh = () => rn(9, 13), fast = () => rn(3, 8);
-  const terms = [
-    () => `t * (${table()} >> (t >> ${sh()} & 12) & 15)`,
-    () => `(t * ${pick([3, 5, 7, 9])} & t >> ${fast()})`,
-    () => `t * (t >> ${sh()} & t >> ${rn(8, 10)} & ${pick([63, 123, 47, 29])} & t >> ${fast()})`,
-    () => `(t & t >> ${rn(6, 9)})`,
-    () => `t * ((t >> ${rn(9, 12)} | t >> ${rn(8, 10)}) & ${pick([63, 46, 82, 29])} & t >> ${rn(4, 9)})`,
-    () => `((t >> ${rn(10, 13)} | t % ${pick([24, 19, 13, 37])}) & (t >> ${fast()} | t % ${pick([16, 23, 31])})) << ${rn(1, 3)}`,
-    () => `(t >> ${rn(3, 5)}) * (${pick([7, 13, 11])} & ${table()} >> (t >> ${sh()} & 12))`,
-    () => `t * (t >> ${sh()} & a) ^ t >> ${rn(3, 5)}`,
-    () => `(t * a & t >> ${rn(6, 9)}) | (t * ${pick([2, 3, 5])} & t >> ${rn(9, 11)})`,
-  ];
-  const gates = [(x) => x, (x) => `(${x}) * (t >> ${sh()} & 1 ? 1 : ${pick([2, 3])})`, (x) => `(${x}) >> (t >> ${rn(12, 15)} & ${pick([1, 3])})`,
-    (x) => `(${x}) & (t >> ${rn(9, 12)} & ${pick([1, 3, 5])} ? 255 : ${pick([127, 63, 0])})`];
+/* the scales as a table's characters (each the ratio x 48: 48 '0' the root, 72 'H' the fifth, 96 '`' the octave; never
+   a quote or a backslash): major and minor pentatonic, the harmonics, dorian, minor */
+const MG_SCALES = [[48, 54, 60, 72, 80, 96, 108], [48, 58, 64, 72, 86, 96, 115], [48, 60, 72, 84, 96, 108, 120],
+  [48, 54, 58, 64, 72, 80, 86, 96], [48, 54, 58, 64, 72, 77, 86, 96]];
+const MG_FIX = (v) => { const s = String(Math.round(v * 1000) / 1000); return s.includes(".") ? s : s + ".0"; };
+function mgCtx(r, c) {
+  const g = { r, c, u: () => r() / 4294967296, pick: (a) => a[r() % a.length], rn: (lo, hi) => lo + r() % (hi - lo + 1) };
+  g.odd = () => g.u() < c * 0.7;                                    /* (an odd number instead of a musical one) */
+  g.k = (list, lo, hi) => (g.odd() ? g.rn(lo, hi) : g.pick(list));
+  g.kf = (list, lo, hi) => MG_FIX(g.odd() ? lo + g.u() * (hi - lo) : g.pick(list));
+  g.ka = (list, lo, hi) => (g.u() < 0.15 ? "a" : g.k(list, lo, hi));  /* (VARIANT's a now and then) */
+  /* a line of n notes of a scale (a walk, now and then a leap; at CHAOS anywhere), as a table */
+  g.seq = (n) => {
+    const sc = g.pick(MG_SCALES); let i = 0, s = "";
+    for (let k = 0; k < n; k++) {
+      const ch = g.odd() && g.u() < 0.5 ? g.pick([40, 43, 45, 47, 49, 53, 59, 61, 67, 71, 79, 83, 89, 97, 101, 103, 107, 113])
+        : sc[i];
+      s += String.fromCharCode(ch);
+      i = Math.max(0, Math.min(sc.length - 1, i + g.pick([-2, -1, -1, 1, 1, 2, 0, 3, -3])));
+    }
+    return `"${s}"`;
+  };
+  g.chord = () => { const sc = g.pick(MG_SCALES), r0 = g.rn(0, 2); return `"${[0, 2, 4, 6].map((d) => String.fromCharCode(sc[Math.min(sc.length - 1, r0 + d)])).join("")}"`; };
+  return g;
+}
+/* the families' own shapes (CHAOS 0: one of these with musical numbers) */
+const MG_FAM = {
+  sierpinski: (g) => g.pick([
+    () => `t & t >> ${g.rn(6, 9)}`,
+    () => `t * (t >> ${g.rn(10, 12)} & t >> ${g.rn(7, 9)} & ${g.k([123, 63, 47, 29], 17, 250)} & t >> ${g.rn(3, 5)})`,
+    () => `(t * ${g.ka([3, 5, 7, 9], 3, 31)} & t >> ${g.rn(5, 8)}) | (t * ${g.k([2, 3, 4, 5], 2, 29)} & t >> ${g.rn(8, 11)})`,
+    () => `t * ((t >> ${g.rn(9, 12)} | t >> ${g.rn(7, 9)}) & ${g.k([63, 46, 82, 29], 13, 127)} & t >> ${g.rn(3, 6)})`,
+    () => `(t ^ t >> ${g.rn(5, 9)}) * (t >> ${g.rn(10, 13)} & ${g.ka([3, 5, 7], 3, 15)})`,
+    () => `(t & t >> ${g.rn(8, 10)}) * (t >> ${g.rn(4, 6)} & t >> ${g.rn(9, 12)})`,
+    () => `t * (t >> ${g.rn(8, 10)} ^ t >> ${g.rn(11, 13)}) & t >> ${g.rn(5, 7)}`,
+    () => `(t * ${g.k([9, 5, 3], 3, 21)} & t >> ${g.rn(4, 5)}) | (t * ${g.k([5, 3, 2], 2, 13)} & t >> ${g.rn(7, 8)}) | (t * ${g.k([3, 2], 2, 9)} & t >> ${g.rn(10, 11)})`,
+  ])(),
+  melodic: (g) => {
+    const K = g.rn(11, 13), S = g.rn(2, 3), q = g.seq(8);
+    return g.pick([
+      () => `t * ${q}[t >> ${K} & 7] >> ${S}`,
+      () => `(t * ${q}[t >> ${K} & 7] >> ${S} & 255) * (~t >> ${K - 8} & 255) >> 8`,
+      () => `sin(t * ${q}[t >> ${K} & 7] >> ${S}) + sin(t * ${q}[t - ${1 << (K - 1)} >> ${K} & 7] >> ${S + 1}) >> 1`,
+      () => `tri(t * ${g.chord()}[t >> ${g.rn(9, 10)} & 3] >> ${S}) + (t * ${g.seq(4)}[t >> ${K + 1} & 3] >> ${S + 2} & 127) >> 1`,
+      () => `(t * ${q}[t >> ${K} & 7] >> ${S} & 127) + (t * ${g.seq(4)}[t >> ${K + 2} & 3] >> ${S + 2} & 127)`,
+      () => { const sc = g.pick([[4, 5, 6, 8, 9, 10, 12, 15], [6, 8, 9, 12, 15], [4, 6, 8, 9, 12], [5, 6, 8, 10, 12, 15]]); let h = 0;
+        for (let k = 0; k < 8; k++) h = (h * 16 + g.pick(sc)) >>> 0; return `t * (0x${h.toString(16).toUpperCase()} >> (t >> ${K - 2} & 28) & 15) >> 1`; },
+    ])();
+  },
+  fm: (g) => {
+    const R = g.k([1, 1, 2, 3], 1, 6), M = g.k([2, 3, 4, 5, 7], 2, 13), I = g.kf([0.15, 0.25, 0.35], 0.05, 1.2);
+    return g.pick([
+      () => `sin(w * ${R} + sin(w * ${M}) * fix(~t >> ${g.rn(4, 6)} & 255) / ${g.k([256, 384, 512], 150, 1000)})`,
+      () => `sin(w * ((t >> ${g.rn(11, 13)} & 3) + 1) + sin(w * ${M}) * ${I})`,
+      () => `sin(w + sin(w * ${M} + sin(w * ${g.k([2, 3, 5], 2, 11)}) * ${g.kf([0.1, 0.2], 0.05, 0.8)}) * fix(~t >> 5 & 255) / ${g.k([400, 600], 200, 1200)})`,
+      () => `(sin(w) + sin(w * ${g.k([2, 3], 2, 9)}) / 2 + sin(w * ${g.k([4, 5, 6], 3, 15)}) / 3) * fix(~t >> ${g.rn(4, 5)} & 255) / 400`,
+      () => `sin(w * ${R}) * sin(w * ((t >> ${g.rn(11, 13)} & 7) + ${M}) + sin(w) * ${I})`,
+      () => `sin(w * ("${g.pick(["1235", "1234", "2345", "1246", "1358"])}"[t >> ${g.rn(11, 13)} & 3] & 15) + sin(w * ${M}) * ${I})`,
+    ])();
+  },
+  glitch: (g) => {
+    const K = g.rn(11, 13), T = "(" + g.pick([
+      () => `(t >> ${K} << ${K} | t & ${(1 << g.rn(8, 10)) - 1})`,                       /* a slice stuttered */
+      () => `((rnd(t >> ${K}) & ${0x3F << 10}) + (t & ${(1 << g.rn(9, 11)) - 1}))`,         /* grains, anywhere */
+      () => `(t ^ (t >> ${K} & 1) * ${(1 << K) - 1})`,                                        /* slices reversed */
+      () => `t % (${g.k([700, 1100, 1500], 300, 3000)} + (t >> ${K} & 3) * ${g.k([400, 600], 100, 900)})`,  /* chopped */
+      () => `(t >> ${g.rn(3, 5)} << ${g.rn(3, 5)} | t >> ${K} & ${g.k([255, 127], 31, 511)})`, /* held, a rate down */
+    ])() + ")";
+    const base = g.pick([
+      () => `${T} * (${T} >> ${g.rn(9, 11)} & ${g.k([5, 7, 13, 46], 3, 63)})`,
+      () => `${T} * ${g.k([3, 5, 7], 3, 17)} & ${T} >> ${g.rn(5, 8)}`,
+      () => `${T} * ${g.seq(4)}[${T} >> ${g.rn(10, 12)} & 3] >> ${g.rn(3, 5)}`,
+      () => `(${T} >> ${g.rn(4, 6)} | ${T} >> ${g.rn(6, 9)}) * ${g.k([3, 5, 10], 2, 30)}`,
+    ])();
+    return g.pick([() => base, () => `(${base}) & ${g.k([0xF0, 0xE0, 0xC0], 0x81, 0xFE)}`, () => `(${base}) >> ${g.rn(5, 6)} << ${g.rn(5, 6)}`])();
+  },
+  drone: (g) => {
+    const d = () => MG_FIX(1 + (g.odd() ? g.u() * 0.03 : g.pick([0.002, 0.003, 0.004, 0.006, 0.009])) * (g.r() & 1 ? 1 : -1));
+    const iv = () => MG_FIX(g.pick([0.5, 1.5, 2, 1.25, 1.333, 3, 0.75]) * (1 + (g.u() * 0.012 - 0.006)) + (g.odd() ? g.u() * 0.2 : 0));
+    const L = g.rn(7, 9), F = () => g.pick(["sin", "sin", "tri", "saw", "sqr"]);
+    return g.pick([
+      () => `(saw(w) + saw(w * ${d()}) + saw(w * ${d()})) / 4`,
+      () => `(${F()}(w) + ${F()}(w * ${d()}) + ${F()}(w * ${iv()})) / ${g.k([3, 4], 3, 6)}`,
+      () => `(sin(w) + sin(w * ${d()}) + sin(w * ${iv()}) + sin(w * ${iv()})) / 4`,
+      () => `${F()}(w * ${d()} + sin(w * ${g.k([2, 3], 2, 7)}) * fix(sin(t >> ${L})) / ${g.k([300, 400], 150, 900)})`,
+      () => `tri(w) * 0.5 + sin(w * ${d()} * 2 + tri(w * 0.5) * fix(sin(t >> ${L})) / 600) * 0.4`,
+      () => `(t * ${g.k([2, 3, 4], 2, 7)} & 255) + (t * ${g.rn(514, 520) + 256 * g.rn(0, 2)} >> 8 & 255) >> 1`,
+      () => `(${F()}(w * 0.5) + ${F()}(w * ${d()}) + ${F()}(w * ${iv()})) * (fix(sin(t >> ${L})) / 1024 + 0.1)`,
+      () => `(${F()}(w * 0.5) + ${F()}(w * ${iv()})) * (0.3 + fix(sin(t >> ${L})) / ${g.k([1024, 768], 512, 2048)})`,
+      () => `${F()}(w + fix(rnd(t >> ${g.rn(5, 7)}) & 255) / ${g.k([2048, 4096], 1024, 8192)}) * 0.6 + ${F()}(w * ${d()}) * 0.3`,
+    ])();
+  },
+  rhythm: (g) => {
+    const B = g.rn(11, 12), c0 = g.k([1000, 1200, 1400, 1700, 2000], 600, 3000), kc = Math.round(c0 * c0 * g.rn(B === 12 ? 4 : 7, B === 12 ? 7 : 11));
+    const kick = `(sin(${kc} / ((t & ${(1 << B) - 1}) + ${c0})) * (~t >> ${B - 8} & 255) >> ${g.pick([8, 9, 9])})`;
+    const hat = `((rnd(t * ${g.rn(1, 60) * 2 + 1}) & 255 >> (t >> ${B - g.rn(5, 7)} & 15)) >> ${g.rn(2, 3)})`;
+    const pat = () => g.k([0x93, 0xB5, 0x89, 0xA9, 0x95, 0xD5, 0x8B, 0xAD], 0x81, 0xFF);
+    return g.pick([
+      () => `${kick} + ${hat}`,
+      () => `(${pat()} >> (t >> ${B} & 7) & 1 ? ${kick} : 0) + ${hat}`,
+      () => `${kick} + (rnd(t) & (t >> ${B} & 1 ? ~t >> ${B - 8} & 255 : 0)) / ${g.rn(2, 4)}`,
+      () => `${kick} + (t * ${g.seq(4)}[t >> ${B + 2} & 3] >> ${g.rn(5, 6)} & (~t >> ${B - 8} & 127))`,
+      () => `(t * ${g.seq(4)}[t >> ${B - 2} & 3] >> ${g.rn(3, 5)} & 255) * (~t >> ${B - 10} & 63) >> 6 | ${hat}`,
+      () => `(${pat()} >> (t >> ${B - 1} & 7) & 1) * (t * ${g.k([3, 5], 2, 9)} >> ${g.rn(1, 3)} & ~t >> ${B - 9} & 255)`,
+      () => `(${pat()} >> (t >> ${B - 1} & 7) & 1 ? ${kick} : 0) + (rnd(t >> ${g.rn(0, 2)}) & (${pat()} >> (t >> ${B - 2} & 7) & 1 ? ~t >> ${B - 10} & 127 : 0))`,
+      () => `(${pat()} >> (t >> ${B - 2} & 7) & 1) * (sin(t * ${g.k([3, 5, 7], 2, 11)} >> 1) & ~t >> ${B - 10} & 255) + ${hat}`,
+    ])();
+  },
+  chip: (g) => {
+    const A = g.rn(6, 8), S = g.rn(2, 4), K = g.rn(11, 12);
+    return g.pick([
+      () => `(t * ${g.chord()}[t >> ${A} & 3] >> ${S} & 255) < ${g.pick([128, 64, `(t >> ${g.rn(5, 7)} & 255)`])} ? ${g.k([200, 180], 140, 250)} : ${g.k([56, 70], 10, 100)}`,
+      () => `(t * ${g.seq(8)}[t >> ${K} & 7] >> ${S} & 128) + tri(t * ${g.seq(4)}[t >> ${K + 2} & 3] >> ${S + 2}) >> 1`,
+      () => `(t * ${g.ka([3, 4, 6], 2, 9)} >> ${S} & 64) + (t * ${g.seq(8)}[t >> ${K} & 7] >> ${S} & 64) + (t * ${g.chord()}[t >> ${A} & 3] >> ${S + 1} & 64)`,
+      () => `(t * ${g.chord()}[t >> ${A} & 3] >> ${S} & 128) + (rnd(t >> 2) & ~t >> ${K - 8} & ${g.k([63, 127], 15, 255)})`,
+      () => `(t * ${g.seq(8)}[t >> ${K} & 7] >> ${S} & 255) > (t >> ${g.rn(3, 6)} & 255) ? ~t >> ${K - 8} & 255 : 0`,
+    ])();
+  },
+};
+/* a t (or w) outside the strings, one of them chosen (all: every one), replaced by rep (which may hold t) */
+function mgSub(g, src, name, rep, all) {
+  const parts = src.split(/("[^"]*")/), at = [];
+  parts.forEach((p, k) => { if (k & 1) return; const re = new RegExp(`\\b${name}\\b`, "g"); let m; while ((m = re.exec(p))) at.push([k, m.index]); });
+  if (!at.length) return src;
+  for (const [k, i] of (all ? at.reverse() : [g.pick(at)])) parts[k] = parts[k].slice(0, i) + `(${typeof rep === "function" ? rep() : rep})` + parts[k].slice(i + 1);
+  return parts.join("");
+}
+/* one number outside the strings made odd: a shift a step, any other a number near it */
+function mgOdd(g, src) {
+  const parts = src.split(/("[^"]*")/), at = [];
+  parts.forEach((p, k) => { if (k & 1) return; const re = /(?<![\w.])(\d+\.\d+|\d+)(?![\w.])/g; let m; while ((m = re.exec(p))) at.push([k, m.index, m[0]]); });
+  if (!at.length) return src;
+  const [k, i, s] = g.pick(at), v = Number(s);
+  const nv = s.includes(".") ? MG_FIX(v * (0.6 + g.u() * 0.9) + 0.001) : v <= 16 ? String(Math.max(1, v + g.pick([-2, -1, 1, 2]))) : String((Math.round(v * (0.5 + g.u() * 1.5)) | 1) >>> 0);
+  parts[k] = parts[k].slice(0, i) + nv + parts[k].slice(i + s.length);
+  return parts.join("");
+}
+/* t bent: another time */
+const MG_INT_WARP = (g) => g.pick([() => `t ^ t >> ${g.rn(5, 10)}`, () => `t | t >> ${g.rn(3, 8)}`, () => `t % ${g.k([3000, 4096, 6000], 500, 9000)}`,
+  () => `t >> ${g.rn(3, 6)} << ${g.rn(3, 6)}`, () => `t * ${g.k([3, 5], 2, 13)} >> ${g.rn(1, 3)}`, () => `t + (t >> ${g.rn(7, 10)} & t >> ${g.rn(10, 13)})`,
+  () => `t >> ${g.rn(11, 13)} & 1 ? t : ${g.k([2048, 4096], 1000, 9000)} - t`])();
+/* the rewrites: [the CHAOS from, the formula's type (fix; null either), (g, x, fam) -> x', the families whose own idiom it
+   is (null: every family's)]. Another family's idiom only from CHAOS 80: the families keep their own sound below */
+const MG_SIE = ["sierpinski", "glitch"], MG_TON = ["melodic", "chip"];
+const MG_REW = [
+  [0.15, false, (g, x) => `(${x}) >> (t >> ${g.rn(12, 14)} & 1)`, null],
+  [0.15, false, (g, x, f) => { const y = MG_FAM[MG_INT.includes(f) ? f : g.pick(MG_INT)](g); return y === x ? x : `(${x}) + (${y}) >> 1`; }, null],
+  [0.15, false, (g, x) => `(${x}) | t >> ${g.rn(4, 7)}`, MG_SIE],
+  [0.15, false, (g, x) => `((${x}) & 255) * (~t >> ${g.rn(3, 5)} & 255) >> 8`, ["melodic", "chip", "rhythm"]],
+  [0.15, false, (g, x) => `(${x}) + ((rnd(t) & 255 >> (t >> ${g.rn(5, 6)} & 15)) >> 2)`, ["rhythm"]],
+  [0.15, true, (g, x) => `(${x}) * 0.7 + sin(w * ${g.k([2, 3, 4], 2, 9)}) * ${g.kf([0.2, 0.3], 0.1, 0.5)}`, null],
+  [0.15, true, (g, x) => `(${x}) * fix(~t >> ${g.rn(4, 6)} & 255) / 256`, ["fm"]],
+  [0.15, true, (g, x, f) => { const y = MG_FAM[MG_FLT.includes(f) ? f : g.pick(MG_FLT)](g); return y === x ? x : `((${x}) + (${y})) / 2`; }, null],
+  [0.15, true, (g, x) => `(${x}) * 0.7 + saw(w * ${MG_FIX(1 + g.kf([0.004, 0.007], 0.001, 0.04) * (g.r() & 1 ? 1 : -1))}) * 0.3`, ["drone"]],
+  [0.3, false, (g, x) => mgSub(g, x, "t", MG_INT_WARP(g)), MG_SIE],
+  [0.3, false, (g, x) => `(${x}) & ${g.k([0xF0, 0xE0, 0xC8], 0x81, 0xFE)}`, ["glitch"]],
+  [0.3, false, (g, x) => `(${x}) >> ${g.rn(4, 6)} << ${g.rn(4, 6)}`, ["glitch"]],
+  [0.3, false, (g, x) => mgSub(g, x, "t", () => `t >> ${g.rn(12, 13)} << ${g.rn(12, 13)} | t & ${(1 << g.rn(8, 10)) - 1}`), ["glitch"]],
+  [0.3, false, (g, x) => `(${x}) ^ t >> ${g.rn(4, 9)}`, MG_SIE],
+  [0.3, false, (g, x) => `(${x}) * (t >> ${g.rn(10, 13)} & 3)`, ["sierpinski"]],
+  [0.3, false, (g, x) => mgSub(g, x, "t", () => `t << (t >> ${g.rn(13, 15)} & 1)`), MG_TON],
+  [0.3, false, (g, x) => mgSub(g, x, "t", () => `t + (sin(t >> ${g.rn(2, 4)}) >> ${g.rn(2, 4)})`), MG_TON],
+  [0.3, false, (g, x) => `(${x}) + (t * ${g.chord()}[t >> ${g.rn(6, 8)} & 3] >> ${g.rn(3, 4)} & 64) >> 1`, ["chip"]],
+  [0.3, false, (g, x) => `(${x}) | rnd(t * ${g.rn(1, 60) * 2 + 1} >> ${g.rn(1, 3)}) & ~t >> ${g.rn(3, 4)} & ${g.k([31, 63], 7, 127)}`, ["chip", "rhythm"]],
+  [0.3, false, (g, x) => `(${x}) * (${g.k([0xB7, 0xDB, 0xEE], 0x81, 0xFF)} >> (t >> ${g.rn(11, 12)} & 7) & 1)`, ["rhythm", "melodic"]],
+  [0.3, false, (g, x) => mgSub(g, x, "t", () => `t + (t >> ${g.rn(10, 11)} & 1) * ${g.k([200, 300], 50, 700)}`), ["rhythm"]],
+  [0.3, false, (g, x) => `(${x}) + (t * ${g.k([3, 4, 6], 2, 9)} >> ${g.rn(5, 6)} & ~t >> ${g.rn(3, 5)} & 63)`, ["rhythm"]],
+  [0.3, true, (g, x) => mgSub(g, x, "w", () => `w + sin(w * ${g.k([2, 3, 5], 2, 13)}) * ${g.kf([0.1, 0.2], 0.05, 0.6)}`), null],
+  [0.3, true, (g, x) => mgSub(g, x, "w", () => `w * ((t >> ${g.rn(11, 13)} & 3) + 1)`), ["fm"]],
+  [0.3, true, (g, x) => mgSub(g, x, "w", () => `w + sin(w * ${g.k([2, 3], 2, 7)}) * fix(sin(t >> ${g.rn(7, 9)})) / ${g.k([1024, 2048], 512, 4096)}`), ["drone"]],
+  [0.3, true, (g, x) => `sin((${x}) * ${g.kf([0.5, 0.75], 0.3, 1.6)})`, null],
+  [0.3, true, (g, x) => `sat((${x}) * ${g.k([2, 3], 2, 6)})`, null],
+  [0.3, true, (g, x) => `(${x}) * sin(w * ${g.kf([1.5, 3.0], 0.5, 7.3)})`, ["fm"]],
+  [0.55, false, (g, x) => `(${x}) % ${g.k([251, 193, 127], 37, 251)}`, null],
+  [0.55, false, (g, x) => `${g.pick(["sin", "tri"])}(${x})`, null],
+  [0.55, false, (g, x, f) => `t >> ${g.rn(11, 14)} & 1 ? ${x} : ${MG_FAM[g.pick(MG_INT)](g)}`, null],
+  [0.55, false, (g, x) => `(${x}) ${g.pick(["^", "+", "|", "-"])} (${MG_FAM[g.pick(MG_INT)](g)})`, null],
+  [0.55, false, (g, x) => `(${x}) + sin(t * ${g.k([3, 4, 6], 2, 9)} + sin(t * ${g.k([2, 3, 5], 2, 11)})) >> 1`, null],
+  [0.55, true, (g, x) => `floor((${x}) * ${g.k([4, 6], 2, 9)}) / ${g.k([4, 6], 2, 9)}`, null],
+  [0.55, true, (g, x) => `abs(${x}) * 2 - 1.0`, null],
+  [0.55, true, (g, x) => `(${x}) * 0.7 + fix(${MG_FAM[g.pick(MG_INT)](g)} & 255) / 768`, null],
+  [0.55, true, (g, x) => `t >> ${g.rn(11, 14)} & 1 ? ${x} : ${MG_FAM[g.pick(MG_FLT)](g)}`, null],
+  [0.55, null, (g, x) => mgOdd(g, x), null],
+  [0.55, null, (g, x) => mgOdd(g, x), null],
+  [0.8, false, (g, x) => mgSub(g, x, "t", () => `t * (${MG_FAM[g.pick(MG_INT)](g)} & ${g.k([7, 15], 3, 31)}) >> ${g.rn(2, 4)}`), null],
+  [0.8, false, (g, x) => mgSub(g, x, "t", MG_INT_WARP(g), true), null],
+  [0.8, false, (g, x) => `(${x}) * (${MG_FAM[g.pick(MG_INT)](g)}) >> ${g.rn(6, 8)}`, null],
+  [0.8, null, (g, x) => mgSub(g, x, "t", MG_INT_WARP(g)), null],
+  [0.8, true, (g, x) => mgSub(g, x, "w", () => `w + fix(${MG_FAM[g.pick(MG_INT)](g)} & 255) / ${g.k([512, 1024], 256, 2048)}`), null],
+  [0.8, true, (g, x) => `sin((${x}) * ${g.kf([0.7, 1.3], 0.4, 2.5)} + w * ${g.k([1, 2], 1, 5)})`, null],
+  [0.8, true, (g, x) => mgSub(g, x, "w", () => `w * fix(t >> ${g.rn(10, 12)} & 7) / 4`), null],
+];
+const MG_INT = MATH_FAMILIES.filter((f) => !f.fix).map((f) => f.id), MG_FLT = MATH_FAMILIES.filter((f) => f.fix).map((f) => f.id);
+/* heard as the device runs it (FVM.run; FIX: w the phase, t << 11): four windows of 2048 t far apart (at C4 t moves at
+   ~8 kHz) -> {loud (windows sounding), dc, zcr (white noise: 0.5), moves (windows unlike)} */
+function mathGenHear(code, a = 5, W = 2048) {
+  const fix = !!(code[0] & 1), hs = new Set();
+  let loud = 0, dc = 0, zcr = 0;
+  for (const t0 of [0, 12288, 40960, 98304]) {
+    const xs = new Float32Array(W);
+    let m = 0, h = 0;
+    for (let i = 0; i < W; i++) {
+      const t = t0 + i, v = fix ? FVM.sample(code, FVM.run(code, t, (t << 11) >>> 0, a)) / 32768 : ((FVM.run(code, t, 0, a) & 255) - 127.5) / 128;
+      xs[i] = v; m += v; h = Math.imul(h ^ Math.round(v * 64), 16777619) >>> 0;
+    }
+    m /= W;
+    let s2 = 0, z = 0;
+    for (let i = 0; i < W; i++) { s2 += (xs[i] - m) ** 2; if (i && (xs[i] > m) !== (xs[i - 1] > m)) z++; }
+    if (Math.sqrt(s2 / W) > 0.04) loud++;
+    dc += Math.abs(m) / 4; zcr += z / W / 4; hs.add(h);
+  }
+  return { loud, dc, zcr, moves: hs.size };
+}
+const mgOk = (h) => h.loud >= 3 && h.dc < 0.85 && h.zcr < 0.42 && h.moves >= 2;
+/* the text a formula of the device's: compiled (FVM), at most 64 bytes, a stack of 12 (FVM refuses more), no state's
+   or FUNC's calls, only the variables JIANT FM gives */
+function mathGenValid(src) {
+  if (/\b(ph|lp|hp|eu|note|chord|kick|snare|hat)\s*\(/.test(src)) return null;
+  const names = src.replace(/"[^"]*"/g, "").match(/\b[A-Za-z_]\w*\b/g) || [];
+  if (names.some((n) => !/^(t|w|a|n|v|sin|cos|tri|saw|sqr|abs|min|max|floor|int|fix|rnd|sat|clip)$/.test(n) && !/^0x/i.test(n))) return null;
+  const c = FVM.compile(src);
+  return c.ok && c.code.length <= FVM.MAX && c.depth <= FVM.DEPTH ? c : null;
+}
+function mathGenerate(seed, opt) {
+  const legacy = opt == null || typeof opt !== "object", o = legacy ? {} : opt;
+  const chaos = Math.max(0, Math.min(100, Math.round(Number.isFinite(+o.chaos) ? +o.chaos : 40))), c = chaos / 100;
+  const h32 = (x) => FVM.hash(x >>> 0);
+  let fi = MATH_FAMILIES.findIndex((f) => f.id === o.family);
+  if (fi < 0) fi = h32((seed >>> 0) ^ 0xA5A5) % MATH_FAMILIES.length;   /* (any: the seed's own, whatever the CHAOS) */
+  const fam = MATH_FAMILIES[fi].id, g = mgCtx(mathRng(h32(h32(seed >>> 0) + fi * 0x9E3779B9 + chaos * 0x85EBCA77) || 1), c);
+  const rew = MG_REW.map(([lv, fx, fn, fams]) => [fams && !fams.includes(fam) ? Math.max(lv, 0.8) : lv, fx, fn]).filter(([lv]) => lv <= c);
   let best = null;
   for (let tries = 0; tries < 24; tries++) {
-    const k = r() % 3, a1 = pick(terms)(), op = pick(["|", "^", "+"]);
-    const src = pick(gates)(k ? `(${a1}) ${op} (${pick(terms)()})` : a1);
-    const c = MathVM.compile(src); if (!c.ok) continue;
-    const sc = mathScore(c.fn, 1 + (r() % 16));
-    if (!best || sc > best.sc) best = { src, sc };
-    if (sc > 0.55) break;
+    let src = MG_FAM[fam](g);
+    let cc = mathGenValid(src);
+    if (!cc) continue;
+    const n = Math.round(c * 6 + g.u() * c * 2);
+    const used = new Set();
+    for (let i = 0, k = 0; i < n && k < n * 4; k++) {
+      /* (the rewrites of the formula's type, not one twice; those of the CHAOS's own height three times as likely) */
+      const can = [];
+      rew.forEach(([lv, f], j) => { if ((f === null || f === !!cc.fix) && !used.has(j)) for (let w = lv >= c - 0.3 ? 3 : 1; w--;) can.push(j); });
+      if (!can.length) break;
+      const j = g.pick(can), s2 = rew[j][2](g, src, fam), c2 = s2 !== src && mathGenValid(s2);
+      if (c2 && mgOk(mathGenHear(c2.code, 5, 512))) { src = s2; cc = c2; used.add(j); i++; }
+    }
+    const h = mathGenHear(cc.code), ok = mgOk(h);
+    if (!best || (ok && !best.ok)) best = { src, cc, ok };
+    if (ok) break;
   }
-  return best.src;
+  if (!best) { const src = MATH_FAMILIES[fi].fix ? "sin(w + sin(w * 2) * fix(~t >> 5 & 255) / 512)" : "t * (t >> 11 & t >> 8 & 123 & t >> 3)"; best = { src, cc: FVM.compile(src) }; }
+  if (legacy) return best.src;
+  const fix = !!best.cc.fix;
+  return { src: best.src, fix, wave: fix ? 6 : 5, family: fam, chaos, bytes: best.cc.code.length, stack: best.cc.depth, toString() { return this.src; } };
 }
+mathGenerate.FAMILIES = MATH_FAMILIES;                     /* (for a page that takes only mathGenerate: JIANT Studio) */
 /* how musical a formula sounds, 0..1: it changes over time (bars apart), it is neither silent nor white noise */
 function mathScore(fn, a) {
   const N = 8192, at = (t) => fn(t, a) & 255;
@@ -3805,7 +4055,7 @@ const TEXT = {
     mathErr: "エラー:", mathAt: "位置", mathIsStock: "本体の数式: 送信できます", mathOwnOk: "自作の数式（MATH USER）", mathTerms: "項",
     mathPlay: "再生", mathStop: "停止", mathLoop: "ループ", mathRendering: "計算中…", mathNoEmu: "エミュレーターに届きません: FLOAT は試聴できません。",
     mathFixFirst: "先に数式を直してください。", mathSrcEmu: "試聴: エミュレーターのサンプル（本体のコード）", mathSrcModel: "試聴: MATH の BYTE ボイスのモデル（自作の数式）",
-    mathSeed: "シード", mathGen: "数式を生成", mathGenPatch: "音色を生成", mathGenerated: "生成しました: シード",
+    mathSeed: "シード", mathFamily: "ファミリー", mathChaos: "カオス", mathAny: "おまかせ", mathGen: "数式を生成", mathGenPatch: "音色を生成", mathGenerated: "生成しました: シード",
     mathSend: "トラックへ送る", mathRead: "トラックから読む", mathConnect: "送るには FM-1（またはエミュレーター）を接続してください。",
     mathOwnNoSend: "送信不可: この本体のファームウェアは自作の数式（V10.8.75 の MATH USER）に未対応です。", mathUserSend: "自作の数式: トラックの数式として送り、ALGO を USER にします。", mathUserRefused: "本体が数式を拒否しました:", mathReadUser: "読みました（数式のテキストはこのブラウザにありません）:", mathSent: "送信しました:", mathSentClamped: "送信しました（本体が一部の値を補正）:",
     mathNotMath: "MATH トラックではありません:", mathReadOk: "読みました:",
@@ -3933,7 +4183,7 @@ const TEXT = {
     mathErr: "Error:", mathAt: "at", mathIsStock: "the device's own formula: it can be sent", mathOwnOk: "Your formula (MATH USER)", mathTerms: "terms",
     mathPlay: "Play", mathStop: "Stop", mathLoop: "Loop", mathRendering: "Rendering…", mathNoEmu: "The emulator is not reachable from here: no sound for FLOAT.",
     mathFixFirst: "Fix the formula first.", mathSrcEmu: "Heard: the emulator's own samples (the device's code)", mathSrcModel: "Heard: the model of MATH's BYTE voice (your formula)",
-    mathSeed: "Seed", mathGen: "Generate formula", mathGenPatch: "Generate sound", mathGenerated: "Generated: seed",
+    mathSeed: "Seed", mathFamily: "Family", mathChaos: "Chaos", mathAny: "Any", mathGen: "Generate formula", mathGenPatch: "Generate sound", mathGenerated: "Generated: seed",
     mathSend: "Send to track", mathRead: "Read track", mathConnect: "Connect the FM-1 (or the emulator) to send.",
     mathOwnNoSend: "Not sendable: this device's firmware has no formulas of one's own (MATH USER, V10.8.75).", mathUserSend: "Your formula: sent as the track's own, ALGO set to USER.", mathUserRefused: "The device refused the formula:", mathReadUser: "Read (the formula's text is not in this browser) from", mathSent: "Sent to", mathSentClamped: "Sent (some values clamped by the device) to",
     mathNotMath: "Not a MATH track:", mathReadOk: "Read from",
@@ -4017,7 +4267,7 @@ const TEXT = {
     mathErr: "Error:", mathAt: "en", mathIsStock: "una fórmula del equipo: se puede mandar", mathOwnOk: "Tu fórmula (MATH USER)", mathTerms: "términos",
     mathPlay: "Tocar", mathStop: "Parar", mathLoop: "Repetir", mathRendering: "Calculando…", mathNoEmu: "No se llega al emulador desde acá: FLOAT sin sonido.",
     mathFixFirst: "Corregí la fórmula primero.", mathSrcEmu: "Suena: las muestras del emulador (el código del equipo)", mathSrcModel: "Suena: el modelo de la voz BYTE de MATH (tu fórmula)",
-    mathSeed: "Semilla", mathGen: "Generar fórmula", mathGenPatch: "Generar sonido", mathGenerated: "Generado: semilla",
+    mathSeed: "Semilla", mathFamily: "Familia", mathChaos: "Caos", mathAny: "Cualquiera", mathGen: "Generar fórmula", mathGenPatch: "Generar sonido", mathGenerated: "Generado: semilla",
     mathSend: "Mandar a la pista", mathRead: "Leer pista", mathConnect: "Conectá el FM-1 (o el emulador) para mandar.",
     mathOwnNoSend: "No se puede mandar: el firmware de este equipo no tiene fórmulas propias (MATH USER, V10.8.75).", mathUserSend: "Tu fórmula: va como la fórmula propia de la pista, ALGO en USER.", mathUserRefused: "El equipo rechazó la fórmula:", mathReadUser: "Leído (el texto de la fórmula no está en este navegador) de", mathSent: "Mandado a", mathSentClamped: "Mandado (el equipo ajustó algún valor) a",
     mathNotMath: "No es una pista MATH:", mathReadOk: "Leído de", track: "Pista",
@@ -4037,6 +4287,8 @@ const TEXT = {
     rollSlcHelp: "Los pasos de altura del bus SLICER (global, toda pista que pasa por el SLICER): 16 pasos de -24..24 semitonos; LEN en los globales de la pestaña Sonido.",
   },
 };
+/* (the formula editor) the generator's families, named in each language */
+for (const f of MATH_FAMILIES) for (const l of ["en", "es", "ja"]) TEXT[l]["mfam_" + f.id] = f[l];
 /* (the piano roll, the formula editor) English, Spanish and Japanese; a text a language lacks is the English one */
 let lang = (() => { const l = (navigator.language || "en").toLowerCase(); return l.startsWith("ja") ? "ja" : l.startsWith("es") ? "es" : "en"; })();
 const t = (k) => TEXT[lang][k] ?? TEXT.en[k] ?? k;
@@ -7050,7 +7302,9 @@ function mathBuild() {
   $("mops").replaceChildren(...M_OPS.map((o) => el("button", { type: "button", text: o, onclick: () => mathInsert(o === "?:" ? " ? : " : o.length > 2 ? o : ` ${o} `.replace(/^ ([ta()~!]) $/, "$1")) })));
   $("mplay").addEventListener("click", () => mathPlay());
   $("mstop").addEventListener("click", () => mathStop());
-  $("mgen").addEventListener("click", () => { mth.seed = mathSeed(); const src = mathGenerate(mth.seed); mathSetWave(5, true); $("mf").value = src; mathCompile(); sayK("mathGenerated", ` #${mth.seed}`); });
+  $("mfam").replaceChildren(...[["any", "mathAny"], ...MATH_FAMILIES.map((f) => [f.id, "mfam_" + f.id])].map(([v, k]) => el("option", { value: v, "data-t": k, text: t(k) })));
+  $("mchaos").addEventListener("input", () => { $("mchaosv").textContent = $("mchaos").value; });
+  $("mgen").addEventListener("click", () => mathGen());
   $("mgenp").addEventListener("click", () => mathGenPatch());
   $("mseed").addEventListener("change", () => { mth.seed = Math.max(1, +$("mseed").value | 0); });
   $("msend").addEventListener("click", () => mathSend());
@@ -7061,6 +7315,14 @@ function mathBuild() {
   mathLoadStock(4);                                          /* B05: BYTEBEAT's own */
 }
 function mathSeed() { const v = Math.max(1, +$("mseed").value | 0); $("mseed").value = String(v + 1); return v; }
+/* a formula of the family chosen (any: the seed's), as wild as CHAOS: written in the text box (in BYTE's view, where one's
+   own is written); an INT one plays on WAVE BYTE, a FIX one on WAVE FLOAT (mathCompile says which, the send sets it) */
+function mathGen() {
+  mth.seed = mathSeed();
+  const chaos = +$("mchaos").value, g = mathGenerate(mth.seed, { family: $("mfam").value, chaos });
+  mathSetWave(5, true); $("mf").value = g.src; mathCompile();
+  sayK("mathGenerated", ` #${mth.seed} · ${t("mfam_" + g.family)} · ${t("mathChaos")} ${chaos}`);
+}
 function mathSetWave(w, keep) {
   mth.wave = w;
   for (const b of $("mwave").children) b.setAttribute("aria-pressed", +b.dataset.w === w ? "true" : "false");
@@ -7290,7 +7552,7 @@ if (QS.get("test") === "1") window.jiantRollTest = {
   idle: () => rollChain,
   show: (note) => { roll.view.top = note + 4; rollClamp(); rollInvalidate(); },
   math: () => ({ built: mth.built, playing: !!mth.node, wave: mth.wave, f: mth.f, v: { ...mth.v }, ok: !!(mth.c && mth.c.ok), stock: mth.c ? mth.c.stock : null, src: $("mf").value, last: mth.last ? mth.last.src : null,
-    user: !!(mth.c && mth.c.user), code: mth.c && mth.c.fvm ? mth.c.fvm.code.slice() : null }),
+    user: !!(mth.c && mth.c.user), code: mth.c && mth.c.fvm ? mth.c.fvm.code.slice() : null, fix: !!(mth.c && mth.c.fvm && mth.c.fvm.fix) }),
   mathRender: async () => { const r = await mathRender(); return r ? { src: r.src, n: r.l.length, peak: r.l.reduce((m, x) => Math.max(m, Math.abs(x)), 0) } : null; },
 };
 async function rollRefreshStep(i) {
