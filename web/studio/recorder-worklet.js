@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Copyright (C) 2026 Juan Ignacio Antonucci (Juan Jiant)
 // JIANT Studio's recorder: every input channel as it comes (up to 8: the FM-1's USB > STEMS), in chunks of ~0.1 s
-// posted to the page with their peak; "flush" posts what is left.
+// posted to the page with their peak (and, when it changes, how many channels really arrive); "flush" posts what is left.
 class StudioRecorder extends AudioWorkletProcessor {
   constructor() {
     super();
@@ -18,6 +18,7 @@ class StudioRecorder extends AudioWorkletProcessor {
     const ins = inputs[0];
     if (!ins || !ins.length) return true;
     if (!this.buf) this.buf = ins.map(() => new Float32Array(4096));
+    if (this.seen !== ins.length) { this.seen = ins.length; this.port.postMessage({ channels: ins.length }); }   // what really arrives
     for (let c = 0; c < ins.length && c < this.buf.length; c++) {
       const p = ins[c];
       this.buf[c].set(p, this.n);
