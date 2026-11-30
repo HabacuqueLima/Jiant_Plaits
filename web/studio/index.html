@@ -384,6 +384,8 @@
   .prl { height: 34px; position: relative; background: var(--field); border-top: 1px solid var(--line); border-left: 1px solid color-mix(in srgb, var(--line) 30%, transparent); cursor: pointer; }
   .prl.beat { border-left-color: var(--line); } .prl.bar { border-left-color: color-mix(in srgb, var(--hud) 55%, transparent); }
   .prl i { position: absolute; left: 2px; right: 2px; bottom: 0; background: var(--accent); } .prl i.web { background: var(--hud); }
+  .recguide { margin-bottom: 14px; } .recguide > summary { cursor: pointer; font: 600 15px/1.4 var(--mono); color: var(--hud); }
+  .recguide ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 10px; line-height: 1.5; } .recguide li::marker { color: var(--hud); font-weight: 700; }
   .pegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .pek { background: var(--field); border: var(--border) solid var(--line); padding: 8px 10px; display: grid; gap: 4px; }
   .pek label { font: 12px/1.2 var(--mono); color: var(--dim); display: flex; justify-content: space-between; gap: 6px; }
@@ -942,6 +944,8 @@
   <!-- ======================================================================================= record -->
   <section class="view" id="v-rec" hidden>
     <div class="viewhead"><div><p class="eyebrow" data-t="vRec"></p><h1 data-t="recTitle"></h1></div></div>
+    <details class="card recguide" id="recguide" open><summary data-t="recGuideT"></summary>
+      <ol><li data-t="recG1"></li><li data-t="recG2"></li><li data-t="recG3"></li><li data-t="recG4"></li><li data-t="recG5"></li><li data-t="recG6"></li></ol></details>
     <div class="card recsrc">
       <div class="srcgrid">
         <label class="field"><span data-t="recProfile"></span><select id="recprof">
