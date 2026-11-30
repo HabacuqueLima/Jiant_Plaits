@@ -1,6 +1,7 @@
 # Public alternatives while voice allocation is investigated in beta.
 # (V10.8.4, the owner) the public releases before V10.7.81 kept in the installer: emulator.yml rebuilds the public list
 # from web/STABLE and this file alone, so a release not named here dropped out at the next push to main
+84a71649bf6547d375d5db022aafd77ceca808fb  # V10.8.74
 dfe77f4ecd092810bb314244c1b661f6654dc2f0  # V10.8.73
 d3bb2ebebc8a3157578786b17947e782e18a5446  # V10.8.72
 e3e7ceb3b9fec2054c83b026738665651b0e4923  # V10.8.48

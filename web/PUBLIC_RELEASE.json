@@ -1,11 +1,11 @@
 {
-  "source": "84a71649bf6547d375d5db022aafd77ceca808fb",
-  "version": "V10.8.74",
+  "source": "7198f8f88ded5ce7db98bc9828ab41a46afd4dec",
+  "version": "V10.8.75",
   "released_site_run": 45282056838,
-  "previous_public_source": "dfe77f4ecd092810bb314244c1b661f6654dc2f0",
-  "audit_source": "84a71649bf6547d375d5db022aafd77ceca808fb",
-  "candidate_run_id": 46193008946,
-  "sha256": "0475f56b67de0aa3bc07630d09ccf203faf1dfec5f06b562f9e57b388cb98aff",
+  "previous_public_source": "84a71649bf6547d375d5db022aafd77ceca808fb",
+  "audit_source": "7198f8f88ded5ce7db98bc9828ab41a46afd4dec",
+  "candidate_run_id": 46407341288,
+  "sha256": "e66e10b6f4295a8bad91e4c40b9c16378bf0a215bc171860de0ec6bc6a6fd35d",
   "regressions": [
     "loop_song",
     "song_generator",
@@ -13,5 +13,5 @@
     "gen"
   ],
   "publication_revision": 1,
-  "emulator_sha256": "49f2fb9615e9dd17dae43911fe42789f323649ee607271c1b9892139bc290e9c"
+  "emulator_sha256": "8a5867b08e50939d4cad73601a10d2ce9de7258b3df6ffef722e1106e987136f"
 }
