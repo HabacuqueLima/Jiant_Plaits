@@ -692,12 +692,13 @@ function showFrames() {
   if (k) loadFrame(k);
   if (state.view === "screen" && state.target === "emu") loadFrame("emu");
 }
+const BETA_PATH = { fm: "preview/emu/", byte: "emu/beta/" };   // each firmware's beta emulator, beside its public one
 function loadFrame(k) {
   const f = frames[k];
   if (f.fw === state.fw && f.el.src) return;
   f.fw = state.fw;
   const q = k === "editor" && state.target === "emu" ? "?emu=1" : MOCK && k === "editor" ? "?mock=1" : "";
-  f.el.src = k === "emu" && state.emuVer ? (state.emuVer === "beta" ? `${TOOLS[state.fw].base}emu/beta/` : `${TOOLS[state.fw].base}emu-v/${state.emuVer}/`) : toolUrl(state.fw, f.tool, q);   // another version: its own page (emu-v)
+  f.el.src = k === "emu" && state.emuVer ? (state.emuVer === "beta" ? `${TOOLS[state.fw].base}${BETA_PATH[state.fw]}` : `${TOOLS[state.fw].base}emu-v/${state.emuVer}/`) : toolUrl(state.fw, f.tool, q);   // another version: its own page (emu-v)
 }
 for (const [k, f] of Object.entries(frames)) f.el.addEventListener("load", () => { dress(f.el); if (k === "editor") editorLoaded(); });
 /* the firmware's look inside a tool's frame (same origin only): its colour tokens and type, over the page's own */
@@ -2992,7 +2993,7 @@ async function emuVersions() {
   const sel = $("emuver"); if (!sel) return;
   if (sel.dataset.fw === state.fw) return; sel.dataset.fw = state.fw;
   let list = null; try { const r = await fetch(`${TOOLS[state.fw].base}emu-v/index.json`, { cache: "no-cache" }); if (r.ok) list = (await r.json()).filter((v) => v.ok); } catch (_) {}
-  let beta = false; try { const r = await fetch(`${TOOLS[state.fw].base}emu/beta/build.json`, { cache: "no-cache" }); beta = r.ok; } catch (_) {}   // (a firmware's beta emulator beside the public one)
+  let beta = false; try { const r = await fetch(`${TOOLS[state.fw].base}${BETA_PATH[state.fw]}index.html`, { cache: "no-cache" }); beta = r.ok; } catch (_) {}   // (a firmware's beta emulator beside the public one)
   list = Array.isArray(list) ? list : [];
   $("emuverbox").hidden = !list.length && !beta;
   const o = (v, txt) => { const e = document.createElement("option"); e.value = v; e.textContent = txt; return e; };
