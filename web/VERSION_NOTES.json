@@ -259,9 +259,95 @@
     "math_user": {
       "en": "MATH: your own formula per track (USER), from the editor",
       "es": "MATH: fórmula propia por pista (USER), desde el editor"
+    },
+    "seq_tip": {
+      "en": "SEQ: a tip that PRESETS moves to steps 17–64",
+      "es": "SEQ: aviso de que PRESETS lleva a los pasos 17–64"
     }
   },
   "versions": {
+    "V10.8.76": {
+      "date": "2026-11-30",
+      "has": [
+        "eng_west",
+        "drumx_math",
+        "life",
+        "punch_editor",
+        "fx_punchins",
+        "song_mode",
+        "stepfx_keys",
+        "drone_clay",
+        "macros_dest",
+        "euclid",
+        "euclid_role",
+        "harmony",
+        "scene",
+        "half_rate",
+        "track_colours",
+        "hud_screens",
+        "no_power_click",
+        "velocity_at",
+        "gen_new_genres",
+        "copy_paste_oct",
+        "clay_rate",
+        "clay_bars",
+        "clay_keys",
+        "west_dust_metal",
+        "ui_push",
+        "screen_mirror",
+        "emu_editor",
+        "emu_stems",
+        "mutate_compact",
+        "live_compact",
+        "cloud_fix",
+        "dist_noise",
+        "chorus_mix",
+        "key_trk",
+        "presets_retouch",
+        "gain_all",
+        "dj_filter_knob",
+        "swarm_wave",
+        "swarm_notes",
+        "gen_character",
+        "gen_radio_mood",
+        "seq_sync_fix",
+        "resync",
+        "mood_strong",
+        "gen_idiomatic",
+        "gate_fx",
+        "gain_page",
+        "ott",
+        "gen_ott",
+        "dist_formulas",
+        "visual_smooth",
+        "ott_extreme",
+        "gate_page",
+        "math_user",
+        "seq_tip"
+      ],
+      "hasnt": [
+        "eng_noise",
+        "mutate",
+        "stretch",
+        "live",
+        "seq_dice",
+        "punch_lane",
+        "help_hints",
+        "flt_ms20_lp24",
+        "env_stage",
+        "pages_bar_phrases_sys2",
+        "gen_fuga"
+      ],
+      "notes": {
+        "es": "Beta: puede tener errores. La página de CPU de ABOUT y el diagnóstico de velocity ya no están. Los proyectos y presets con filtro MS20 o LP24 abren como LP. MUTATE y LIVE no son las páginas originales (esas quedan en V10.7.81). Ya no están las páginas BAR, PHRASES y SYSTEM 2 ni el género FUGA del generador. Hacé un respaldo completo de tus proyectos antes de cambiar de versión. Una ruta de la matriz por debajo de −100 % no abre en V10.8.50 o anteriores. Los números grandes usan una fuente más chica; la cuenta regresiva es una línea. Los ajustes globales de Felucca anteriores a JIANT 0.6 ya no se migran: arrancan por defecto una vez. Los proyectos con LIFE PUMP abren como STEREO. El TIME del OTT de un proyecto de V10.8.71 carga 24 más bajo (su default viejo 72 pasa a ser el nuevo default 48). Pasando DEPTH 80 el OTT suena bastante más fuerte (unos +3 dB).",
+        "en": "Beta: it may have bugs. The CPU page in ABOUT and the velocity diagnostic are gone. Projects and presets using the MS20 or LP24 filter open as LP. MUTATE and LIVE are not the original pages (those remain in V10.7.81). The BAR, PHRASES and SYSTEM 2 pages and the generator's FUGA genre are gone. Make a complete backup of your projects before changing version. A matrix route below −100 % does not open in V10.8.50 or earlier. Big numbers use a smaller font; the count-in is one line. Felucca global settings from before JIANT 0.6 are no longer migrated: they start from defaults once. Projects with LIFE PUMP open as STEREO. OTT's TIME in a V10.8.71 project loads 24 lower (its old default 72 becomes the new default 48). Past DEPTH 80 the OTT gets much louder (about +3 dB)."
+      },
+      "status": "beta",
+      "summary": {
+        "en": "Beta: on SEQ pages with more than 16 steps a short tip says which steps you see and that the PRESETS knob moves to the rest (\"PRESETS: STEPS 17-32 OF 64\"), the first 3 times after power-on. On top of V10.8.75.",
+        "es": "Beta: en las páginas de SEQ con más de 16 pasos aparece un aviso corto con los pasos que estás viendo y que la perilla PRESETS lleva al resto (\"PRESETS: STEPS 17-32 OF 64\"), las primeras 3 veces después de prender. Sobre V10.8.75."
+      }
+    },
     "V10.8.75": {
       "date": "2026-11-30",
       "has": [
