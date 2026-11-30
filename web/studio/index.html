@@ -400,6 +400,16 @@
   .prl i { position: absolute; left: 2px; right: 2px; bottom: 0; background: var(--accent); } .prl i.web { background: var(--hud); }
   .recguide { margin-bottom: 14px; } .recguide > summary { cursor: pointer; font: 600 15px/1.4 var(--mono); color: var(--hud); }
   .recguide ol { margin: 12px 0 0; padding-left: 22px; display: grid; gap: 10px; line-height: 1.5; } .recguide li::marker { color: var(--hud); font-weight: 700; }
+  .emuopt > summary { cursor: pointer; font: 600 13px/1.4 var(--mono); color: var(--dim); padding: 8px 0; }
+  .emuopt[open] > summary { margin-bottom: 6px; }
+  @media (min-width: 641px) { .emuopt > summary { display: none; } }
+  .lead.clamp { display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; margin-bottom: 4px; }
+  .leadmore { all: unset; cursor: pointer; font: 600 13px/1 var(--mono); color: var(--accent); margin: 0 0 16px; display: inline-block; padding: 6px 0; }
+  @media (max-width: 640px) {
+    .lead { font-size: 15px; }
+    .slot .btn, .bkrow .btn, .tourcard .btn, .doc .links .btn, .port .links .btn { min-height: 40px; }
+    .btn { min-height: 44px; }
+  }
   .pegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .pek { background: var(--field); border: var(--border) solid var(--line); padding: 8px 10px; display: grid; gap: 4px; }
   .pek label { font: 12px/1.2 var(--mono); color: var(--dim); display: flex; justify-content: space-between; gap: 6px; }
@@ -951,7 +961,7 @@
 
   <!-- ======================================================================================= emulator -->
   <section class="view" id="v-emu" hidden>
-    <div class="viewhead"><div><p class="eyebrow" data-t="vEmu"></p><h1 id="emutitle"></h1></div><div class="emuctl"><label class="field" id="emuverbox" hidden><span data-t="emuVer"></span><select id="emuver"></select></label><label class="field" style="min-width:240px"><span data-t="emuMidi"></span><select id="emumidi"></select></label><button class="btn" id="emufull" type="button" data-t="scrFull"></button></div></div>
+    <div class="viewhead"><div><p class="eyebrow" data-t="vEmu"></p><h1 id="emutitle"></h1></div><div class="emuctl"><details class="emuopt" id="emuopt"><summary data-t="emuOpts"></summary><div class="emuctl"><label class="field" id="emuverbox" hidden><span data-t="emuVer"></span><select id="emuver"></select></label><label class="field" style="min-width:240px"><span data-t="emuMidi"></span><select id="emumidi"></select></label></div></details><button class="btn" id="emufull" type="button" data-t="scrFull"></button></div></div>
     <div class="framebox" id="emubox"><button class="btn emuexit" id="emuexit" type="button" data-t="scrExitFull"></button><iframe id="f-emu" title="Emulator" loading="lazy" allow="autoplay; midi; fullscreen"></iframe></div>
   </section>
 
