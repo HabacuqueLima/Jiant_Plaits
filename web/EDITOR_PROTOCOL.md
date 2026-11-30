@@ -293,10 +293,11 @@ The web editor's piano roll (V10.8.74 data) reads and writes everything the comm
 REST, accent, slide, velocity, DRUM hits and their accents, chance, ratchet and lane modes (`TRACK_STEP`), LEN DIV SWING
 GATE OFS PIT and the modulation sequence (`TRACK_PARAM`), automation and locks (`MOTION` 3..7), the SLICER's pitch steps
 (`SET` scope 1, globals 48..65). A step write keeps what it does not carry (editor.c `ed_step_put`). What it cannot reach,
-and an addition that would carry it, additive under the stability contract (protocol 1.5, firmware unchanged until then):
+and an addition that would carry it, additive under the stability contract (protocol 1.6 or later, firmware unchanged
+until then):
 
-**1. 98 STEP_EXT, a step's MICRO and components** (INFO tag `45 01 1` before `43`). core.h `step_t` keeps them in bytes
-the step replies never send: MICRO (`st_micro`: `cwhen` bits 4..7 the sixteenths, `flags` bits 5..6 `SF_MFINE` the 64ths,
+**1. 98 STEP_EXT, a step's MICRO and components** (a new INFO tag before `43`; not `45`, FORMULA's since 1.5). core.h
+`step_t` keeps them in bytes the step replies never send: MICRO (`st_micro`: `cwhen` bits 4..7 the sixteenths, `flags` bits 5..6 `SF_MFINE` the 64ths,
 −32..31), the two components (`comp`, `carg`, `comp2`, `carg2`; `CO_ACT(c)` = `c & 15` the action, `CA_*`), EVERY
 (`cwhen` bits 0..3, `EV_*`), the parts' DIV and LEN (`ctime`), C1 / C2's LENGTH (`clen[2]`, 0..31, 0xFF `CL_LEGACY`) and
 N:M (`cnm[2]`), and `LM_ONCE` (7) in the lane modes.
@@ -337,6 +338,9 @@ and sounds at most four voices of such formulas at once (every track's together;
 | cmd | Request args | Reply args |
 | --- | --- | --- |
 | 100 FORMULA | track, op: 0 query; 1 set, then pack7 of the bytes; 2 clear | track, rc (0 done, 1 refused: not a formula the device runs, the track's as it was), length, pack7 of the bytes |
+
+No reply to a track past NTRK − 1, an op over 2 or fewer than two bytes; a set with no bytes is refused (rc 1). Every
+reply carries the track's formula as it is after the request (length 0: none).
 
 pack7 is `BACKUP_PUT`'s: groups of a byte holding the group's bit 7s (bit j for its byte j), then up to 7 bytes.
 
@@ -475,7 +479,7 @@ at 1..3 and hides 6 5 8: what it sets still plays the right kit, and the device 
 
 | cmd | Request args | Reply args |
 | --- | --- | --- |
-| 1 INFO | — | version string, NENGINES, P_COUNT, G_COUNT, NSTEP, P_E0, then NENGINES engine-name strings, then (v3) NTRK (6 since JIANT 0.6, 4 before), then (v6) CHAIN_ROWS (16), then the tagged blocks `55 01 uiCaps`, `4D 01 64 01`, `42 01 3`, `46 01 nfactory nbank`, `53 01 3`, (1.0.3) `50 01 3` and (1.0.4) `4E 01 count` (MENU settings; 12, 1.1: 15, 1.2: 17, 1.1.5: 18) and (1.0.5) `52 01 4` (ratchet) and (1.1) `4C 01 1` (parameter locks) and (JIANT 0.6.11) `56 01 32` (FM6's voice bank) and (JIANT 0.6.62) `4A 01 1` (JIANT) and (JIANT 0.8.5) `4F 01 7` (DRUM lane modes) (below), on an SMK-37 or a computer `44 01 board` and on a computer `48 02 caps slots` (see "Device and big CPUs"), (JIANT 0.8.5) `59 01 63` (LYRIC, always the last tag) and, just before it, (1.0) `43 02 major minor`: the protocol's version (see "Stability contract (1.0)"); older firmware ends earlier |
+| 1 INFO | — | version string, NENGINES, P_COUNT, G_COUNT, NSTEP, P_E0, then NENGINES engine-name strings, then (v3) NTRK (6 since JIANT 0.6, 4 before), then (v6) CHAIN_ROWS (16), then the tagged blocks `55 01 uiCaps`, `4D 01 64 01`, `42 01 3`, `46 01 nfactory nbank`, `53 01 3`, (1.0.3) `50 01 3` and (1.0.4) `4E 01 count` (MENU settings; 12, 1.1: 15, 1.2: 17, 1.1.5: 18) and (1.0.5) `52 01 4` (ratchet) and (1.1) `4C 01 1` (parameter locks) and (JIANT 0.6.11) `56 01 32` (FM6's voice bank) and (JIANT 0.6.62) `4A 01 1` (JIANT) and (JIANT 0.8.5) `4F 01 7` (DRUM lane modes) (below), on an SMK-37 or a computer `44 01 board` and on a computer `48 02 caps slots` (see "Device and big CPUs"), (JIANT 0.8.5) `59 01 63` (LYRIC, always the last tag) and, just before it, (1.0) `43 02 major minor` (since 1.5 itself after `45 02 64 12`, 'E': FORMULA's formulas, at most 64 bytes and a stack of 12): the protocol's version (see "Stability contract (1.0)"); older firmware ends earlier |
 | 2 GET | scope, id | scope, id, v14 |
 | 3 SET | scope, id, v14 | scope, id, v14 (the value after clamping). Setting global `G_ENGSEL` (id from DESC label "ENG") changes the engine: its defaults, then its first preset (as on the device) |
 | 4 DUMP | — | engine, preset, then P_COUNT × v14 (the selected track), then G_COUNT × v14 (globals) |

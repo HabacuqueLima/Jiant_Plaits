@@ -1414,11 +1414,11 @@
   },
   "ALGO": {
    "es": {
-    "what": "Elige la fórmula de MATH: una línea de matemática que da ritmo, melodía y timbre a la vez. Hay 48 por tipo: B01–B48 en BYTE, F01–F48 en FLOAT.",
+    "what": "Elige la fórmula de MATH: una línea de matemática que da ritmo, melodía y timbre a la vez. Hay 48 por tipo: B01–B48 en BYTE, F01–F48 en FLOAT. Si mandaste una fórmula propia desde la pestaña MATH del editor, el primer valor es USER (V10.8.75).",
     "how": "Girala despacio: cada cuatro valores cambia la fórmula. Cuando encontrás una que te gusta, mutala con VARIANT."
    },
    "en": {
-    "what": "Picks MATH's formula: one line of maths that gives rhythm, melody and timbre at once. There are 48 per type: B01–B48 on BYTE, F01–F48 on FLOAT.",
+    "what": "Picks MATH's formula: one line of maths that gives rhythm, melody and timbre at once. There are 48 per type: B01–B48 on BYTE, F01–F48 on FLOAT. If you sent a formula of your own from the editor's MATH tab, the first value is USER (V10.8.75).",
     "how": "Turn it slowly: the formula changes every four values. When you find one you like, mutate it with VARIANT."
    },
    "learn": "math"

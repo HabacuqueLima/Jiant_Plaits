@@ -585,6 +585,41 @@
      "since": "V10.8.72"
     },
     {
+     "id": "math-user",
+     "name": "MATH USER",
+     "tag": {
+      "es": "Tu propia fórmula",
+      "en": "Your own formula"
+     },
+     "statement": {
+      "es": "Además de sus 48 + 48 fórmulas, cada pista MATH puede tocar una fórmula tuya: la escribís o la generás en la pestaña MATH del editor, la escuchás y la mandás a la pista. Es el formato de fórmulas de JIANT BYTE, así que se comparten.",
+      "en": "Besides its 48 + 48 formulas, each MATH track can play a formula of your own: write it or generate it in the editor's MATH tab, listen to it and send it to the track. It is JIANT BYTE's formula format, so formulas are shared."
+     },
+     "how": {
+      "es": [
+       "En la pestaña MATH, con BYTE elegido, escribí una fórmula de t (t*(t>>5|t>>8)) o, con sin(w), un floatbeat. O tocá Generar fórmula: Familia (siete) y Caos 0–100.",
+       "Tocar la hace sonar; Mandar a la pista la manda, pone ALGO en USER y WAVE en BYTE (fórmula INT, bytebeat) o FLOAT (FIX, floatbeat).",
+       "Hasta 64 bytes por fórmula; el equipo la calcula a lo sumo 11.025 veces por segundo y suenan hasta 4 voces USER a la vez.",
+       "En el equipo, USER es el primer valor de ALGO, antes de B01 / F01. Se guarda con el proyecto, no en el preset: guardá el proyecto para conservarla."
+      ],
+      "en": [
+       "In the MATH tab, with BYTE picked, type a formula of t (t*(t>>5|t>>8)) or, with sin(w), a floatbeat. Or press Generate formula: Family (seven) and Chaos 0–100.",
+       "Play makes it sound; Send to track sends it, sets ALGO to USER and WAVE to BYTE (an INT formula, bytebeat) or FLOAT (FIX, floatbeat).",
+       "Up to 64 bytes a formula; the device works it out at most 11,025 times a second, and up to 4 USER voices sound at once.",
+       "On the device, USER is ALGO's first value, before B01 / F01. It is saved with the project, not in the preset: save the project to keep it."
+      ]
+     },
+     "where": {
+      "es": "Editor › MATH (o Studio › CREAR › Proyecto › SONIDO); en el equipo, una pista MATH: EDIT 1 ALGO › USER",
+      "en": "Editor › MATH (or Studio › CREATE › Project › SOUND); on the device, a MATH track: EDIT 1 ALGO › USER"
+     },
+     "anim": {
+      "kind": "bytebeat",
+      "params": {}
+     },
+     "since": "V10.8.75"
+    },
+    {
      "id": "wheel",
      "name": "WHEEL",
      "tag": {

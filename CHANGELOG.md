@@ -6,8 +6,9 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| **V10.8.74** | 2026-11-28 | **Public** |
-| **V10.8.73** | 2026-11-28 | **Public** (now classic) |
+| **V10.8.75** | 2026-11-30 | **Public** |
+| **V10.8.74** | 2026-11-28 | **Public** (now classic) |
+| **V10.8.73** | 2026-11-28 | **Public** |
 | **V10.8.72** | 2026-11-28 | **Public** |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
 | **V10.8.48** | 2026-11-25 | **Public** |
@@ -49,6 +50,18 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 > **A note on version numbers.** Before V10.6c the versions counted up as V10.1, V10.2 … V10.61. V10.6c started a new
 > scheme: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, then V10.7, V10.7.1 … V10.7.5. The **V10.6** and **V10.7** of
 > 31 October 2026 are much older builds with the same names; they are covered under "Older versions" at the end.
+
+---
+
+## V10.8.75 — MATH › ALGO USER, a formula of your own on each MATH track (2026-11-30)
+
+- MATH › ALGO **USER**: each MATH track can hold one formula of its own, written or generated (seven families, Chaos 0–100) in the editor's MATH tab, heard there and sent to the track; the editor sets ALGO USER and the WAVE. It is JIANT BYTE's formula format: an INT formula plays as a bytebeat on the BYTE waves, a FIX one as a floatbeat on FLOAT. JIANT Studio has the same in CREATE › Project › SOUND.
+- Limits: up to 64 bytes a formula (a stack of 12; BYTE's `ph()` `lp()` `hp()` `eu()` and FUNC's calls are not there), worked out at most 11,025 times a second, up to 4 USER voices at once across all tracks (a fifth fades the oldest out).
+- On the device ALGO's first value is **USER**, before B01 / F01, on a track that holds a formula; a track without one is as before.
+- The formula is saved with the project (UNDO and backups carry it; CLEAR PROJECT clears it), not in the preset: a user preset keeps ALGO USER and plays the track's formula. A firmware before V10.8.75 opens ALGO USER as B01, without the formula.
+- Fix: MATH on B33–B48 / F33–F48 now saves; the project's save failed with **SAVE FORMAT ERROR 4**, and a user preset loaded them as B01.
+- Fix: no click when the audio stops on the crash screen, on entering update mode or on the restart after an update.
+- The CPU is as in V10.8.74 unless USER plays. Editor protocol 1.5: FORMULA (100), INFO tag 45, ALGO −4 = USER (web/EDITOR_PROTOCOL.md).
 
 ---
 

@@ -1,8 +1,8 @@
 # JIANT FM — Manual de usuario
 
-**JIANT FM V10.8.74 para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.8.48 está en
-[Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, y la
-V10.8.74 la página FX › GATE)
+**JIANT FM V10.8.75 para el M-VAVE FM-1** (versión pública; lo que cambió desde la V10.8.48 está en
+[Lo nuevo en V10.8.72](#lo-nuevo-en-v10872-desde-v10848); la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
+V10.8.74 la página FX › GATE y la V10.8.75 [MATH › ALGO USER](#math--algo-user-una-fórmula-propia-v10875), una fórmula propia)
 
 > *English version: [MANUAL.md](MANUAL.md).*
 
@@ -44,6 +44,12 @@ versión pública) o de antes: [Qué hay de nuevo en esta versión](#qué-hay-de
 
 Las versiones V10.8.49 a V10.8.72 en una lista. Donde un capítulo de abajo todavía describe la pantalla anterior, vale esta lista.
 
+- **V10.8.75**: **MATH › ALGO USER**: cada pista MATH puede tocar una fórmula propia, escrita o generada en la pestaña
+  **MATH** del editor (el formato de fórmulas de JIANT BYTE), escuchada ahí y mandada a la pista. Hasta 64 bytes, se
+  calcula a lo sumo 11.025 veces por segundo, hasta 4 voces USER a la vez; se guarda con el proyecto. MATH en
+  **B33–B48 / F33–F48** ahora se guarda (daba **SAVE FORMAT ERROR 4**), y el sonido ya no hace click al cortarse en la
+  pantalla de crash, al entrar en modo de actualización ni en el reinicio después de una actualización. La CPU, como en
+  la V10.8.74 salvo que suene USER; ver [MATH › ALGO USER](#math--algo-user-una-fórmula-propia-v10875).
 - **V10.8.74**: **FX › GATE**, la tercera página de REVERB (después de REVERB 2): **KNOB 1 REV** el gate de la reverb,
   **KNOB 2 DLY** el del delay, 0–127, a mano con SELECT. El atajo OCT+ mantenido + KNOB 4 en REVERB y DLY sigue
   andando; su ayuda en el pie ya no está. El sonido y los proyectos, como en la V10.8.73; ver
@@ -1185,6 +1191,8 @@ click; las notas siguen.
     compás, así el patrón se repite justo en el compás, empiece donde empiece la nota. LOOP OFF, y cualquier otro
     WAVE, suenan como antes.
   - Página **MORE** (RETRIG hasta V10.7.60): **RESTART ON** reinicia la fórmula desde el principio en cada nota.
+  - **ALGO USER** (V10.8.75): una fórmula propia, mandada desde el editor, suena en ALGO **USER**, antes de B01 / F01;
+    ver [MATH › ALGO USER](#math--algo-user-una-fórmula-propia-v10875). Desde la V10.8.75 B33–B48 y F33–F48 también se guardan y cargan como estaban.
 - **MORPH** (EDIT › **MORE**, en ANALOG y PHASE; página propia hasta V10.7.60): la onda se desliza de forma
   continua hacia las siguientes (en ANALOG SAW > SQR > TRI > SIN, en PHASE hacia su forma siguiente). 0 = la
   onda tal como la elegiste. En ANALOG la modulación **SHAPE** también mueve el morph, así un LFO o una
@@ -1492,6 +1500,48 @@ de cada dispositivo (V10.6v) también tiñe al lead: el más cercano le da su re
 
 **La pantalla.** EDIT 1 / 2 y las páginas SWARM muestran el enjambre (cada dispositivo un cuadrado en su nota, en su
 lugar de la imagen) con una barra debajo: el morph, FAR a la izquierda, NEAR a la derecha.
+
+### MATH › ALGO USER: una fórmula propia (V10.8.75)
+
+Además de sus 48 + 48 fórmulas, cada pista MATH puede tener **una fórmula tuya** y tocarla en ALGO **USER**. La
+escribís (o la generás) en la pestaña **MATH** del editor, la escuchás ahí y la mandás a la pista. Es el formato de
+fórmulas de JIANT BYTE: el mismo texto suena en los dos; una fórmula entera (**INT**) como bytebeat en las ondas
+**BYTE**, una de punto fijo (**FIX**) como floatbeat en **FLOAT**.
+
+**Cómo hacer una en el editor** (pestaña MATH; anda sin el FM-1 hasta que mandás):
+
+1. Con **BYTE** elegido arriba (FLOAT muestra las fórmulas del equipo, solo para leer), escribí la fórmula en el
+   recuadro (también un floatbeat): `t` el tiempo, `w` la fase de la nota (para floatbeats: `sin(w)`), `a` = 1 +
+   VARIANT / 8 (1–16), `n` la nota, `v` la velocity; los operadores de C; `sin cos tri saw sqr abs min max floor int fix
+   rnd sat clip`; una tabla `"..."[i]`. O dejá que la escriba él: **Generar fórmula**, con **Semilla**, **Familia**
+   (siete: Sierpinski / XOR, Melódica, FM / float, Glitch / granular, Drone, Ritmo, Chip / pulso; o Cualquiera) y
+   **Caos** 0–100 (0: las formas propias de la familia con números musicales; cuanto más alto, más rara).
+2. **Tocar** para escucharla (con el código del emulador cuando se puede). Abajo del recuadro: un error y dónde está, o
+   **Tu fórmula (MATH USER)**.
+3. Conectá el FM-1 (o el emulador), elegí la pista y tocá **Mandar a la pista**. El editor manda la fórmula, la lee de
+   vuelta, pasa la pista a MATH si no lo era y pone **ALGO USER** y WAVE (**BYTE** para INT, **FLOAT** para FIX).
+   **Leer pista** la trae de vuelta (con su texto, si se mandó desde este navegador).
+
+JIANT Studio tiene el mismo recuadro en una pista MATH, en **CREAR › Proyecto › SONIDO** (**FÓRMULA PROPIA (MATH
+USER)**: Familia, Caos, Generar, Escuchar, Mandar a la pista y **Borrar del equipo**).
+
+**Límites.** Una fórmula ocupa como mucho **64 bytes** compilada (una pila de 12); `ph()`, `lp()`, `hp()`, `eu()` y las
+llamadas de FUNC de BYTE no están en JIANT FM, y el editor las rechaza. El FM-1 calcula la fórmula a lo sumo **11.025
+veces por segundo** (entre una y otra mantiene el último valor: en BYTE, arriba de más o menos F4 suena un poco más
+gruesa), y suenan a lo sumo **4 voces USER** a la vez, entre todas las pistas: una quinta apaga de a poco la más vieja.
+Las fórmulas de fábrica le cuestan a la CPU lo mismo que en la V10.8.74; USER cuesta solo mientras suena.
+
+**En el equipo.** En una pista que tiene una fórmula, el primer valor de **ALGO** es **USER**, antes de B01 (BYTE) o
+F01 (FLOAT); una pista sin fórmula muestra B01–B48 / F01–F48 como siempre. Si girás ALGO a otra fórmula y volvés, la
+tuya sigue ahí. VARIANT, MOTION, LOOP, BEND, GRIT, CHIP y SYNC la afectan como a las de fábrica.
+
+**Se guarda con el proyecto**, no en el preset. SAVE guarda la fórmula de cada pista con el proyecto (UNDO y los
+backups también la llevan); SAVE › TOOLS › CLEAR PROJECT las borra. Un preset de usuario guarda ALGO USER pero no la
+fórmula: al cargarlo, suena la fórmula que tiene la pista. Un proyecto con USER abierto en un firmware anterior a la
+V10.8.75 toca B01 ahí, sin la fórmula.
+
+**B33–B48 y F33–F48 se guardan** (V10.8.75). Antes, una pista MATH en una de ellas hacía fallar el guardado del
+proyecto con **SAVE FORMAT ERROR 4**, y un preset de usuario la cargaba como B01; ahora las dos cosas la conservan.
 
 ### FILTER (todos los motores)
 
@@ -3880,11 +3930,13 @@ diagnóstico de velocidad (los toques que capturaba) salió del firmware en V10.
 
 ### Editor — <https://juanjiant-bit.github.io/JIANT/webapp/editor/>
 
-Todos los parámetros desde la computadora, por USB. Pestañas: Sound, 6-OP FM, Sequencer, Tracks, Library, Projects,
-Settings.
+Todos los parámetros desde la computadora, por USB. Pestañas: Sound, 6-OP FM, Sequencer, Piano roll, MATH, Tracks,
+Library, Projects, Settings.
 
 - **6-OP FM**: editá patches FM6, importá .syx y **Send to the device's voice bank (B1–B32)** (enviá al banco de voces
   del equipo).
+- **MATH**: las fórmulas: escuchá las del equipo, escribí o generá la tuya y mandala a una pista (V10.8.75: ALGO USER,
+  ver [MATH › ALGO USER](#math--algo-user-una-fórmula-propia-v10875)).
 - **Projects**: los slots de proyecto y el **Complete backup**: **Save backup** y **Restore backup**.
 - **Sound**, en una pista VOICE (0.8.5): el recuadro **Lyric**: LANG, LYRIC y el texto de la letra; **Send** la
   escribe en la pista (convierte acentos y ñ).
@@ -4043,6 +4095,8 @@ decinos la versión (MENU › SYSTEM › ABOUT). Cómo leerla:
 - El FM-1 se reinicia solo a los 4 s. El último crash queda guardado en los ajustes, aunque lo apagues: **MENU ›
   SYSTEM › ABOUT › LAST CRASH** lo muestra en una línea (`IL01 2C 0.9.12 0201ABCD 0201ABCD`: código y vector, núcleos,
   versión, PC, RETS). El backup de ajustes del editor también lo lleva.
+- (V10.8.75) El sonido se corta sin click cuando aparece esta pantalla, igual que al entrar en modo de actualización y
+  en el reinicio después de una actualización.
 - Para desarrolladores: `tools/crash_decode.py VEC PC EMU DBG RETS` dice la función, con el ELF de la versión que
   falló.
 
@@ -4082,6 +4136,10 @@ de nuevo o desenchufá.
 
 **SAVED (NO FLASH).** No se detectó el chip de flash; lo guardado queda solo en RAM. Apagá y prendé el equipo. Si
 persiste, hacé un backup de lo que puedas con el editor y reinstalá.
+
+**SAVE FORMAT ERROR 4 con una pista MATH en B33–B48 o F33–F48.** Un error anterior a la V10.8.75: esas fórmulas no se
+podían guardar. Actualizá a la V10.8.75 o posterior; en un firmware anterior, elegí B01–B32 / F01–F32 en esa pista
+antes de guardar.
 
 **El FM-1 queda en negro después de una actualización interrumpida.** Fijate si la computadora lo ve como
 **WL80UBOOT** (un dispositivo USB 4C4A:8057): ese es el modo de arranque del chip y el instalador lo puede volver a

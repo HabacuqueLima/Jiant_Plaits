@@ -6,8 +6,9 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| **V10.8.74** | 2026-11-28 | **Pública** |
-| **V10.8.73** | 2026-11-28 | **Pública** (ahora clásica) |
+| **V10.8.75** | 2026-11-30 | **Pública** |
+| **V10.8.74** | 2026-11-28 | **Pública** (ahora clásica) |
+| **V10.8.73** | 2026-11-28 | **Pública** |
 | **V10.8.72** | 2026-11-28 | **Pública** |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
 | **V10.8.48** | 2026-11-25 | **Pública** |
@@ -50,6 +51,18 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 > otra numeración: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, después V10.7, V10.7.1 … V10.7.5. La **V10.6** y la
 > **V10.7** del 31 de octubre de 2026 son versiones mucho más viejas con el mismo nombre. Están en "Versiones anteriores",
 > al final.
+
+---
+
+## V10.8.75 — MATH › ALGO USER, una fórmula propia en cada pista MATH (2026-11-30)
+
+- MATH › ALGO **USER**: cada pista MATH puede tener una fórmula propia, escrita o generada (siete familias, Caos 0–100) en la pestaña MATH del editor, escuchada ahí y mandada a la pista; el editor pone ALGO USER y el WAVE. Es el formato de fórmulas de JIANT BYTE: una fórmula INT suena como bytebeat en las ondas BYTE, una FIX como floatbeat en FLOAT. JIANT Studio tiene lo mismo en CREAR › Proyecto › SONIDO.
+- Límites: hasta 64 bytes por fórmula (una pila de 12; `ph()` `lp()` `hp()` `eu()` y las llamadas de FUNC de BYTE no están), se calcula a lo sumo 11.025 veces por segundo, hasta 4 voces USER a la vez entre todas las pistas (una quinta apaga de a poco la más vieja).
+- En el equipo el primer valor de ALGO es **USER**, antes de B01 / F01, en una pista que tiene una fórmula; una pista sin fórmula queda como antes.
+- La fórmula se guarda con el proyecto (UNDO y los backups la llevan; CLEAR PROJECT la borra), no en el preset: un preset de usuario guarda ALGO USER y toca la fórmula de la pista. Un firmware anterior a la V10.8.75 abre ALGO USER como B01, sin la fórmula.
+- Arreglo: MATH en B33–B48 / F33–F48 ahora se guarda; el guardado del proyecto fallaba con **SAVE FORMAT ERROR 4**, y un preset de usuario las cargaba como B01.
+- Arreglo: sin click cuando se corta el audio en la pantalla de crash, al entrar en modo de actualización o en el reinicio después de una actualización.
+- La CPU, como en la V10.8.74 salvo que suene USER. Protocolo del editor 1.5: FORMULA (100), tag 45 de INFO, ALGO −4 = USER (web/EDITOR_PROTOCOL.md).
 
 ---
 

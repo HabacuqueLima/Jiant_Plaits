@@ -136,6 +136,7 @@ footer a{color:var(--dim)}
 <li><a href="#three-engines-draw-their-own-creature-094">Three engines draw their own creature (0.9.4)</a></li>
 <li><a href="#six-more-engines-draw-their-own-creature-096">Six more engines draw their own creature (0.9.6)</a></li>
 <li><a href="#ext--swarm-a-melody-from-how-near-you-are-v106z6">EXT › SWARM: a melody from how near you are (V10.6z6)</a></li>
+<li><a href="#math--algo-user-a-formula-of-your-own-v10875">MATH › ALGO USER: a formula of your own (V10.8.75)</a></li>
 <li><a href="#filter-every-engine">FILTER (every engine)</a></li>
 <li><a href="#voice-every-engine">VOICE (every engine)</a></li>
 </ul>
@@ -264,9 +265,9 @@ footer a{color:var(--dim)}
 <p class="lead">All of JIANT FM on one page: every button, knob and message named as the device shows it. If you read one chapter, read <a href="#12-saving-and-loading">Saving and loading</a>.</p>
 <div class="bar"><a class="btn go" href="https://juanjiant-bit.github.io/JIANT/studio/">Open JIANT Studio</a><a class="btn" href="manual.es.html">Español</a><a class="btn" href="whats-new-v10.8.21.html">What's new in V10.8.21</a><a class="btn" href="https://juanjiant-bit.github.io/JIANT/manual/">Interactive manual</a><a class="btn" href="manual.html" download>Download</a></div></section>
 <h1 id="jiant-fm--user-manual">JIANT FM — User Manual</h1>
-<p><strong>JIANT FM V10.8.74 for the M-VAVE FM-1</strong> (public release; what changed since V10.8.48 is in
-<a href="#new-in-v10872-since-v10848">New in V10.8.72</a>; V10.8.73 adds OTT's extreme zone, DEPTH 85–100, and V10.8.74 the
-FX › GATE page)</p>
+<p><strong>JIANT FM V10.8.75 for the M-VAVE FM-1</strong> (public release; what changed since V10.8.48 is in
+<a href="#new-in-v10872-since-v10848">New in V10.8.72</a>; V10.8.73 adds OTT's extreme zone, DEPTH 85–100, V10.8.74 the
+FX › GATE page and V10.8.75 <a href="#math--algo-user-a-formula-of-your-own-v10875">MATH › ALGO USER</a>, a formula of your own)</p>
 <blockquote>
 <p><em>Versión en español: <a href="manual.es.html">manual en español</a>.</em></p>
 </blockquote>
@@ -341,6 +342,12 @@ public version) or earlier: <a href="#whats-new-in-this-version">What's new in t
 <h3 id="new-in-v10872-since-v10848">New in V10.8.72 (since V10.8.48)</h3>
 <p>The versions V10.8.49 to V10.8.72 in one list. Where a chapter below still describes the earlier screen, this list is right.</p>
 <ul>
+<li><strong>V10.8.75</strong>: <strong>MATH › ALGO USER</strong>: each MATH track can play a formula of its own, written or generated in the
+  editor's <strong>MATH</strong> tab (JIANT BYTE's formula format), heard there and sent to the track. Up to 64 bytes, read at most
+  11,025 times a second, up to 4 USER voices at once; saved with the project. MATH on <strong>B33–B48 / F33–F48</strong> now saves
+  (it gave <strong>SAVE FORMAT ERROR 4</strong>), and the sound no longer clicks when it stops on the crash screen, on entering
+  update mode or on the restart after an update. The CPU is as in V10.8.74 unless USER plays; see
+  <a href="#math--algo-user-a-formula-of-your-own-v10875">MATH › ALGO USER</a>.</li>
 <li><strong>V10.8.74</strong>: <strong>FX › GATE</strong>, REVERB's third page (after REVERB 2): <strong>KNOB 1 REV</strong> the reverb's gate, <strong>KNOB 2 DLY</strong>
   the delay's, 0–127, reached by SELECT. The OCT+ held + KNOB 4 shortcut on REVERB and DLY still works; its footer
   hint is gone. The sound and the projects are as in V10.8.73; see <a href="#reverb-five-models">Reverb</a>.</li>
@@ -2590,6 +2597,8 @@ before loads as it was. PROGRAM CHANGE keeps 0.9.8's numbers (see <a href="#14-m
     1/32</strong>, then the usual LOOP amounts. A division restarts the formula at each window of the bar, so the pattern
     repeats exactly on the bar, wherever the note began. LOOP OFF, and every other WAVE, sound as before.</li>
 <li><strong>MORE</strong> page (RETRIG until V10.7.60): <strong>RESTART ON</strong> starts the formula from the top on every note.</li>
+<li><strong>ALGO USER</strong> (V10.8.75): a formula of your own, sent from the editor, plays at ALGO <strong>USER</strong>, before B01 / F01;
+    see <a href="#math--algo-user-a-formula-of-your-own-v10875">MATH › ALGO USER</a>. Since V10.8.75 B33–B48 and F33–F48 also save and load as they were.</li>
 <li><strong>MORPH</strong> (EDIT › <strong>MORE</strong>, on ANALOG and PHASE; its own page until V10.7.60): the wave slides continuously toward the next ones (on ANALOG
   SAW &gt; SQR &gt; TRI &gt; SIN, on PHASE toward its next shape). 0 = the wave as
   chosen. On ANALOG the <strong>SHAPE</strong> modulation moves the morph too, so an LFO or envelope sweeps the wave. The
@@ -2981,6 +2990,41 @@ lead too: the nearest one gives it its FM ratio and depth.</p>
 <p><strong>MODE &gt;T1 … &gt;T6</strong> (V10.8.38; on the INPUT page, after THRU and KEYS): SWARM becomes a <strong>note source</strong>. Its own voices are silent and every hit plays a note on that track's engine instead (a DRUM track: its pads), the velocity the device's level, the length PLUCK's; the lead's line too. PROX in that track's MOD matrix can move its timbre.</p>
 <p><strong>The screen.</strong> EDIT 1 / 2 and the SWARM pages show the swarm (each device a square at its note, its place in the
 image) with a bar under it: the morph, FAR left, NEAR right.</p>
+<h3 id="math--algo-user-a-formula-of-your-own-v10875">MATH › ALGO USER: a formula of your own (V10.8.75)</h3>
+<p>Besides its 48 + 48 formulas, each MATH track can hold <strong>one formula of your own</strong> and play it at ALGO <strong>USER</strong>. You
+write it (or generate it) in the editor's <strong>MATH</strong> tab, listen to it there and send it to the track. It is JIANT
+BYTE's formula format: the same text plays on both, an integer formula (<strong>INT</strong>) as a bytebeat on the <strong>BYTE</strong> waves,
+a fixed-point one (<strong>FIX</strong>) as a floatbeat on <strong>FLOAT</strong>.</p>
+<p><strong>Making one in the editor</strong> (MATH tab; it works without the FM-1 until you send):</p>
+<ol>
+<li>With <strong>BYTE</strong> picked at the top (FLOAT shows the device's own formulas, read only), write the formula in the box
+   (a floatbeat too): <code>t</code> the time, <code>w</code> the note's phase (for floatbeats: <code>sin(w)</code>), <code>a</code> = 1 + VARIANT / 8
+   (1–16), <code>n</code> the note, <code>v</code> the velocity; C's operators; <code>sin cos tri saw sqr abs min max floor int fix rnd sat clip</code>;
+   a <code>"..."[i]</code> table. Or let it write one: <strong>Generate formula</strong>, with <strong>Seed</strong>, <strong>Family</strong> (seven: Sierpinski / XOR,
+   Melodic, FM / float, Glitch / granular, Drone, Rhythm, Chip / pulse; or Any) and <strong>Chaos</strong> 0–100 (0: the family's
+   own shapes with musical numbers; the higher, the stranger).</li>
+<li><strong>Play</strong> to hear it (through the emulator's own code when it can). Under the box: an error and where it is, or
+   <strong>Your formula (MATH USER)</strong>.</li>
+<li>Connect the FM-1 (or the emulator), pick the track and press <strong>Send to track</strong>. The editor sends the formula,
+   reads it back, makes the track MATH if it was not, and sets <strong>ALGO USER</strong> and WAVE (<strong>BYTE</strong> for INT, <strong>FLOAT</strong> for
+   FIX). <strong>Read track</strong> brings it back (its text, if it was sent from this browser).</li>
+</ol>
+<p>JIANT Studio has the same box on a MATH track, in <strong>CREATE › Project › SOUND</strong> (<strong>YOUR OWN FORMULA (MATH USER)</strong>:
+Family, Chaos, Generate, Listen, Send to the track, and <strong>Clear from the device</strong>).</p>
+<p><strong>Limits.</strong> A formula is at most <strong>64 bytes</strong> once compiled (a stack of 12); BYTE's <code>ph()</code>, <code>lp()</code>, <code>hp()</code>, <code>eu()</code> and
+FUNC's calls are not in JIANT FM, and the editor refuses them. The FM-1 works the formula out at most <strong>11,025 times a
+second</strong> (between two, the last value is held: on BYTE above about F4 it gets a little coarser), and at most <strong>4 USER
+voices</strong> sound at once, all tracks together: a fifth fades the oldest out. The factory formulas cost the CPU what they
+did in V10.8.74; USER costs only while it plays.</p>
+<p><strong>On the device.</strong> On a track that holds a formula, <strong>ALGO</strong>'s first value is <strong>USER</strong>, before B01 (BYTE) or F01
+(FLOAT); a track without one shows B01–B48 / F01–F48 as before. Turn ALGO to another formula and back: the track's
+own is still there. VARIANT, MOTION, LOOP, BEND, GRIT, CHIP and SYNC act on it as on the factory formulas.</p>
+<p><strong>Saved with the project</strong>, not in the preset. SAVE keeps each track's formula with the project (UNDO and the
+backups carry it too); SAVE › TOOLS › CLEAR PROJECT clears them. A user preset keeps ALGO USER but not the formula:
+loaded, it plays the formula the track holds. A project with USER opened on a firmware before V10.8.75 plays B01
+there, without the formula.</p>
+<p><strong>B33–B48 and F33–F48 save</strong> (V10.8.75). Before, a MATH track on one of them made the project's save fail with
+<strong>SAVE FORMAT ERROR 4</strong>, and a user preset loaded it as B01; now both keep it.</p>
 <h3 id="filter-every-engine">FILTER (every engine)</h3>
 <p>EDIT &gt; <strong>FILTER</strong>: <strong>TYPE</strong> LP, HP, BP, <strong>COMB</strong> or <strong>COMB-</strong> (V10.8.35: MS20 and LP24 are gone; a project or a preset that used them opens with LP. COMB and COMB- are a comb tuned to the note you play; CUT moves it, RES is how much
 it rings), <strong>CUT</strong>, <strong>RES</strong>, and KNOB 4: on ANALOG its own DRIVE, on every other engine the track's DIST. On ANALOG
@@ -6046,11 +6090,14 @@ later). From V10.8.45 on the firmware has no velocity diagnostic: the page conne
 it captured) left the firmware in V10.8.45: the step-by-step test in <a href="https://github.com/juanjiant-bit/JIANT/blob/main/docs/VELOCITY_DIAG.es.md">VELOCITY_DIAG.es.md</a> is
 for older versions.</p>
 <h3 id="editor--httpsjuanjiant-bitgithubiojiantwebappeditor">Editor — <a href="https://juanjiant-bit.github.io/JIANT/webapp/editor/">https://juanjiant-bit.github.io/JIANT/webapp/editor/</a></h3>
-<p>Every parameter from the computer, over USB. Tabs: Sound, 6-OP FM, Sequencer, Tracks, Library, Projects, Settings.</p>
+<p>Every parameter from the computer, over USB. Tabs: Sound, 6-OP FM, Sequencer, Piano roll, MATH, Tracks, Library,
+Projects, Settings.</p>
 <ul>
 <li><strong>6-OP FM</strong>: edit FM6 patches, import .syx, and <strong>Send to the device's voice bank (B1–B32)</strong>.</li>
 <li><strong>Sound</strong>, on a VOICE track (0.8.5): the <strong>Lyric</strong> box: LANG, LYRIC and the lyric's text, <strong>Send</strong> writes it to the
   track (accents and ñ converted).</li>
+<li><strong>MATH</strong>: the formulas: hear the device's, write or generate your own and send it to a track (V10.8.75: ALGO USER,
+  see <a href="#math--algo-user-a-formula-of-your-own-v10875">MATH › ALGO USER</a>).</li>
 <li><strong>Projects</strong>: the project slots, and the <strong>Complete backup</strong>: <strong>Save backup</strong> and <strong>Restore backup</strong>.</li>
 </ul>
 <h3 id="the-complete-backup">The complete backup</h3>
@@ -6147,6 +6194,8 @@ tell us the version (MENU › SYSTEM › ABOUT). How to read it:</p>
 <li>The FM-1 restarts by itself after 4 s. The last crash stays in the settings, also after switching off: <strong>MENU &gt;
   ABOUT &gt; LAST CRASH</strong> shows it as one line (<code>IL01 2C 0.9.12 0201ABCD 0201ABCD</code>: code and vector, cores, version, PC,
   RETS). The editor's settings backup carries it too.</li>
+<li>(V10.8.75) The sound stops without a click when this screen appears, as it does on entering update mode and on the
+  restart after an update.</li>
 <li>For developers: <code>tools/crash_decode.py VEC PC EMU DBG RETS</code> names the function, against the ELF of the version that
   crashed.</li>
 </ul>
@@ -6174,6 +6223,8 @@ when MENU › SYSTEM › USB changes (it came back after ~25 ms, and some phones
 they kept the old mode); it appears about a second after the menu closes. Older firmware: switch again, or unplug.</p>
 <p><strong>SAVED (NO FLASH).</strong> The flash chip wasn't detected; saves stay in RAM only. Power-cycle the device. If it persists,
 back up what you can with the editor and reinstall.</p>
+<p><strong>SAVE FORMAT ERROR 4 with a MATH track on B33–B48 or F33–F48.</strong> A bug before V10.8.75: those formulas could not be
+saved. Update to V10.8.75 or later; on an older firmware, pick B01–B32 / F01–F32 for that track before saving.</p>
 <p><strong>The FM-1 stays black after an interrupted update.</strong> Check whether the computer sees it as <strong>WL80UBOOT</strong> (a USB device
 4C4A:8057): that's the chip's boot mode and the installer can write it again (try another cable). To enter update mode
 deliberately from a running device, hold <strong>OCT− + OCT+</strong> for 5 seconds. If that isn't enough,
