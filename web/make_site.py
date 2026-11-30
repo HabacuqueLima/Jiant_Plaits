@@ -35,7 +35,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 BLOCKS, BLK, KEEP = 20, 0x30, 0x2F
-KEEP_OLD = 16                                    # (0.9.9-beta4) the milestones in web/CLASSIC (V10.8.57: 13 of them)
+KEEP_OLD = 24                                    # (0.9.9-beta4) the milestones in web/CLASSIC (V10.8.57: 13 of them; V10.8.76: 16, so 16 dropped v0.9.9-par12, a stable reference)
 SAFE = re.compile(r"felucca-[A-Za-z0-9.-]+\.fwsc")
 
 
