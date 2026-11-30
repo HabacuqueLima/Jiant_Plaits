@@ -457,6 +457,35 @@
     @keyframes sheetup { from { transform: translateY(30px); opacity: 0; } }
   }
   .field, .srcgrid > * { min-width: 0; } .field select, .field input { max-width: 100%; min-width: 0; }
+  /* ---- the audio editor */
+  .aed { display: grid; gap: 10px; outline: none; }
+  .aedtools { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .aedbtn { all: unset; cursor: pointer; font: 12px/1 var(--mono); border: var(--border) solid var(--line); background: var(--field); color: var(--fg); padding: 10px 11px; min-height: 18px; }
+  .aedbtn:hover { border-color: var(--accent); } .aedbtn:first-child { background: var(--hud); color: #000; border-color: var(--hud); }
+  .aedbpm { width: 64px; background: var(--field); color: var(--fg); border: var(--border) solid var(--line); padding: 8px; font: 14px var(--mono); }
+  .aeddim { color: var(--dim); font-size: 13px; } .aedempty { padding: 26px 8px; text-align: center; border: 1px dashed var(--line); }
+  .aedscroll { overflow-x: auto; border: var(--border) solid var(--line); background: #08080e; -webkit-overflow-scrolling: touch; }
+  .aedgrid { position: relative; }
+  .aedruler { position: relative; height: 22px; border-bottom: 1px solid var(--line); cursor: text; } .aedruler span { position: absolute; top: 4px; font: 10px var(--mono); color: var(--dim); padding-left: 3px; border-left: 1px solid var(--line); height: 18px; }
+  .aedrow { display: grid; grid-template-columns: 110px auto; border-bottom: 1px solid var(--line); } .aedrow.off .aedlane { opacity: .35; }
+  .aedhead { position: sticky; left: 0; z-index: 3; background: var(--panel); border-right: 1px solid var(--line); padding: 6px 8px; display: grid; gap: 4px; box-shadow: inset 3px 0 var(--c); }
+  .aedhead b { font: 600 12px/1.2 var(--mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; } .aedhead input { width: 100%; accent-color: var(--accent); }
+  .aedms { display: flex; gap: 4px; } .aedms button { all: unset; cursor: pointer; font: 11px var(--mono); border: 1px solid var(--line); padding: 2px 7px; color: var(--dim); }
+  .aedms button[aria-pressed="true"] { background: var(--hud); color: #000; border-color: var(--hud); }
+  .aedlane { position: relative; height: 72px; } .aedlane i.beat, .aedlane i.bar { position: absolute; top: 0; bottom: 0; width: 1px; background: #ffffff08; pointer-events: none; } .aedlane i.bar { background: #ffffff18; }
+  .aedclip { position: absolute; top: 6px; bottom: 6px; border: 1px solid var(--c); background: color-mix(in srgb, var(--c) 16%, #0b0b13); cursor: grab; overflow: hidden; touch-action: none; }
+  .aedclip.sel { outline: 2px solid #fff; outline-offset: -1px; } .aedclip canvas { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+  .aedclip span { position: absolute; left: 6px; top: 2px; font: 10px var(--mono); color: #000; background: color-mix(in srgb, var(--c) 80%, #fff); padding: 0 4px; pointer-events: none; }
+  .aedclip .trim { position: absolute; top: 0; bottom: 0; width: 10px; cursor: ew-resize; z-index: 2; } .aedclip .trim.l { left: 0; } .aedclip .trim.r { right: 0; }
+  .aedclip .trim:hover { background: #fff3; }
+  .aedclip .fin, .aedclip .fout { position: absolute; top: 0; bottom: 0; pointer-events: none; } .aedclip .fin { left: 0; background: linear-gradient(90deg, #000a, transparent); } .aedclip .fout { right: 0; background: linear-gradient(270deg, #000a, transparent); }
+  .aedph { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--hud); box-shadow: 0 0 10px var(--hud); pointer-events: none; z-index: 4; }
+  .aedinsp { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 8px; } .aedclipn { grid-column: 1 / -1; margin: 0; font: 12px var(--mono); color: var(--dim); }
+  .aedk { background: var(--field); border: var(--border) solid var(--line); padding: 8px 10px; display: grid; grid-template-columns: 1fr auto; gap: 4px; font: 12px var(--mono); color: var(--dim); }
+  .aedk b { color: var(--fg); } .aedk input { grid-column: 1 / -1; accent-color: var(--accent); }
+  .aedfoot { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; } .aedclock { font: 600 20px var(--mono); color: var(--hud); margin-right: auto; }
+  .aedstat { margin: 0; min-height: 1.3em; color: var(--dim); font: 13px var(--mono); }
+  @media (max-width: 640px) { .aedrow { grid-template-columns: 84px auto; } .aedhead input { display: none; } }
   .pegrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
   .pek { background: var(--field); border: var(--border) solid var(--line); padding: 8px 10px; display: grid; gap: 4px; }
   .pek label { font: 12px/1.2 var(--mono); color: var(--dim); display: flex; justify-content: space-between; gap: 6px; }
@@ -667,6 +696,7 @@
       <button data-go="emu" data-t="vEmu"></button>
       <button data-go="screen" data-t="vScreen"></button>
       <button data-go="rec" data-t="vRec"></button>
+      <button data-go="ed" data-t="vEd"></button>
       <button data-go="vis" data-t="vVis"></button>
       <span class="navgrp" data-t="gMake"></span>
       <button data-go="editor" data-t="vEditor"></button>
@@ -1018,6 +1048,15 @@
   <section class="view" id="v-emu" hidden>
     <div class="viewhead"><div><p class="eyebrow" data-t="vEmu"></p><h1 id="emutitle"></h1></div><div class="emuctl"><details class="emuopt" id="emuopt"><summary data-t="emuOpts"></summary><div class="emuctl"><label class="field" id="emuverbox" hidden><span data-t="emuVer"></span><select id="emuver"></select></label><label class="field" style="min-width:240px"><span data-t="emuMidi"></span><select id="emumidi"></select></label></div></details><button class="btn" id="emufull" type="button" data-t="scrFull"></button></div></div>
     <div class="framebox" id="emubox"><button class="btn emuexit" id="emuexit" type="button" data-t="scrExitFull"></button><iframe id="f-emu" title="Emulator" loading="lazy" allow="autoplay; midi; fullscreen"></iframe></div>
+  </section>
+
+  <!-- ======================================================================================= audio editor -->
+  <section class="view" id="v-ed" hidden>
+    <div class="viewhead"><div><p class="eyebrow" data-t="vEd"></p><h1 data-t="edTitle"></h1></div>
+      <div class="emuctl"><select id="edtake" aria-label="take"></select><button class="btn" id="edadd" type="button" data-t="edAdd"></button>
+        <button class="btn ghost" id="edfile" type="button" data-t="edFile"></button><input id="edfilein" type="file" accept="audio/*,.wav,.mp3,.ogg,.flac" multiple hidden></div></div>
+    <p class="lead" data-t="edLead"></p>
+    <div class="card" id="aed"></div>
   </section>
 
   <!-- ======================================================================================= record -->

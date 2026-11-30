@@ -16,6 +16,7 @@ import { capture as anCapture, text as anText } from "./analysis.js";
 import { checker as cvChecker, classify as cvClassify, convert as cvConvert, putObject as cvPut, replaceInFile as cvReplace, projectName as cvName } from "./convert.js";
 import { Vis as VisEngine, Live as VisLive, forDrawing as visRecipe, VI_NAMES, VD_NAMES, VB_NAMES, VP_NAMES } from "./visgen.js";
 import { makeTable, toI16, pack as wtPack, unpack as wtUnpack, parseInfo as parseWtInfo, render as wtRender, wav as wtWav, WT, FRAMES, LEN, CHUNKS } from "./wavetable.js";
+import { AudioEditor } from "./audioedit.js";
 import { mathLib, compile as fmCompile, preview as fmPreview, wave as fmWave, keepText as fmKeep, textOf as fmTextOf } from "./fmformula.js";
 import { captureBackup, restoreBackup, readBackup, songsNotRestored, BACKUP_IDS, bkU32, bkR32, bkCrc, bkPack, bkUnpack, bkManifestAll } from "./fm1backup.js";
 
@@ -188,7 +189,7 @@ const TEXT = {
     scrOrient: "La pantalla de la FM-1 es cuadrada (240 × 240). En vertical ocupa todo el ancho; en horizontal, todo el alto, con los controles al costado. A pantalla completa queda centrada y lo más grande posible en las dos posiciones: girá el celular como te quede cómodo.",
     scrRate: " KB/s", scrFps: " cuadros/s", scrWaiting: "esperando la imagen…",
     emuMidi: "MIDI que toca el emulador", emuMidiAll: "Todas las entradas", emuMidiNone: "Ninguna", emuMidiOff: "(prendé el emulador)",
-    recGuideT: "Paso a paso: grabar el emulador en la compu y bajar la pista", recG1: "Arriba elegí «Emulador» (en vez de FM-1) y abrí la pestaña EMULADOR: tocá Prender. Ya suena en la compu, sin la FM-1.", recG2: "Hacé tu música en el emulador: el mouse o el teclado de la compu tocan los botones (Z–' y Q–O son las teclas).", recG3: "Pasá a esta pestaña, GRABAR. En Entrada elegí «Emulador JIANT · master (estéreo)» para una sola pista, o «· stems (8 canales)» para cada pista por separado.", recG4: "Tocá Grabar, dale PLAY en el emulador y, cuando termines, Detener. La toma aparece abajo, en Tomas.", recG5: "Bajala: «WAV master» es la mezcla en un archivo; «Stems (ZIP)» trae un WAV por pista, alineados, para tu DAW; «MIDI» las notas.", recG6: "En tu DAW (Ableton, Reaper, FL…): arrastrá los WAV a pistas nuevas, todos desde el compás 1. Ya quedan sincronizados.", emuOpts: "Opciones: versión y MIDI", leadMore: "Leer más", spListen: "ESCUCHAR", spListenS: "radio, visuales", spListenL: "Escuchar y mirar", spCreate: "CREAR", spCreateS: "emulador, sonido", spCreateL: "Hacer música", spRec: "GRABAR", spRecS: "tomas, stems", spRecL: "Grabar y llevarte el audio", spManage: "GESTIONAR", spManageS: "proyectos, backups", spManageL: "Ordenar lo que hiciste", spDevice: "APARATO", spDeviceS: "conectar, instalar", spDeviceL: "El FM-1: conexión, entrar y salir", spLearn: "APRENDER", spLearnS: "guías, manuales", spLearnL: "Entender JIANT", spConnFm1: "Usar el FM-1 (USB)", spConnEmu: "Usar el emulador", spBackup: "Backup ahora", spExportProj: "Exportar proyecto", spImport: "Importar archivo", spExportAudio: "Exportar audio", spStems: "Stems de una canción", spStemsD: "Cada pista de un backup en su WAV, exactas, también en el celular.", spHomeT: "Inicio", recTitle: "Grabar", recAudio: "Audio", recInput: "Entrada", recStart: "Grabar", recStop: "Detener",
+    recGuideT: "Paso a paso: grabar el emulador en la compu y bajar la pista", recG1: "Arriba elegí «Emulador» (en vez de FM-1) y abrí la pestaña EMULADOR: tocá Prender. Ya suena en la compu, sin la FM-1.", recG2: "Hacé tu música en el emulador: el mouse o el teclado de la compu tocan los botones (Z–' y Q–O son las teclas).", recG3: "Pasá a esta pestaña, GRABAR. En Entrada elegí «Emulador JIANT · master (estéreo)» para una sola pista, o «· stems (8 canales)» para cada pista por separado.", recG4: "Tocá Grabar, dale PLAY en el emulador y, cuando termines, Detener. La toma aparece abajo, en Tomas.", recG5: "Bajala: «WAV master» es la mezcla en un archivo; «Stems (ZIP)» trae un WAV por pista, alineados, para tu DAW; «MIDI» las notas.", recG6: "En tu DAW (Ableton, Reaper, FL…): arrastrá los WAV a pistas nuevas, todos desde el compás 1. Ya quedan sincronizados.", emuOpts: "Opciones: versión y MIDI", leadMore: "Leer más", spListen: "ESCUCHAR", spListenS: "radio, visuales", spListenL: "Escuchar y mirar", spCreate: "CREAR", spCreateS: "emulador, sonido", spCreateL: "Hacer música", spRec: "GRABAR", spRecS: "tomas, stems", spRecL: "Grabar y llevarte el audio", spManage: "GESTIONAR", spManageS: "proyectos, backups", spManageL: "Ordenar lo que hiciste", spDevice: "APARATO", spDeviceS: "conectar, instalar", spDeviceL: "El FM-1: conexión, entrar y salir", spLearn: "APRENDER", spLearnS: "guías, manuales", spLearnL: "Entender JIANT", spConnFm1: "Usar el FM-1 (USB)", spConnEmu: "Usar el emulador", spBackup: "Backup ahora", spExportProj: "Exportar proyecto", spImport: "Importar archivo", spExportAudio: "Exportar audio", spStems: "Stems de una canción", spStemsD: "Cada pista de un backup en su WAV, exactas, también en el celular.", spHomeT: "Inicio", vEd: "Editor de audio", edTitle: "Editor de audio", edLead: "Tus tomas y tus archivos en pistas, como en un DAW: cortá, recortá, mové, poné fundidos, subí la ganancia, normalizá, invertí y duplicá, con deshacer. Después bajá la mezcla en WAV o cada pista en un ZIP. Todo pasa en el navegador.", edAdd: "Agregar la toma", edFile: "Importar audio", edEdit: "Editar", tourV_ed: "Tus tomas y archivos en pistas: cortar, recortar, fundidos, ganancia, normalizar, y exportar la mezcla o cada pista.", tourV_edT: "Editor de audio", ed_split: "CORTAR", ed_dup: "DUPLICAR", ed_rev: "INVERTIR", ed_norm: "NORMALIZAR", ed_del: "BORRAR", ed_snap: "IMÁN", ed_expMix: "Bajar la mezcla (WAV)", ed_expTracks: "Cada pista (ZIP)", ed_empty: "Todavía no hay pistas. Grabá una toma (GRABAR) y tocá «Agregar la toma», o importá un archivo de audio.", ed_added: "Agregado: %s", ed_pick: "Elegí un clip (tocalo).", ed_pickHelp: "Tocá un clip para elegirlo: arrastralo para moverlo, sus bordes para recortarlo. La regla de arriba mueve la posición. Teclas: espacio, S cortar, D duplicar, Supr borrar, Ctrl+Z deshacer.", ed_splitHere: "Poné la posición dentro del clip para cortarlo ahí.", ed_undone: "Deshecho.", ed_gain: "GANANCIA", ed_fin: "FUNDIDO ENTRA", ed_fout: "FUNDIDO SALE", ed_rendering: "Mezclando…", ed_exported: "Listo: está en tus descargas.", recTitle: "Grabar", recAudio: "Audio", recInput: "Entrada", recStart: "Grabar", recStop: "Detener",
     recProfile: "Modo USB de la FM-1 (MENU › SYSTEM › USB)", profAuto: "Detectar por los canales que llegan",
     profMaster: "AUDIO · STEREO · IN+OUT: el master (2 canales)", profStems: "STEMS: 8 canales (T1–T6, FX L R)",
     profStemsIn: "STEMS+IN: 10 canales (T1–T6, FX L R, VOX, DRY)",
@@ -397,7 +398,7 @@ const TEXT = {
     scrOrient: "The FM-1's screen is square (240 × 240). In portrait it fills the width; in landscape, the height, with the controls beside it. Full screen keeps it centred and as big as it gets either way: turn the phone as you like.",
     scrRate: " KB/s", scrFps: " frames/s", scrWaiting: "waiting for the picture…",
     emuMidi: "MIDI that plays the emulator", emuMidiAll: "Every input", emuMidiNone: "None", emuMidiOff: "(switch the emulator on)",
-    recGuideT: "Step by step: record the emulator on a computer and download the track", recG1: "At the top pick «Emulator» (instead of FM-1) and open the EMULATOR tab: press Switch on. It plays on the computer, no FM-1 needed.", recG2: "Make your music in the emulator: the mouse or the computer keyboard plays the buttons (Z–' and Q–O are the keys).", recG3: "Come to this tab, RECORD. In Input pick «JIANT emulator · master (stereo)» for one track, or «· stems (8 channels)» for each track apart.", recG4: "Press Record, press PLAY in the emulator and, when you are done, Stop. The take appears below, in Takes.", recG5: "Download it: «WAV master» is the mix in one file; «Stems (ZIP)» has one WAV per track, aligned, for your DAW; «MIDI» the notes.", recG6: "In your DAW (Ableton, Reaper, FL…): drag the WAVs onto new tracks, all from bar 1. They are already in sync.", emuOpts: "Options: version and MIDI", leadMore: "Read more", spListen: "LISTEN", spListenS: "radio, visuals", spListenL: "Listen and watch", spCreate: "CREATE", spCreateS: "emulator, sound", spCreateL: "Make music", spRec: "RECORD", spRecS: "takes, stems", spRecL: "Record and take the audio with you", spManage: "MANAGE", spManageS: "projects, backups", spManageL: "Keep what you made in order", spDevice: "DEVICE", spDeviceS: "connect, install", spDeviceL: "The FM-1: connection, in and out", spLearn: "LEARN", spLearnS: "guides, manuals", spLearnL: "Understand JIANT", spConnFm1: "Use the FM-1 (USB)", spConnEmu: "Use the emulator", spBackup: "Back up now", spExportProj: "Export the project", spImport: "Import a file", spExportAudio: "Export audio", spStems: "A song's stems", spStemsD: "Each track of a backup in its own WAV, exact, on a phone too.", spHomeT: "Home", recTitle: "Record", recAudio: "Audio", recInput: "Input", recStart: "Record", recStop: "Stop",
+    recGuideT: "Step by step: record the emulator on a computer and download the track", recG1: "At the top pick «Emulator» (instead of FM-1) and open the EMULATOR tab: press Switch on. It plays on the computer, no FM-1 needed.", recG2: "Make your music in the emulator: the mouse or the computer keyboard plays the buttons (Z–' and Q–O are the keys).", recG3: "Come to this tab, RECORD. In Input pick «JIANT emulator · master (stereo)» for one track, or «· stems (8 channels)» for each track apart.", recG4: "Press Record, press PLAY in the emulator and, when you are done, Stop. The take appears below, in Takes.", recG5: "Download it: «WAV master» is the mix in one file; «Stems (ZIP)» has one WAV per track, aligned, for your DAW; «MIDI» the notes.", recG6: "In your DAW (Ableton, Reaper, FL…): drag the WAVs onto new tracks, all from bar 1. They are already in sync.", emuOpts: "Options: version and MIDI", leadMore: "Read more", spListen: "LISTEN", spListenS: "radio, visuals", spListenL: "Listen and watch", spCreate: "CREATE", spCreateS: "emulator, sound", spCreateL: "Make music", spRec: "RECORD", spRecS: "takes, stems", spRecL: "Record and take the audio with you", spManage: "MANAGE", spManageS: "projects, backups", spManageL: "Keep what you made in order", spDevice: "DEVICE", spDeviceS: "connect, install", spDeviceL: "The FM-1: connection, in and out", spLearn: "LEARN", spLearnS: "guides, manuals", spLearnL: "Understand JIANT", spConnFm1: "Use the FM-1 (USB)", spConnEmu: "Use the emulator", spBackup: "Back up now", spExportProj: "Export the project", spImport: "Import a file", spExportAudio: "Export audio", spStems: "A song's stems", spStemsD: "Each track of a backup in its own WAV, exact, on a phone too.", spHomeT: "Home", vEd: "Audio editor", edTitle: "Audio editor", edLead: "Your takes and files on tracks, as in a DAW: cut, trim, move, fade, raise the gain, normalize, reverse and duplicate, with undo. Then download the mix as a WAV or each track in a ZIP. It all happens in the browser.", edAdd: "Add the take", edFile: "Import audio", edEdit: "Edit", tourV_ed: "Your takes and files on tracks: cut, trim, fades, gain, normalize, and export the mix or each track.", tourV_edT: "Audio editor", ed_split: "CUT", ed_dup: "DUPLICATE", ed_rev: "REVERSE", ed_norm: "NORMALIZE", ed_del: "DELETE", ed_snap: "SNAP", ed_expMix: "Download the mix (WAV)", ed_expTracks: "Each track (ZIP)", ed_empty: "No tracks yet. Record a take (RECORD) and press «Add the take», or import an audio file.", ed_added: "Added: %s", ed_pick: "Pick a clip (tap it).", ed_pickHelp: "Tap a clip to pick it: drag it to move it, its edges to trim it. The ruler on top moves the position. Keys: space, S cut, D duplicate, Del delete, Ctrl+Z undo.", ed_splitHere: "Put the position inside the clip to cut it there.", ed_undone: "Undone.", ed_gain: "GAIN", ed_fin: "FADE IN", ed_fout: "FADE OUT", ed_rendering: "Mixing…", ed_exported: "Done: it is in your downloads.", recTitle: "Record", recAudio: "Audio", recInput: "Input", recStart: "Record", recStop: "Stop",
     recProfile: "The FM-1's USB mode (MENU › SYSTEM › USB)", profAuto: "Detect by the channels that come in",
     profMaster: "AUDIO · STEREO · IN+OUT: the master (2 channels)", profStems: "STEMS: 8 channels (T1–T6, FX L R)",
     profStemsIn: "STEMS+IN: 10 channels (T1–T6, FX L R, VOX, DRY)",
@@ -637,7 +638,7 @@ try {
   window.navShow = () => { const b = nv.querySelector('[aria-current="page"]'); if (b) nv.scrollTo({ left: b.offsetLeft - (nv.clientWidth - b.offsetWidth) / 2, behavior: "smooth" }); edges(); };
   setTimeout(edges, 50);
 }
-const VIEWS = ["home", "install", "editor", "screen", "emu", "rec", "proj", "pe", "wt", "radio", "an", "vis", "learn", "docs", "rescue", "ports"];
+const VIEWS = ["home", "install", "editor", "screen", "emu", "rec", "ed", "proj", "pe", "wt", "radio", "an", "vis", "learn", "docs", "rescue", "ports"];
 function go(view, push = true) {
   if (!VIEWS.includes(view)) view = "home";
   state.view = view;
@@ -1045,7 +1046,7 @@ async function stemsFrom(archiveOrNull) {
       rec.rate = rate;
     }
     const name = `${state.fw === "byte" ? "JIANT-BYTE" : "JIANT-FM"}-${v === "live" ? "live" : "song" + (+v + 1)}-stems`;
-    const take = { name, secs: out.seconds, planes, files: [{ label: t("recStemsZip"), name: name + ".zip", blob: new Blob([out.zip], { type: "application/zip" }) },
+    const take = { name, secs: out.seconds, planes, rate: rec.rate, lanes, files: [{ label: t("recStemsZip"), name: name + ".zip", blob: new Blob([out.zip], { type: "application/zip" }) },
       ...files.map((f) => ({ label: f.name.replace(".wav", ""), name: `${name}-${f.name}`, blob: new Blob([f.data], { type: "audio/wav" }), small: true }))] };
     rec.takes.unshift(take);
     daw.setLanes(lanes); daw.show(planes, rec.rate);
@@ -1081,8 +1082,8 @@ function makeTake() {
   for (const c of rec.chunks) { for (let k = 0; k < ch; k++) planes[k].set(c[k] || c[0], o); o += c[0].length; }
   const stamp = new Date().toISOString().replace(/[:T]/g, "-").slice(0, 19);
   const name = `${state.fw === "byte" ? "JIANT-BYTE" : "JIANT-FM"}-${state.target === "emu" ? "emu" : "fm1"}-${stamp}`;
-  const take = { name, secs: n / rec.rate, files: [], planes };
   const lanes = lanesFor(rec.profile, ch);
+  const take = { name, secs: n / rec.rate, files: [], planes, rate: rec.rate, lanes };
   if (n) {
     if (rec.profile !== "master" && ch >= 8) {               // STEMS / STEMS+IN: each track, the effects, the voice; their sum
       const sum = [new Float32Array(n), new Float32Array(n)];
@@ -1155,6 +1156,9 @@ function renderTakes() {
   box.replaceChildren(...rec.takes.map((tk) => {
     const row = document.createElement("div"); row.className = "take";
     const nm = document.createElement("span"); nm.className = "name"; nm.textContent = `${tk.name} · ${tk.secs.toFixed(1)} s`;
+    const edb = document.createElement("button"); edb.type = "button"; edb.className = "btn"; edb.textContent = t("edEdit");
+    edb.onclick = () => { go("ed"); edOpen(tk); };
+    if (tk.planes && tk.planes.length && tk.planes[0].length) row.append(edb);
     row.append(nm, ...tk.files.map((f) => {
       const a = document.createElement("a"); a.className = "btn ghost"; a.textContent = f.label; a.download = f.name;
       a.href = f.url || (f.url = URL.createObjectURL(f.blob)); return a;
@@ -1163,6 +1167,28 @@ function renderTakes() {
   }));
 }
 
+
+/* ------------------------------------------------------------------------------------------------ the audio editor */
+let aed = null;
+function edMake() {
+  if (aed) return aed;
+  const W = {}; for (const k of ["split", "dup", "rev", "norm", "del", "snap", "expMix", "expTracks", "empty", "added", "pick", "pickHelp", "splitHere", "undone", "gain", "fin", "fout", "rendering", "exported"]) W[k] = t("ed_" + k);
+  aed = new AudioEditor($("aed"), W, { wav: wavFile, zip: zipStored });
+  return aed;
+}
+function edOpen(tk) { if (!tk || !tk.planes || !tk.planes[0] || !tk.planes[0].length) return; edMake().addTake({ name: tk.name, rate: tk.rate || rec.rate, planes: tk.planes, lanes: tk.lanes }); }
+function renderEd() {
+  edMake();
+  const sel = $("edtake"), cur = sel.value;
+  const ok = rec.takes.filter((tk) => tk.planes && tk.planes[0] && tk.planes[0].length);
+  sel.replaceChildren(...(ok.length ? ok.map((tk, i) => { const o = document.createElement("option"); o.value = String(i); o.textContent = `${tk.name} · ${tk.secs.toFixed(1)} s`; return o; })
+    : [Object.assign(document.createElement("option"), { value: "", textContent: t("recNone") })]));
+  if (cur && sel.querySelector(`option[value="${cur}"]`)) sel.value = cur;
+  $("edadd").disabled = !ok.length;
+  $("edadd").onclick = () => { const tk = ok[+sel.value]; if (tk) edOpen(tk); };
+}
+$("edfile").onclick = () => $("edfilein").click();
+$("edfilein").onchange = async () => { const fs = [...$("edfilein").files]; $("edfilein").value = ""; for (const f of fs) { try { await edMake().addFile(f); } catch (e) { edMake().say(String(e.message || e)); } } };
 /* -------------------------------------------------------------------------------------------- other devices */
 /* JIANT FM's ports (ports/README.md): each one's state, what it is, and its links: the emulator (emu/devices.html, the
  * same origin: shown here in a frame), the download (the releases), its manual. The words are TEXT's (p<Name>...) */
@@ -3146,6 +3172,7 @@ function render() {
   if (state.view === "rec" && !rec.on) { renderAudioInputs(); renderMidiInputs(); }
   renderTakes();
   if (state.view === "ports") renderPorts();
+  if (state.view === "ed") renderEd();
   if (state.view === "proj") { renderProj(); if (!pj.list && !pj.busy && projLink()) pjRead(); renderPj(); $("cvcard").hidden = state.fw !== "fm"; }
   if (state.view === "wt") renderWtDev();
   if (state.view === "an") renderAn();
@@ -3372,14 +3399,14 @@ go(QS.get("view") || (VIEWS.includes(fromHash) ? fromHash : state.view), false);
 const SPACES = [
   { k: "Listen", v: ["radio", "vis", "screen"], ic: '<path d="M4 13a8 8 0 0 1 16 0v5h-3v-5M4 13v5h3v-5"/>' },
   { k: "Create", v: ["emu", "pe", "editor", "wt"], ic: '<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/>' },
-  { k: "Rec", v: ["rec"], ic: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/>' },
+  { k: "Rec", v: ["rec", "ed"], ic: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/>' },
   { k: "Manage", v: ["proj"], ic: '<path d="M4 6h6l2 2h8v10H4z"/>' },
   { k: "Device", v: ["install", "an", "rescue", "ports"], ic: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 10h3M8 14h8"/>' },
   { k: "Learn", v: ["learn", "docs"], ic: '<path d="M4 7l8-3 8 3-8 3-8-3zM6 9v6c3 2 9 2 12 0V9"/>' },
 ];
 const spaceOf = (v) => SPACES.findIndex((s) => s.v.includes(v));
 const spLast = {};
-const VNAME = { radio: "vRadio", home: "vHome", emu: "vEmu", screen: "vScreen", rec: "vRec", vis: "vVis", editor: "vEditor", pe: "vPe", proj: "vProj", wt: "vWt", learn: "vLearn", docs: "vDocs", install: "vInstall", an: "vAn", rescue: "vRescue", ports: "vPorts" };
+const VNAME = { radio: "vRadio", home: "vHome", emu: "vEmu", screen: "vScreen", rec: "vRec", ed: "vEd", vis: "vVis", editor: "vEditor", pe: "vPe", proj: "vProj", wt: "vWt", learn: "vLearn", docs: "vDocs", install: "vInstall", an: "vAn", rescue: "vRescue", ports: "vPorts" };
 function renderSpaces() {
   const cur = spaceOf(state.view);
   $("spaces").replaceChildren(...SPACES.map((s, i) => {
