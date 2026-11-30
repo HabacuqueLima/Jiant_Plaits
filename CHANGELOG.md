@@ -6,8 +6,9 @@ Custom firmware for the M-VAVE FM-1 by Juan Jiant. Newest version first.
 
 | Version | Date | Status |
 | --- | --- | --- |
-| **V10.8.75** | 2026-11-30 | **Public** |
-| **V10.8.74** | 2026-11-28 | **Public** (now classic) |
+| **V10.8.76** | 2026-11-30 | **Public** |
+| **V10.8.75** | 2026-11-30 | **Public** (now classic) |
+| **V10.8.74** | 2026-11-28 | **Public** |
 | **V10.8.73** | 2026-11-28 | **Public** |
 | **V10.8.72** | 2026-11-28 | **Public** |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
@@ -50,6 +51,13 @@ The sections marked **Compatibility notes** are the ones to check before you ins
 > **A note on version numbers.** Before V10.6c the versions counted up as V10.1, V10.2 … V10.61. V10.6c started a new
 > scheme: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, then V10.7, V10.7.1 … V10.7.5. The **V10.6** and **V10.7** of
 > 31 October 2026 are much older builds with the same names; they are covered under "Older versions" at the end.
+
+---
+
+## V10.8.76 — PRESETS says how to reach steps 17–64 (2026-11-30)
+
+- On the SEQ pages with the 16-step window (STEP, the DRUM grid …), a track with LEN over 16 shows **PRESETS: STEPS 1-16 OF 64** (the window in view), the first three times after power-on. PRESETS moves the step cursor: that is the way to steps 17–64.
+- Manual: the PRESETS row explains it.
 
 ---
 

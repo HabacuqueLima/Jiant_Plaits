@@ -1,8 +1,8 @@
 # JIANT FM — User Manual
 
-**JIANT FM V10.8.75 for the M-VAVE FM-1** (public release; what changed since V10.8.48 is in
+**JIANT FM V10.8.76 for the M-VAVE FM-1** (public release; what changed since V10.8.48 is in
 [New in V10.8.72](#new-in-v10872-since-v10848); V10.8.73 adds OTT's extreme zone, DEPTH 85–100, V10.8.74 the
-FX › GATE page and V10.8.75 [MATH › ALGO USER](#math--algo-user-a-formula-of-your-own-v10875), a formula of your own)
+FX › GATE page and V10.8.75 [MATH › ALGO USER](#math--algo-user-a-formula-of-your-own-v10875), a formula of your own; V10.8.76 tells you when PRESETS reaches steps 17–64)
 
 > *Versión en español: [MANUAL.es.md](MANUAL.es.md).*
 
@@ -44,6 +44,8 @@ public version) or earlier: [What's new in this version](#whats-new-in-this-vers
 
 The versions V10.8.49 to V10.8.72 in one list. Where a chapter below still describes the earlier screen, this list is right.
 
+- **V10.8.76**: on a SEQ page with LEN over 16, the screen says **PRESETS: STEPS 1-16 OF 64** (the first three times
+  after power-on): PRESETS moves the step cursor, the way to steps 17–64.
 - **V10.8.75**: **MATH › ALGO USER**: each MATH track can play a formula of its own, written or generated in the
   editor's **MATH** tab (JIANT BYTE's formula format), heard there and sent to the track. Up to 64 bytes, read at most
   11,025 times a second, up to 4 USER voices at once; saved with the project. MATH on **B33–B48 / F33–F48** now saves
@@ -414,7 +416,7 @@ The names below are the ones the firmware uses (the HARDWARE CALIBRATION screen 
 | --- | --- |
 | **SELECT** (encoder) | Alone (0.9.2): **walks the section's pages**, one page a detent, as one chain, stopping at its first and last page (no levels, no zoom; see [How navigation works](#how-navigation-works-six-rules-092)). In the MENU: its rows, all four tabs in one chain. With a button held: **HOME** + SELECT the **generator**, **EDIT** + SELECT the **sound dice**, **GLO** + SELECT the **tempo**, **SEQ / FX / ENV / LFO / SCL / ARP / SAVE** + SELECT walk that section's chain from wherever you are (V10.7.66: LFO's and FX's dice went; V10.8.21: the sequence's). With step keys held on SEQ: **COPY**. |
 | **ALGORITHM** (encoder) | Selects the track from any page: T1–T6 (T1–T4 with TRACKS 4). The track is always ALGORITHM's (0.9.2: PRESETS no longer picks it on ENV, LFO, CHORD, ARP). In the MENU: the next / previous tab. With a layer held it does nothing (V10.7.66: the layer shows its MAP alone). |
-| **PRESETS** (encoder) | **Always presets** (0.9.2): the selected track's sounds (every engine's factory presets, then your user presets) on every page, the generator's too. On the **SEQ** pages it moves the **step cursor** instead (V10.7.60: turned slowly a step, fast a whole bar; the header says the bar and the step). The generator's GENRE is GENERATOR 1's KNOB 1. In the MENU and with a button held it does nothing, except **EDIT held** (V10.7): it jumps to the first sound of the next / previous engine, the engine's name on screen. With MENU › DISPLAY › PRESETS on MENU it opens SAVE › PRESETS instead of loading at once. |
+| **PRESETS** (encoder) | **Always presets** (0.9.2): the selected track's sounds (every engine's factory presets, then your user presets) on every page, the generator's too. On the **SEQ** pages it moves the **step cursor** instead (V10.7.60: turned slowly a step, fast a whole bar; the header says the bar and the step). The grid shows 16 steps at a time and follows the cursor, so **PRESETS is how you reach steps 17–64**; V10.8.76: on a SEQ page with LEN over 16 the screen says so ("PRESETS: STEPS 1-16 OF 64", the first three times after power-on). The generator's GENRE is GENERATOR 1's KNOB 1. In the MENU and with a button held it does nothing, except **EDIT held** (V10.7): it jumps to the first sound of the next / previous engine, the engine's name on screen. With MENU › DISPLAY › PRESETS on MENU it opens SAVE › PRESETS instead of loading at once. |
 | **KNOB 1–4** | The four cards (columns) on screen. A page that picks something picks it with **KNOB 1** (the slot, the operator, the kit's sound, the row, a modulator, a macro; on SEQ › STEP it is SEQ, the track's sequence A–D). With a layer held, the layer's own knobs. Turning fast sweeps the whole range, slowly fine-tunes (MENU › CONTROL › KNOB ACCEL turns this off). In the MENU: KNOB n the setting on card n. |
 | **MASTER** | The output volume. |
 

@@ -265,9 +265,9 @@ footer a{color:var(--dim)}
 <p class="lead">Todo JIANT FM en una página: cada botón, perilla y mensaje con el nombre que muestra el aparato. Si leés un solo capítulo, que sea <a href="#12-guardar-y-cargar">Guardar y cargar</a>.</p>
 <div class="bar"><a class="btn go" href="https://juanjiant-bit.github.io/JIANT/studio/">Abrir JIANT Studio</a><a class="btn" href="manual.html">English</a><a class="btn" href="whats-new-v10.8.21.es.html">Lo nuevo en V10.8.21</a><a class="btn" href="https://juanjiant-bit.github.io/JIANT/manual/">Manual interactivo</a><a class="btn" href="manual.es.html" download>Descargar</a></div></section>
 <h1 id="jiant-fm--manual-de-usuario">JIANT FM — Manual de usuario</h1>
-<p><strong>JIANT FM V10.8.75 para el M-VAVE FM-1</strong> (versión pública; lo que cambió desde la V10.8.48 está en
+<p><strong>JIANT FM V10.8.76 para el M-VAVE FM-1</strong> (versión pública; lo que cambió desde la V10.8.48 está en
 <a href="#lo-nuevo-en-v10872-desde-v10848">Lo nuevo en V10.8.72</a>; la V10.8.73 suma la zona extrema del OTT, DEPTH 85–100, la
-V10.8.74 la página FX › GATE y la V10.8.75 <a href="#math--algo-user-una-fórmula-propia-v10875">MATH › ALGO USER</a>, una fórmula propia)</p>
+V10.8.74 la página FX › GATE y la V10.8.75 <a href="#math--algo-user-una-fórmula-propia-v10875">MATH › ALGO USER</a>, una fórmula propia; la V10.8.76 avisa cómo PRESETS llega a los pasos 17–64)</p>
 <blockquote>
 <p><em>English version: <a href="manual.html">English manual</a>.</em></p>
 </blockquote>
@@ -342,6 +342,8 @@ versión pública) o de antes: <a href="#qué-hay-de-nuevo-en-esta-versión">Qu�
 <h3 id="lo-nuevo-en-v10872-desde-v10848">Lo nuevo en V10.8.72 (desde V10.8.48)</h3>
 <p>Las versiones V10.8.49 a V10.8.72 en una lista. Donde un capítulo de abajo todavía describe la pantalla anterior, vale esta lista.</p>
 <ul>
+<li><strong>V10.8.76</strong>: en una página SEQ con LEN mayor que 16, la pantalla dice <strong>PRESETS: STEPS 1-16 OF 64</strong> (las primeras
+  tres veces después de prender): PRESETS mueve el cursor de pasos, la forma de llegar a los pasos 17–64.</li>
 <li><strong>V10.8.75</strong>: <strong>MATH › ALGO USER</strong>: cada pista MATH puede tocar una fórmula propia, escrita o generada en la pestaña
   <strong>MATH</strong> del editor (el formato de fórmulas de JIANT BYTE), escuchada ahí y mandada a la pista. Hasta 64 bytes, se
   calcula a lo sumo 11.025 veces por segundo, hasta 4 voces USER a la vez; se guarda con el proyecto. MATH en
@@ -717,7 +719,7 @@ Guardá tus archivos WAV.</p>
 </tr>
 <tr>
 <td><strong>PRESETS</strong> (encoder)</td>
-<td><strong>Siempre presets</strong> (0.9.2): los sonidos de la pista seleccionada (los presets de fábrica de cada motor y después tus presets de usuario) en todas las páginas, también en las del generador. En las páginas <strong>SEQ</strong> mueve el <strong>cursor de pasos</strong> (V10.7.60: girada despacio un paso, rápido un compás entero; el encabezado dice el compás y el paso). El GENRE del generador es el KNOB 1 de GENERATOR 1. En el MENU y con un botón mantenido no hace nada, salvo con <strong>EDIT mantenido</strong> (V10.7): salta al primer sonido del motor siguiente / anterior, con el nombre del motor en pantalla. Con MENU › DISPLAY › PRESETS en MENU abre SAVE › PRESETS en vez de cargar de una.</td>
+<td><strong>Siempre presets</strong> (0.9.2): los sonidos de la pista seleccionada (los presets de fábrica de cada motor y después tus presets de usuario) en todas las páginas, también en las del generador. En las páginas <strong>SEQ</strong> mueve el <strong>cursor de pasos</strong> (V10.7.60: girada despacio un paso, rápido un compás entero; el encabezado dice el compás y el paso). La grilla muestra 16 pasos a la vez y sigue al cursor, así que <strong>PRESETS es la forma de llegar a los pasos 17–64</strong>; V10.8.76: en una página SEQ con LEN mayor que 16 la pantalla lo avisa ("PRESETS: STEPS 1-16 OF 64", las primeras tres veces después de prender). El GENRE del generador es el KNOB 1 de GENERATOR 1. En el MENU y con un botón mantenido no hace nada, salvo con <strong>EDIT mantenido</strong> (V10.7): salta al primer sonido del motor siguiente / anterior, con el nombre del motor en pantalla. Con MENU › DISPLAY › PRESETS en MENU abre SAVE › PRESETS en vez de cargar de una.</td>
 </tr>
 <tr>
 <td><strong>KNOB 1–4</strong></td>

@@ -6,8 +6,9 @@ Firmware personalizado para el M-VAVE FM-1, de Juan Jiant. Primero la versión m
 
 | Versión | Fecha | Estado |
 | --- | --- | --- |
-| **V10.8.75** | 2026-11-30 | **Pública** |
-| **V10.8.74** | 2026-11-28 | **Pública** (ahora clásica) |
+| **V10.8.76** | 2026-11-30 | **Pública** |
+| **V10.8.75** | 2026-11-30 | **Pública** (ahora clásica) |
+| **V10.8.74** | 2026-11-28 | **Pública** |
 | **V10.8.73** | 2026-11-28 | **Pública** |
 | **V10.8.72** | 2026-11-28 | **Pública** |
 | V10.8.49 … V10.8.71 | 2026-11-26 … 11-28 | Beta |
@@ -51,6 +52,13 @@ Antes de instalar, revisá los apartados **Compatibilidad**.
 > otra numeración: V10.6c, V10.6d … V10.6z, V10.6z2 … V10.6z10, después V10.7, V10.7.1 … V10.7.5. La **V10.6** y la
 > **V10.7** del 31 de octubre de 2026 son versiones mucho más viejas con el mismo nombre. Están en "Versiones anteriores",
 > al final.
+
+---
+
+## V10.8.76 — PRESETS avisa cómo llegar a los pasos 17–64 (2026-11-30)
+
+- En las páginas SEQ con la ventana de 16 pasos (STEP, la grilla de DRUM …), una pista con LEN mayor que 16 muestra **PRESETS: STEPS 1-16 OF 64** (el tramo visible), las primeras tres veces después de prender. PRESETS mueve el cursor de pasos: así se llega a los pasos 17–64.
+- Manual: la fila de PRESETS lo explica.
 
 ---
 
