@@ -325,6 +325,20 @@
   .pathcard:hover { border-color: var(--hud); box-shadow: 0 0 18px color-mix(in srgb, var(--hud) 25%, transparent); }
   body.radiodock .connbar { max-width: 1640px; }
   @media (max-width: 640px) { #devchip { display: none; } }
+  /* a phone: the wordmark, the language and help on one row; the firmware and the target on the next; then the views */
+  @media (max-width: 640px) {
+    .bar { padding: 8px 12px; gap: 8px; }
+    .brand { font-size: 16px; order: 0; } :root[data-skin="byte"] .brand { font-size: 17px; }
+    .controls { display: contents; }
+    .controls .lang { order: 1; margin-left: auto; font-size: 12px; padding: 6px 2px; }
+    .controls .tourbtn { order: 2; flex: none; }
+    .bar::before { content: ""; order: 3; flex: 0 0 100%; height: 0; }
+    #fwseg { order: 4; } #targetseg { order: 5; }
+    #fwseg, #targetseg { flex: 1 1 auto; min-width: max-content; flex-wrap: nowrap; margin: 0; } #fwseg button, #targetseg button { flex: 1; padding: 8px 6px; font-size: 12px; }
+    #fwseg { flex-grow: .8; }
+    .viewsrow { order: 6; margin: 0 -12px -8px; }
+  }
+
   .pjgrid { display: grid; gap: 8px; } .pjgrid.busy { opacity: .6; pointer-events: none; }
   .pj { border: var(--border) solid var(--line); background: var(--field); transition: border-color .15s; }
   .pj.open { border-color: var(--hud); } .pj.sel { border-color: var(--accent); background: var(--panel); } .pj.empty .pjname { color: var(--dim); font-weight: 400; }
