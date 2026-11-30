@@ -188,7 +188,7 @@ const TEXT = {
     scrOrient: "La pantalla de la FM-1 es cuadrada (240 × 240). En vertical ocupa todo el ancho; en horizontal, todo el alto, con los controles al costado. A pantalla completa queda centrada y lo más grande posible en las dos posiciones: girá el celular como te quede cómodo.",
     scrRate: " KB/s", scrFps: " cuadros/s", scrWaiting: "esperando la imagen…",
     emuMidi: "MIDI que toca el emulador", emuMidiAll: "Todas las entradas", emuMidiNone: "Ninguna", emuMidiOff: "(prendé el emulador)",
-    recGuideT: "Paso a paso: grabar el emulador en la compu y bajar la pista", recG1: "Arriba elegí «Emulador» (en vez de FM-1) y abrí la pestaña EMULADOR: tocá Prender. Ya suena en la compu, sin la FM-1.", recG2: "Hacé tu música en el emulador: el mouse o el teclado de la compu tocan los botones (Z–' y Q–O son las teclas).", recG3: "Pasá a esta pestaña, GRABAR. En Entrada elegí «Emulador JIANT · master (estéreo)» para una sola pista, o «· stems (8 canales)» para cada pista por separado.", recG4: "Tocá Grabar, dale PLAY en el emulador y, cuando termines, Detener. La toma aparece abajo, en Tomas.", recG5: "Bajala: «WAV master» es la mezcla en un archivo; «Stems (ZIP)» trae un WAV por pista, alineados, para tu DAW; «MIDI» las notas.", recG6: "En tu DAW (Ableton, Reaper, FL…): arrastrá los WAV a pistas nuevas, todos desde el compás 1. Ya quedan sincronizados.", emuOpts: "Opciones: versión y MIDI", leadMore: "Leer más", recTitle: "Grabar", recAudio: "Audio", recInput: "Entrada", recStart: "Grabar", recStop: "Detener",
+    recGuideT: "Paso a paso: grabar el emulador en la compu y bajar la pista", recG1: "Arriba elegí «Emulador» (en vez de FM-1) y abrí la pestaña EMULADOR: tocá Prender. Ya suena en la compu, sin la FM-1.", recG2: "Hacé tu música en el emulador: el mouse o el teclado de la compu tocan los botones (Z–' y Q–O son las teclas).", recG3: "Pasá a esta pestaña, GRABAR. En Entrada elegí «Emulador JIANT · master (estéreo)» para una sola pista, o «· stems (8 canales)» para cada pista por separado.", recG4: "Tocá Grabar, dale PLAY en el emulador y, cuando termines, Detener. La toma aparece abajo, en Tomas.", recG5: "Bajala: «WAV master» es la mezcla en un archivo; «Stems (ZIP)» trae un WAV por pista, alineados, para tu DAW; «MIDI» las notas.", recG6: "En tu DAW (Ableton, Reaper, FL…): arrastrá los WAV a pistas nuevas, todos desde el compás 1. Ya quedan sincronizados.", emuOpts: "Opciones: versión y MIDI", leadMore: "Leer más", spListen: "ESCUCHAR", spListenS: "radio, visuales", spListenL: "Escuchar y mirar", spCreate: "CREAR", spCreateS: "emulador, sonido", spCreateL: "Hacer música", spRec: "GRABAR", spRecS: "tomas, stems", spRecL: "Grabar y llevarte el audio", spManage: "GESTIONAR", spManageS: "proyectos, backups", spManageL: "Ordenar lo que hiciste", spDevice: "APARATO", spDeviceS: "conectar, instalar", spDeviceL: "El FM-1: conexión, entrar y salir", spLearn: "APRENDER", spLearnS: "guías, manuales", spLearnL: "Entender JIANT", spConnFm1: "Usar el FM-1 (USB)", spConnEmu: "Usar el emulador", spBackup: "Backup ahora", spExportProj: "Exportar proyecto", spImport: "Importar archivo", spExportAudio: "Exportar audio", spStems: "Stems de una canción", spStemsD: "Cada pista de un backup en su WAV, exactas, también en el celular.", spHomeT: "Inicio", recTitle: "Grabar", recAudio: "Audio", recInput: "Entrada", recStart: "Grabar", recStop: "Detener",
     recProfile: "Modo USB de la FM-1 (MENU › SYSTEM › USB)", profAuto: "Detectar por los canales que llegan",
     profMaster: "AUDIO · STEREO · IN+OUT: el master (2 canales)", profStems: "STEMS: 8 canales (T1–T6, FX L R)",
     profStemsIn: "STEMS+IN: 10 canales (T1–T6, FX L R, VOX, DRY)",
@@ -397,7 +397,7 @@ const TEXT = {
     scrOrient: "The FM-1's screen is square (240 × 240). In portrait it fills the width; in landscape, the height, with the controls beside it. Full screen keeps it centred and as big as it gets either way: turn the phone as you like.",
     scrRate: " KB/s", scrFps: " frames/s", scrWaiting: "waiting for the picture…",
     emuMidi: "MIDI that plays the emulator", emuMidiAll: "Every input", emuMidiNone: "None", emuMidiOff: "(switch the emulator on)",
-    recGuideT: "Step by step: record the emulator on a computer and download the track", recG1: "At the top pick «Emulator» (instead of FM-1) and open the EMULATOR tab: press Switch on. It plays on the computer, no FM-1 needed.", recG2: "Make your music in the emulator: the mouse or the computer keyboard plays the buttons (Z–' and Q–O are the keys).", recG3: "Come to this tab, RECORD. In Input pick «JIANT emulator · master (stereo)» for one track, or «· stems (8 channels)» for each track apart.", recG4: "Press Record, press PLAY in the emulator and, when you are done, Stop. The take appears below, in Takes.", recG5: "Download it: «WAV master» is the mix in one file; «Stems (ZIP)» has one WAV per track, aligned, for your DAW; «MIDI» the notes.", recG6: "In your DAW (Ableton, Reaper, FL…): drag the WAVs onto new tracks, all from bar 1. They are already in sync.", emuOpts: "Options: version and MIDI", leadMore: "Read more", recTitle: "Record", recAudio: "Audio", recInput: "Input", recStart: "Record", recStop: "Stop",
+    recGuideT: "Step by step: record the emulator on a computer and download the track", recG1: "At the top pick «Emulator» (instead of FM-1) and open the EMULATOR tab: press Switch on. It plays on the computer, no FM-1 needed.", recG2: "Make your music in the emulator: the mouse or the computer keyboard plays the buttons (Z–' and Q–O are the keys).", recG3: "Come to this tab, RECORD. In Input pick «JIANT emulator · master (stereo)» for one track, or «· stems (8 channels)» for each track apart.", recG4: "Press Record, press PLAY in the emulator and, when you are done, Stop. The take appears below, in Takes.", recG5: "Download it: «WAV master» is the mix in one file; «Stems (ZIP)» has one WAV per track, aligned, for your DAW; «MIDI» the notes.", recG6: "In your DAW (Ableton, Reaper, FL…): drag the WAVs onto new tracks, all from bar 1. They are already in sync.", emuOpts: "Options: version and MIDI", leadMore: "Read more", spListen: "LISTEN", spListenS: "radio, visuals", spListenL: "Listen and watch", spCreate: "CREATE", spCreateS: "emulator, sound", spCreateL: "Make music", spRec: "RECORD", spRecS: "takes, stems", spRecL: "Record and take the audio with you", spManage: "MANAGE", spManageS: "projects, backups", spManageL: "Keep what you made in order", spDevice: "DEVICE", spDeviceS: "connect, install", spDeviceL: "The FM-1: connection, in and out", spLearn: "LEARN", spLearnS: "guides, manuals", spLearnL: "Understand JIANT", spConnFm1: "Use the FM-1 (USB)", spConnEmu: "Use the emulator", spBackup: "Back up now", spExportProj: "Export the project", spImport: "Import a file", spExportAudio: "Export audio", spStems: "A song's stems", spStemsD: "Each track of a backup in its own WAV, exact, on a phone too.", spHomeT: "Home", recTitle: "Record", recAudio: "Audio", recInput: "Input", recStart: "Record", recStop: "Stop",
     recProfile: "The FM-1's USB mode (MENU › SYSTEM › USB)", profAuto: "Detect by the channels that come in",
     profMaster: "AUDIO · STEREO · IN+OUT: the master (2 channels)", profStems: "STEMS: 8 channels (T1–T6, FX L R)",
     profStemsIn: "STEMS+IN: 10 channels (T1–T6, FX L R, VOX, DRY)",
@@ -2627,7 +2627,7 @@ const TOUR = [
   { k: "Target", sel: "#targetseg" },
   { k: "Dev", sel: "#devchip", view: "home" },
   { k: "Find", sel: "#find", view: "home" },
-  ...["install", "editor", "screen", "emu", "rec", "proj", "pe", "wt", "radio", "an", "vis", "learn", "docs", "rescue", "ports"].map((v) => ({ k: "V_" + v, sel: `nav.views [data-go="${v}"]` })),
+  ...["install", "editor", "screen", "emu", "rec", "proj", "pe", "wt", "radio", "an", "vis", "learn", "docs", "rescue", "ports"].map((v) => ({ k: "V_" + v, sel: `nav.views [data-go="${v}"]`, view: v })),
   { k: "Lang", sel: "#lang" },
   { k: "End", sel: "#tourbtn" },
 ];
@@ -3103,6 +3103,7 @@ function render() {
   document.querySelectorAll("[data-install]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.install === state.fw)));
   document.querySelectorAll("[data-target]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.target === state.target)));
   document.querySelectorAll("nav.views button").forEach((b) => b.setAttribute("aria-current", b.dataset.go === state.view ? "page" : "false"));
+  if (window.__spReady) renderSpaces();
   renderConn(); if (state.view === "emu") emuVersions();
   // the device chip
   const dot = $("devdot");
@@ -3366,6 +3367,86 @@ const fromHash = (location.hash || "").replace(/^#/, "").split("?")[0].split("/"
 lrRoute(location.hash);
 applyLang();
 go(QS.get("view") || (VIEWS.includes(fromHash) ? fromHash : state.view), false);
+
+/* ------------------------------------------------------------------------------------------------ the six spaces */
+const SPACES = [
+  { k: "Listen", v: ["radio", "vis", "screen"], ic: '<path d="M4 13a8 8 0 0 1 16 0v5h-3v-5M4 13v5h3v-5"/>' },
+  { k: "Create", v: ["emu", "pe", "editor", "wt"], ic: '<path d="M4 20l4-1 11-11-3-3L5 16l-1 4zM14 6l3 3"/>' },
+  { k: "Rec", v: ["rec"], ic: '<circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.6"/>' },
+  { k: "Manage", v: ["proj"], ic: '<path d="M4 6h6l2 2h8v10H4z"/>' },
+  { k: "Device", v: ["install", "an", "rescue", "ports"], ic: '<rect x="4" y="6" width="16" height="12" rx="1"/><path d="M8 10h3M8 14h8"/>' },
+  { k: "Learn", v: ["learn", "docs"], ic: '<path d="M4 7l8-3 8 3-8 3-8-3zM6 9v6c3 2 9 2 12 0V9"/>' },
+];
+const spaceOf = (v) => SPACES.findIndex((s) => s.v.includes(v));
+const spLast = {};
+const VNAME = { radio: "vRadio", home: "vHome", emu: "vEmu", screen: "vScreen", rec: "vRec", vis: "vVis", editor: "vEditor", pe: "vPe", proj: "vProj", wt: "vWt", learn: "vLearn", docs: "vDocs", install: "vInstall", an: "vAn", rescue: "vRescue", ports: "vPorts" };
+function renderSpaces() {
+  const cur = spaceOf(state.view);
+  $("spaces").replaceChildren(...SPACES.map((s, i) => {
+    const b = document.createElement("button"); b.type = "button"; b.className = "spbtn"; b.dataset.space = i; b.setAttribute("aria-pressed", String(i === cur));
+    b.innerHTML = `<svg viewBox="0 0 24 24">${s.ic}</svg><b></b><i></i>`; b.querySelector("b").textContent = t("sp" + s.k); b.querySelector("i").textContent = t("sp" + s.k + "S");
+    b.onclick = () => { if (i !== cur) { const v = spLast[i] && s.v.includes(spLast[i]) ? spLast[i] : visibleViews(s)[0]; go(v); } openSheet(i); };
+    return b;
+  }));
+  $("viewsrow").classList.toggle("home", cur < 0);
+  document.querySelectorAll("nav.views [data-go]").forEach((b) => b.classList.toggle("offspace", cur < 0 || !SPACES[cur].v.includes(b.dataset.go)));
+  if (cur >= 0) spLast[cur] = state.view;
+}
+const visibleViews = (s) => s.v.filter((v) => { const b = document.querySelector(`nav.views [data-go="${v}"]`); return !b || !b.hidden; });
+let sheetAt = -1;
+function openSheet(i) {
+  const s = SPACES[i], el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  sheetAt = i; $("sheett").textContent = t("sp" + s.k); $("sheets").textContent = t("sp" + s.k + "L");
+  const rows = [];
+  if (s.k === "Device") {
+    const c = el("div", "conncard"), st = el("div", "cst"), dot = el("span", "dot" + (state.dev || emuOn() ? " ok" : ""));
+    st.append(dot, document.createTextNode(state.target === "emu" ? t(emuOn() ? "cEmuOn" : "cEmuOff") : state.dev ? devName(state.dev) : t("bkNoDev")));
+    const a = el("div", "cacts"), bt = (k, f, ghost) => { const b = el("button", "btn" + (ghost ? " ghost" : ""), t(k)); b.type = "button"; b.onclick = () => { closeSheet(); f(); }; return b; };
+    a.append(bt(state.target === "emu" ? "spConnFm1" : "spConnEmu", () => { const to = state.target === "emu" ? "fm1" : "emu"; setTarget(to); }),
+      bt("spBackup", () => { go("proj"); setTimeout(() => $("bkgo").click(), 50); }, true), bt("spExportProj", () => go("pe"), true),
+      bt("spImport", () => { go("proj"); setTimeout(() => $("bkimport").click(), 50); }, true), bt("spExportAudio", () => go("rec"), true));
+    c.append(st, a); rows.push(c);
+  }
+  const item = (n, title, desc, f, cur) => { const r = el("button", "fnrow"); r.type = "button"; if (cur) r.setAttribute("aria-current", "true");
+    const mid = el("div"); mid.append(el("strong", null, title), el("p", null, desc)); r.append(el("span", "fk", String(n).padStart(2, "0")), mid, el("span", "fg", "›"));
+    r.onclick = () => { closeSheet(); f(); }; return r; };
+  let n = 0;
+  for (const v of visibleViews(s)) rows.push(item(++n, t(VNAME[v]), t("tourV_" + v), () => go(v), v === state.view));
+  if (s.k === "Rec") rows.push(item(++n, t("spStems"), t("spStemsD"), () => { go("rec"); setTimeout(() => { const x = $("stsong"); if (x) x.scrollIntoView({ behavior: "smooth", block: "center" }); }, 80); }));
+  $("sheetbody").replaceChildren(...rows);
+  $("sheet").hidden = false; $("scrim").hidden = false; scopes.sheet = true;
+  const f = $("sheetbody").querySelector('[aria-current="true"]') || $("sheetbody").querySelector(".fnrow"); if (f) f.focus({ preventScroll: true });
+}
+function closeSheet() { $("sheet").hidden = true; $("scrim").hidden = true; scopes.sheet = false; sheetAt = -1; }
+$("scrim").onclick = closeSheet; $("sheetx").onclick = closeSheet;
+document.addEventListener("keydown", (e) => { if (e.key === "Escape" && !$("sheet").hidden) closeSheet(); });
+$("devchip").addEventListener("click", () => openSheet(SPACES.findIndex((s) => s.k === "Device")));
+window.studioGo = (v) => go(v);
+window.__spReady = true; renderSpaces();
+{ /* on a phone the spaces sit at the bottom of the screen: out of the header (its sticky layer would hold them) */
+  const mq = matchMedia("(max-width: 640px)"), sp = $("spaces"), home = $("viewsrow");
+  const place = () => { if (mq.matches) { if (sp.parentElement !== document.body) document.body.append(sp); } else if (sp.nextElementSibling !== home) home.before(sp); };
+  mq.addEventListener("change", place); place();
+}
+/* the heat scopes: a bytebeat drawn as it plays (the header's, and the sheet's behind its title), in the heat colours */
+const scopes = { sheet: false };
+{
+  const F = [(t) => t * (t >> 5 | t >> 8), (t) => t * ((t >> 9 | t >> 13) & 25 & t >> 6), (t) => (t >> 6 | t | t >> (t >> 16)) * 10 + ((t >> 11) & 7), (t) => t * (t >> 11 & t >> 8 & 123 & t >> 3), (t) => (t * 5 & t >> 7) | (t * 3 & t >> 10)];
+  const RM = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let T = 0, fi = 0, last = 0;
+  const grad = (g, w) => { const gr = g.createLinearGradient(0, 0, w, 0); [["#3b6cff", 0], ["#9d6bff", .25], ["#ff4a7a", .5], ["#ff8a1f", .75], ["#ffe14d", 1]].forEach(([c, p]) => gr.addColorStop(p, c)); return gr; };
+  const draw = (cv, t0, lw) => {
+    if (!cv || !cv.offsetParent) return; const g = cv.getContext("2d"), W = cv.width, H = cv.height, f = F[fi];
+    g.clearRect(0, 0, W, H); g.strokeStyle = grad(g, W); g.lineWidth = lw; g.lineJoin = "round"; g.beginPath();
+    for (let x = 0; x < W; x += 2) { const v = (f(t0 + x * 3) & 255) / 255, y = H * .12 + (1 - v) * H * .76; x ? g.lineTo(x, y) : g.moveTo(x, y); }
+    g.stroke();
+  };
+  const tick = (ms) => {
+    if (!document.hidden && ms - last > 33) { last = ms; T += 1400; if (T > 400000) { T = 0; fi = (fi + 1) % F.length; } draw($("heatscope"), T, 1.5); if (scopes.sheet) draw($("sheetscope"), T * 2, 2.5); }
+    if (!RM) requestAnimationFrame(tick);
+  };
+  if (RM) { draw($("heatscope"), 9000, 1.5); } else requestAnimationFrame(tick);
+}
 window.addEventListener("hashchange", () => {
   const h = location.hash.replace(/^#/, "").split("/")[0];
   if (lrRoute(location.hash) && state.view === "learn") { renderLearn(); return; }

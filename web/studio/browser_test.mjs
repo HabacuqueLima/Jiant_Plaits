@@ -42,13 +42,13 @@ try {
   /* firmware from before the mirror (JIANT BYTE v0.16: no reply to SCREEN): named once; Show tries, then says why */
   const old = await page("?mock=1&fw=byte&nomirror=1");
   await old.waitForTimeout(2500);
-  await old.click('nav.views [data-go="screen"]'); await old.waitForTimeout(300);
+  await old.evaluate((v) => window.studioGo(v), "screen"); await old.waitForTimeout(300);
   await old.click("#scrgo"); await old.waitForTimeout(1800);
   const o = await old.evaluate(() => ({ chip: document.getElementById("devtext").textContent, stat: document.getElementById("scrstat").textContent,
     on: jiantStudio.scr.on, fs: !!document.fullscreenElement }));
   ok(o.chip === "JIANT BYTE v0.16" && !o.on && !o.fs && /espejo|mirror/i.test(o.stat), `firmware without the mirror: "${o.chip}", Show tries and says why, no black full screen`);
   /* the screen */
-  await p.click('nav.views [data-go="screen"]'); await p.click("#scrgo"); await p.waitForTimeout(1500);
+  await p.evaluate((v) => window.studioGo(v), "screen"); await p.click("#scrgo"); await p.waitForTimeout(1500);
   const lit = await p.evaluate(() => { const d = document.getElementById("scr").getContext("2d").getImageData(0, 0, 240, 240).data; let n = 0; for (let i = 0; i < d.length; i += 4) n += d[i] | d[i + 1] | d[i + 2] ? 1 : 0; return n; });
   ok(lit > 20000 && /KB\/s/.test(await p.textContent("#scrstat")) && await p.evaluate(() => document.getElementById("scrwait").hidden),
     `the FM-1's screen painted (${lit} pixels lit), its rate shown, the waiting line gone`);
@@ -63,7 +63,7 @@ try {
     const r = await (await b.newContext({ viewport: { width: 1280, height: 900 } })).newPage();
     r.on("pageerror", (e) => errs.push(e.message));
     await r.goto(URL0 + "?mock=1#rec"); await r.waitForTimeout(1500);
-    await r.click('nav.views [data-go="rec"]'); await r.waitForTimeout(600);
+    await r.evaluate((v) => window.studioGo(v), "rec"); await r.waitForTimeout(600);
     await r.selectOption("#recdev", "mock-stems"); await r.click("#recmon"); await r.waitForTimeout(1200);
     const lanes = await r.$$eval(".lname", (x) => x.map((e) => e.textContent));
     await r.click("#recgo"); await r.waitForTimeout(2500); await r.click("#recgo"); await r.waitForTimeout(800);
@@ -88,7 +88,7 @@ try {
   /* other devices: each port's shots (a tap: the dialog), its manual in HTML */
   {
     const d = await page("#ports", { width: 1280, height: 900 });
-    await d.click('nav.views [data-go="ports"]'); await d.waitForTimeout(1500);
+    await d.evaluate((v) => window.studioGo(v), "ports"); await d.waitForTimeout(1500);
     const r = await d.evaluate(() => ({ imgs: [...document.querySelectorAll("#portlist .pic img")].map((i) => i.naturalWidth),
       thumbs: document.querySelectorAll("#portlist .thumbs button").length,
       manuals: [...document.querySelectorAll("#portlist a")].filter((a) => a.href.includes("/docs/guide/")).length }));
@@ -103,7 +103,7 @@ try {
     const q = await page("?mock=1#proj", { width: 1280, height: 900 });
     q.on("dialog", (d) => d.accept());
     await q.waitForTimeout(800);
-    await q.click('nav.views [data-go="proj"]'); await q.waitForTimeout(400);
+    await q.evaluate((v) => window.studioGo(v), "proj"); await q.waitForTimeout(400);
     await q.click(".pjmore > summary"); await q.waitForTimeout(200); await q.click("#slotsread"); await q.waitForTimeout(800);
     const before = await q.$$eval("#slots .slot .st", (x) => x.map((e) => e.textContent));
     await q.click("#slots .slot:nth-child(2) .btn.ghost"); await q.waitForTimeout(1500);
@@ -188,7 +188,7 @@ try {
     const ctx = await b.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
     const r = await ctx.newPage(); r.on("pageerror", (e) => errs.push(e.message));
     await r.goto(URL0 + "#rescue"); await r.waitForTimeout(800);
-    await r.click('nav.views [data-go="rescue"]'); await r.waitForTimeout(8000);
+    await r.evaluate((v) => window.studioGo(v), "rescue"); await r.waitForTimeout(8000);
     const fw = await r.textContent("#rsfwst"), ld = await r.textContent("#rsldst");
     await r.click('#rsboard [data-board="pico"]');
     const [dl] = await Promise.all([r.waitForEvent("download", { timeout: 20000 }).catch(() => null), r.click("#rsmake")]);
@@ -200,7 +200,7 @@ try {
      a page opens it; JIANT BYTE's own */
   {
     const h = await page("#learn", { width: 1280, height: 900 });
-    await h.click('nav.views [data-go="learn"]'); await h.waitForTimeout(1500);
+    await h.evaluate((v) => window.studioGo(v), "learn"); await h.waitForTimeout(1500);
     const tiles = await h.$$eval("#lrindex .lritile", (x) => x.length);
     await h.click("#lrindex .lrisec:nth-child(2) .lritile:nth-child(3)"); await h.waitForTimeout(800);
     const pg = await h.evaluate(() => ({ hash: location.hash, name: document.getElementById("lrname").textContent, how: document.querySelectorAll("#lrhow li").length }));
@@ -246,12 +246,12 @@ try {
   /* the manuals: JIANT FM's (the interactive manual opens here), JIANT BYTE's (what its site lacks says so) */
   {
     const m = await page("#docs", { width: 1280, height: 900 });
-    await m.click('nav.views [data-go="docs"]'); await m.waitForTimeout(2500);
+    await m.evaluate((v) => window.studioGo(v), "docs"); await m.waitForTimeout(2500);
     const r = await m.evaluate(() => ({ cards: document.querySelectorAll("#doclist .doc").length,
       pdfs: [...document.querySelectorAll("#doclist a")].filter((a) => /cheatsheet-.*\.pdf$/.test(a.href)).length }));
     await m.click("#doclist .doc.wide .links button"); await m.waitForTimeout(1500);
     const f = await m.evaluate(() => ({ open: !document.getElementById("mantry").hidden, src: document.getElementById("f-manual").src }));
-    await m.click('[data-fw="byte"]'); await m.click('nav.views [data-go="docs"]'); await m.waitForTimeout(2500);
+    await m.click('[data-fw="byte"]'); await m.evaluate((v) => window.studioGo(v), "docs"); await m.waitForTimeout(2500);
     const by = await m.evaluate(() => ({ title: document.getElementById("docstitle").textContent, cards: document.querySelectorAll("#doclist .doc").length,
       // (its own cheat sheet linked once its site has it; until then "on its way", never JIANT FM's)
       pdf: [...document.querySelectorAll("#doclist a")].some((a) => a.href.includes("/JIANT-BYTE/docs/cheatsheet-byte-controls.pdf")) ||
@@ -281,7 +281,7 @@ try {
     const e = await page("?target=emu#emu", { width: 1280, height: 900 });
     const emu = e.frames().find((f) => f.url().includes("/JIANT/emu/"));
     await emu.click("#go"); await e.waitForTimeout(5000);
-    await e.click('nav.views [data-go="editor"]'); await e.waitForTimeout(9000);
+    await e.evaluate((v) => window.studioGo(v), "editor"); await e.waitForTimeout(9000);
     const ed = e.frames().find((f) => f.url().includes("webapp/editor"));
     const conn = await ed.evaluate(() => document.getElementById("status").textContent);
     const before = await emu.evaluate(() => document.getElementById("screen").toDataURL());
@@ -289,7 +289,7 @@ try {
     await e.waitForTimeout(2500);
     const after = await emu.evaluate(() => document.getElementById("screen").toDataURL());
     ok(/Connected|接続/.test(conn) && before !== after, "target Emulator: the editor connects to the emulator; a preset picked there shows on it");
-    await e.click('nav.views [data-go="rec"]'); await e.click("#recgo"); await e.waitForTimeout(2000); await e.click("#recgo"); await e.waitForTimeout(800);
+    await e.evaluate((v) => window.studioGo(v), "rec"); await e.click("#recgo"); await e.waitForTimeout(2000); await e.click("#recgo"); await e.waitForTimeout(800);
     const takes = await e.evaluate(() => jiantStudio.rec.takes.map((t) => ({ s: t.secs, f: t.files.map((x) => x.blob.size) })));
     ok(takes.length === 1 && takes[0].s > 1.5 && takes[0].f[0] > 44 + 44100 * 4, `the emulator's output recorded: ${takes[0] ? takes[0].s.toFixed(2) : 0} s, a stereo WAV`);
     /* the emulator as an input: its stems (8 channels, as USB STEMS) and its MIDI OUT, keys played on it */
