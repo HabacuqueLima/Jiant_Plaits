@@ -424,7 +424,6 @@
   .spbtn[aria-pressed="true"] b { color: var(--fg); } .spbtn[aria-pressed="true"] svg { stroke: var(--accent); filter: drop-shadow(0 0 6px var(--accent)); }
   .spbtn:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
   .viewsrow.home { display: none; }
-  nav.views .offspace, nav.views .navgrp { display: none; }
   .heatscope { order: 2; height: 34px; width: 180px; margin-left: auto; opacity: .9; }
   .scrim { position: fixed; inset: 0; background: #000a; z-index: 40; }
   .sheet { position: fixed; z-index: 41; left: 50%; top: 84px; transform: translateX(-50%); width: min(680px, calc(100vw - 24px)); max-height: calc(100vh - 110px); overflow: auto;
@@ -450,10 +449,9 @@
     .spaces { position: fixed; left: 0; right: 0; bottom: 0; margin: 0; z-index: 30; background: color-mix(in srgb, var(--bg) 94%, transparent); backdrop-filter: blur(8px);
       border-top: var(--border) solid var(--line); padding-bottom: env(safe-area-inset-bottom, 0px); }
     .spbtn { padding: 8px 2px 7px; } .spbtn i { display: none; } .spbtn b { font-size: 9.5px; letter-spacing: .04em; }
-    body { padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); }
     .heatscope { display: none; }
     header.top { backdrop-filter: none; -webkit-backdrop-filter: none; background: var(--bg); }
-    .sheet { left: 0; right: 0; bottom: 0; top: auto; transform: none; width: auto; max-height: 82vh; border-width: 2px 0 0; border-top-color: var(--accent); padding-bottom: calc(64px + env(safe-area-inset-bottom, 0px)); animation: sheetup .2s ease-out; }
+    .sheet { left: 0; right: 0; bottom: 0; top: auto; transform: none; width: auto; max-height: 82vh; border-width: 2px 0 0; border-top-color: var(--accent); padding-bottom: env(safe-area-inset-bottom, 0px); animation: sheetup .2s ease-out; }
     @keyframes sheetup { from { transform: translateY(30px); opacity: 0; } }
   }
   .field, .srcgrid > * { min-width: 0; } .field select, .field input { max-width: 100%; min-width: 0; }
@@ -687,7 +685,6 @@
   <div class="bar">
     <a class="brand" href="#home" data-go="home" aria-label="JIANT Studio">JIANT <span class="fw" id="brandfw">FM</span> <small>studio</small></a>
     <canvas class="heatscope" id="heatscope" width="480" height="40" aria-hidden="true"></canvas>
-    <nav class="spaces" id="spaces" aria-label="Studio"></nav>
     <div class="viewsrow" id="viewsrow"><button class="navarrow l" id="navl" type="button" aria-label="←" tabindex="-1">‹</button>
     <nav class="views" aria-label="Studio">
       <button data-go="radio" data-t="vRadio" class="navradio"></button>

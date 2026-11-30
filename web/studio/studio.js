@@ -3408,6 +3408,7 @@ const spaceOf = (v) => SPACES.findIndex((s) => s.v.includes(v));
 const spLast = {};
 const VNAME = { radio: "vRadio", home: "vHome", emu: "vEmu", screen: "vScreen", rec: "vRec", ed: "vEd", vis: "vVis", editor: "vEditor", pe: "vPe", proj: "vProj", wt: "vWt", learn: "vLearn", docs: "vDocs", install: "vInstall", an: "vAn", rescue: "vRescue", ports: "vPorts" };
 function renderSpaces() {
+  if (!$("spaces")) return;                                      // (the tab strip as before: the spaces only as sheets)
   const cur = spaceOf(state.view);
   $("spaces").replaceChildren(...SPACES.map((s, i) => {
     const b = document.createElement("button"); b.type = "button"; b.className = "spbtn"; b.dataset.space = i; b.setAttribute("aria-pressed", String(i === cur));
@@ -3452,7 +3453,7 @@ window.studioGo = (v) => go(v);
 window.__spReady = true; renderSpaces();
 { /* on a phone the spaces sit at the bottom of the screen: out of the header (its sticky layer would hold them) */
   const mq = matchMedia("(max-width: 640px)"), sp = $("spaces"), home = $("viewsrow");
-  const place = () => { if (mq.matches) { if (sp.parentElement !== document.body) document.body.append(sp); } else if (sp.nextElementSibling !== home) home.before(sp); };
+  const place = () => { if (!sp) return; if (mq.matches) { if (sp.parentElement !== document.body) document.body.append(sp); } else if (sp.nextElementSibling !== home) home.before(sp); };
   mq.addEventListener("change", place); place();
 }
 /* the heat scopes: a bytebeat drawn as it plays (the header's, and the sheet's behind its title), in the heat colours */
