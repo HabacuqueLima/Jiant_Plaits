@@ -199,7 +199,7 @@ const TEXT = {
     profHelp_stemsin: "En la FM-1: MENU › SYSTEM › USB › STEMS+IN y reenchufá. Como STEMS más dos canales de voz: VOX (la voz como la mezcló la última pista) y DRY (la voz como llegó); lo que suena en este dispositivo entra a la FM-1 como voz.",
     recMonitor: "Probar entrada", recMonitorStop: "Cerrar entrada", recPlay: "▶ Escuchar la toma", recPlayStop: "■ Parar",
     recDawEmpty: "Tocá Probar entrada: aparece un carril por cada canal que llega, con su nivel. Grabar dibuja cada pista mientras suena.",
-    recFewerLong: "Llegan %got canales y el modo de la FM-1 manda %need. Chrome en Android entrega como mucho 2 (son T1 y T2, o el master): el navegador no puede leer el audio USB de otra forma (protege las interfaces de audio). Para los stems en vivo: Chrome o Edge en una computadora (Mac, Windows o Linux), o la app JIANT Probe en el celular; o los stems de una canción desde un backup (abajo), exactos y sin límite. Si estás en una computadora: después de cambiar el modo USB de la FM-1, desenchufala y volvé a enchufarla, y recargá esta página. En Windows, además: Configuración de sonido › Más opciones › Grabación › la FM-1 › Propiedades › Opciones avanzadas: elegí el formato de 8 canales.",
+    recFewerLong: "Llegan %got canales y el modo de la FM-1 manda %need. Fijate que en Entrada esté elegida la FM-1 (en Android suele llamarse «USB audio»), no «Predeterminado», que es el micrófono del teléfono. Si aun así llegan menos: los stems de una canción desde un backup (abajo) son exactos y sin límite. Si estás en una computadora: después de cambiar el modo USB de la FM-1, desenchufala y volvé a enchufarla, y recargá esta página. En Windows, además: Configuración de sonido › Más opciones › Grabación › la FM-1 › Propiedades › Opciones avanzadas: elegí el formato de 8 canales.",
     laneTrack: "pista, mono", lane_L: "master izquierdo", lane_R: "master derecho", lane_FXL: "efectos, izquierda", lane_FXR: "efectos, derecha",
     lane_VOX: "la voz mezclada", lane_DRY: "la voz como llegó", recMute: "Silenciar", recSolo: "Solo",
     stWhat: "Qué", stLive: "La sección que suena (8 compases)", stGo: "Stems desde la FM-1", stFile: "…o desde un backup",
@@ -408,7 +408,7 @@ const TEXT = {
     profHelp_stemsin: "On the FM-1: MENU › SYSTEM › USB › STEMS+IN, then plug it in again. STEMS plus two voice channels: VOX (the voice as the last track mixed it) and DRY (the voice as it came); what this device plays goes into the FM-1 as the voice.",
     recMonitor: "Test the input", recMonitorStop: "Close the input", recPlay: "▶ Play the take", recPlayStop: "■ Stop",
     recDawEmpty: "Press Test the input: a lane shows for each channel that comes in, with its level. Record draws each track as it plays.",
-    recFewerLong: "%got channels come in and the FM-1's mode sends %need. Chrome on Android hands over at most 2 (T1 and T2, or the master): a web page cannot read USB audio any other way (browsers protect audio interfaces). For live stems: Chrome or Edge on a computer (Mac, Windows or Linux), or the JIANT Probe app on the phone; or a song's stems from a backup (below), exact and unlimited. On a computer: after changing the FM-1's USB mode, unplug it, plug it back and reload this page. On Windows, also: Sound settings › More sound settings › Recording › the FM-1 › Properties › Advanced: pick the 8-channel format.",
+    recFewerLong: "%got channels come in and the FM-1's mode sends %need. Check that Input is the FM-1 (on Android it is often called «USB audio»), not «Default», which is the phone's microphone. If fewer still come in: a song's stems from a backup (below) are exact and unlimited. On a computer: after changing the FM-1's USB mode, unplug it, plug it back and reload this page. On Windows, also: Sound settings › More sound settings › Recording › the FM-1 › Properties › Advanced: pick the 8-channel format.",
     laneTrack: "track, mono", lane_L: "master left", lane_R: "master right", lane_FXL: "effects, left", lane_FXR: "effects, right",
     lane_VOX: "the voice as mixed", lane_DRY: "the voice as it came", recMute: "Mute", recSolo: "Solo",
     stWhat: "What", stLive: "The section playing (8 bars)", stGo: "Stems from the FM-1", stFile: "…or from a backup",
@@ -933,7 +933,7 @@ async function monitorStart() {
       const id = $("recdev").value;
       if (MOCK && id === "mock-stems") stream = "mock";
       else {
-      if (!id || id === "ask") { await renderAudioInputs(true); return false; }
+      if (!id || id === "ask") { await renderAudioInputs(true); if ($("recdev").value && $("recdev").value !== "ask") return monitorStart(); return false; }
       const base = { deviceId: { exact: id }, echoCancellation: false, noiseSuppression: false, autoGainControl: false, sampleRate: { ideal: 44100 } };
       try { stream = await navigator.mediaDevices.getUserMedia({ audio: { ...base, channelCount: want > 2 ? { min: 2, ideal: want } : { exact: 2 } } }); }
       catch (_) { stream = await navigator.mediaDevices.getUserMedia({ audio: { ...base, channelCount: { ideal: want } } }); }
@@ -1156,11 +1156,15 @@ async function renderAudioInputs(ask = false) {
     if (!opts.length || !ins.some((d) => d.label)) opts.push(new Option(t("recAsk"), "ask"));
     if (MOCK) opts.unshift(new Option("JIANT FM (simulated: STEMS+IN, 10 ch)", "mock-stems"));
     sel.replaceChildren(...opts, ...emuOpts());
-    const fm1 = MOCK ? { deviceId: "mock-stems" } : ins.find((d) => /fm-?1|jiant|felucca|m-?vave/i.test(d.label));
-    sel.value = [...sel.options].some((o) => o.value === was) ? was : fm1 ? fm1.deviceId : sel.options[0].value;
+    /* the FM-1: by its name, else (Android names any USB interface "USB audio" or so) the USB input; chosen over the
+       phone's or computer's own default unless the person picked another one themselves */
+    const fm1 = MOCK ? { deviceId: "mock-stems" } : ins.find((d) => /fm-?1|jiant|felucca|m-?vave/i.test(d.label)) || ins.find((d) => /usb/i.test(d.label) && !/webcam|camera|c[aá]mara/i.test(d.label));
+    const keep = [...sel.options].some((o) => o.value === was) && was !== "ask" && !(fm1 && (was === "default" || !rec.picked));
+    sel.value = keep ? was : fm1 ? fm1.deviceId : sel.options[0].value;
   } catch (_) { sel.replaceChildren(new Option(t("recNoDev"), "")); }
 }
-$("recdev").addEventListener("change", () => { if ($("recdev").value === "ask") renderAudioInputs(true); profileHelp(); });
+if (navigator.mediaDevices && navigator.mediaDevices.addEventListener) navigator.mediaDevices.addEventListener("devicechange", () => { if (state.view === "rec") renderAudioInputs(); });
+$("recdev").addEventListener("change", () => { rec.picked = $("recdev").value !== "ask"; if ($("recdev").value === "ask") renderAudioInputs(true); profileHelp(); });
 $("midisrc").addEventListener("change", profileHelp);
 function renderMidiInputs() {
   const sel = $("midisrc"), was = sel.value;
