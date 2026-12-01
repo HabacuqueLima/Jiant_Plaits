@@ -940,7 +940,9 @@ async function monitorStart() {
       }
     }
   } catch (e) { $("recstat").textContent = e.message; return false; }
-  const ac = new AudioContext({ latencyHint: "playback" });
+  /* the FM-1's STEMS / STEMS+IN run at 44100 Hz only: the context at that rate too, so the browser has nothing to convert
+     (the emulator's stream keeps its own rate) */
+  let ac; try { ac = new AudioContext(rec.src === "emu" ? { latencyHint: "playback" } : { latencyHint: "playback", sampleRate: 44100 }); } catch (_) { ac = new AudioContext({ latencyHint: "playback" }); }
   const src = stream === "mock" ? mockStems(ac) : ac.createMediaStreamSource(stream);
   const ch = stream === "mock" ? 10 : Math.max(1, Math.min(16, stream.getAudioTracks()[0]?.getSettings?.().channelCount || src.channelCount || 2));
   await ac.audioWorklet.addModule("recorder-worklet.js");
