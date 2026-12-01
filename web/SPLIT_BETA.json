@@ -1,8 +1,8 @@
 {
-  "source": "b983fbb3dcb940a02fccd0da369e01be78bca6f1",
-  "run_id": 46504159606,
-  "version": "V10.8.77-b983fbb-preview",
+  "source": "4c47c8247a5f2cfdbe05e9b6643312288d59fbdd",
+  "run_id": 46744333567,
+  "version": "V10.8.78-4c47c82-preview",
   "publish_attempt": 1,
-  "sha256": "a0f932748545a87da58570fe82dd84bf3f497e7ff354836669113c397e8c2583",
-  "emulator_sha256": "7d556b75e8e2342057b53115a90608e5782e6535bc0f210e37d4d09e92a3d60b"
+  "sha256": "91c85c922de9124e573af27a32f2ed0af344a9530ab1977089ac633163ef9919",
+  "emulator_sha256": "06650cd34343c2e5d734ab587a679e963f63f5333477bd4fedf389b18b796acf"
 }
