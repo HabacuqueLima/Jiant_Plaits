@@ -78,20 +78,26 @@ jobs:
           mkdir -p build/pages
           tar -xf build/released/artifact.tar -C build/pages
           node --input-type=module - <<'JS'
-          import fs from 'node:fs';import {Package,crc16} from './web/fm1pkg.js';
+          import fs from 'node:fs';import crypto from 'node:crypto';import {Package,crc16} from './web/fm1pkg.js';
           const fw='build/pages/preview/firmware/';
           const oldv=JSON.parse(fs.readFileSync(fw+'versions.json'))[0];
           const old=new Package(fs.readFileSync(fw+oldv.file));
           const p=new Package(fs.readFileSync('build/candidate/build/felucca.fwsc'));
           if(p.product!==old.product||p.flashSize!==old.flashSize||p.app.size!==old.app.size||p.sfcEnd>p.flashSize)throw Error('Unexpected package layout');
           if(crc16(p.dec.subarray(p.appOff,p.appOff+p.app.size))!==p.app.dcrc)throw Error('Bad application CRC');
+          const man=JSON.parse(fs.readFileSync('web/SPLIT_BETA.json'));   // (V10.8.82) a loader change only as the manifest pins it
           for(const type of [100]){
             const a=p.entries.find(e=>e.type===type),b=old.entries.find(e=>e.type===type);
-            if(!a||!b||a.size!==b.size||!Buffer.from(p.raw.subarray(a.dataOff+p.skew,a.dataOff+p.skew+a.size)).equals(Buffer.from(old.raw.subarray(b.dataOff+old.skew,b.dataOff+old.skew+b.size))))throw Error('Update loader changed');
+            const ad=a?Buffer.from(p.raw.subarray(a.dataOff+p.skew,a.dataOff+p.skew+a.size)):null;
+            const same=a&&b&&a.size===b.size&&ad.equals(Buffer.from(old.raw.subarray(b.dataOff+old.skew,b.dataOff+old.skew+b.size)));
+            if(!same&&!(ad&&man.loader_sha256&&crypto.createHash('sha256').update(ad).digest('hex')===man.loader_sha256))throw Error('Update loader changed');
+            if(!same)console.log('update loader changed, as the manifest pins it (loader_sha256)');
           }
           const bt=p.entries.find(e=>e.type===200);
           if(!bt||!Buffer.from(p.raw.subarray(bt.dataOff+p.skew,bt.dataOff+p.skew+bt.size)).equals(fs.readFileSync('build/candidate/build/bt.bin')))throw Error('Packaged segment differs from linked build');
-          console.log('PASS package CRC, layout, unchanged update loader, exact linked segment');
+          const c2=p.entries.find(e=>e.type===201);   // (V10.8.82) the second code segment, when packaged: the linked one
+          if(c2&&!Buffer.from(p.raw.subarray(c2.dataOff+p.skew,c2.dataOff+p.skew+c2.size)).equals(fs.readFileSync('build/candidate/build/c2.bin')))throw Error('Packaged second segment differs from linked build');
+          console.log('PASS package CRC, layout, update loader, exact linked segments');
           JS
           python3 - <<'PY'
           from pathlib import Path
