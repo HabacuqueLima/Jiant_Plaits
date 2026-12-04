@@ -27,9 +27,15 @@
 #define FELUCCA_FM4 0            /* the DIGITAL engine (eng_digital.c, four-operator FM): kept in the tree, not built
                                   * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
 #endif
-#define NENGINES 15              /* the stores' engine numbers 0..14 (engines.c ENGINES[], append-only; 0.8.3: 14 ANIMAL) */
+/* (PLAITS) FELUCCA_PLAITS 1: the PLAITS engine (eng_plaits.c: Plaits' 24 models; ~23 KB of state a voice, so host-only for
+ * now: the browser emulator and the host tests). 0 (the FM-1): its engine number is reserved, never offered. JIANT keeps
+ * DRUM and PLAITS only: every other engine is retired (eng_gone) */
+#ifndef FELUCCA_PLAITS
+#define FELUCCA_PLAITS 0
+#endif
+#define NENGINES 16              /* the stores' engine numbers 0..15 (engines.c ENGINES[], append-only; 15 PLAITS) */
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
-#define NENG_SHOWN (NENGINES - !FELUCCA_FM4 - 5 + 2 * !!FELUCCA_HOST_POWER)   /* (ports/: SAMPLE, GRAIN too) */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+#define NENG_SHOWN (1 + !!FELUCCA_PLAITS + 2 * !!FELUCCA_HOST_POWER)   /* DRUM, PLAITS when built, (ports/) SAMPLE GRAIN */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER (PHYS 9, and in
                                                 * JIANT SAMPLE 4, GRAIN 8, SLICE 13: retired) */
 /* (JIANT 0.6.71) the second core (hal/fm1_multicore.h; fx.c mix_block hands it some synth tracks). MC_CPU(): the core
@@ -220,6 +226,7 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
 #define ENGI_VOICE 5u            /* eng_formant.c ENG_FORMANT */
 #define ENGI_WHEEL 7u
 #define ENGI_NOISE 11u
+#define ENGI_PLAITS 15u          /* eng_plaits.c ENG_PLAITS */
 #define ENGI_TRIO 6u             /* (JIANT 0.4) folded into ANALOG (analog_from_trio) */
 /* (JIANT) the retired engines: PHYS, and the sample engines SAMPLE GRAIN SLICE (their 123 KB of samples and GRAIN's
  * 27 KB of RAM went to DRUM-X and the effects). Their numbers stay reserved (engines.c ENG_GONE), never offered; a sound
@@ -227,11 +234,8 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
  * set as DRUM first: drum_from_perc) */
 static inline int eng_gone(uint32_t e)
 {
-#if FELUCCA_HOST_POWER                   /* (ports/) SAMPLE and GRAIN again, on the samples of smp_slots.c */
-    return e == ENGI_PHYS || e == ENGI_SLICE || e == ENGI_TRIO;
-#else
-    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_SLICE || e == ENGI_TRIO;
-#endif
+    return e != ENGI_DRUM && !(FELUCCA_PLAITS && e == ENGI_PLAITS) &&
+           !(FELUCCA_HOST_POWER && (e == ENGI_SAMPLE || e == ENGI_GRAIN));   /* DRUM and PLAITS remain (ports/: SAMPLE GRAIN too) */
 }
 /* (JIANT 0.4) a sound stored before 0.4 -> today's E values, in place: LOFI (3) {.., SWP, VIB, ARP, TONE} -> {.., CUT
  * (its TONE), VIB, BEND 0, MASK 0}; ANALOG (0) KTR -> INT 0 (the key tracking fixed at its old default). Projects

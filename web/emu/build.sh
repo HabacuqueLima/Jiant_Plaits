@@ -16,6 +16,23 @@ cd "$(dirname "$0")/../.."
 command -v emcc >/dev/null 2>&1 || { echo "emu: no emcc (Emscripten)"; exit 1; }
 VERSION=$(sed -n 's/^#define FELUCCA_VERSION "\([^"]*\)".*/\1/p' firmware/src/felucca.c)
 mkdir -p build/emu/fonts
+# (PLAITS) the PLAITS engine's C++ (firmware/plaits, Plaits' 24 models) as objects, linked into felucca.wasm; EMU_PLAITS=0 leaves it out
+EMU_PLAITS="${EMU_PLAITS:-1}"
+PLAITS_OBJS=""
+PLAITS_FLAGS=""
+plaits_objs() {
+    mkdir -p build/emu/plaits
+    rm -f build/emu/plaits/*.o
+    for src in $(find firmware/plaits/upstream -name '*.cc' -type f | sort) firmware/plaits/plaits_c_api.cc; do
+        obj="build/emu/plaits/$(printf '%s' "${src#firmware/plaits/}" | tr '/' '_').o"
+        em++ ${EMU_OPT:--O2} -std=c++14 -DTEST -DFM1_PLAITS_COLD_INIT_SIZE=0 -ffp-contract=off -fno-exceptions -fno-rtti \
+            -fno-threadsafe-statics -w ${EMU_CFLAGS:-} -Dstmlib=plaits_stmlib -Ifirmware/plaits -Ifirmware/plaits/upstream \
+            -c "$src" -o "$obj" &
+    done
+    wait
+    PLAITS_OBJS=$(ls build/emu/plaits/*.o)
+    PLAITS_FLAGS="-DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ifirmware"
+}
 hp() {
     # shellcheck disable=SC2086
     emcc ${EMU_OPT:--O2} -ffp-contract=off -std=gnu99 -w ${EMU_CFLAGS:-} \
@@ -31,11 +48,19 @@ if [ "${EMU_ONLY:-}" = hp ]; then
     echo "emu: build/emu/felucca_hp.wasm ($(wc -c < build/emu/felucca_hp.wasm | tr -d ' ') B, $VERSION)"
     exit 0
 fi
+[ "$EMU_PLAITS" = 1 ] && plaits_objs
 # shellcheck disable=SC2086
-emcc ${EMU_OPT:--O2} -ffp-contract=off -std=gnu99 -w ${EMU_CFLAGS:-} \
-    "-DFELUCCA_VERSION=\"$VERSION\"" -Ibuild/gen -Ifirmware/src \
-    --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 -DFELUCCA_WEB_EDITOR=1 \
-    -o build/emu/felucca.wasm web/emu/felucca_web.c
+if [ -n "$PLAITS_OBJS" ]; then       # em++ links the C++ objects (libc++); -x c keeps felucca_web.c a C file
+    em++ ${EMU_OPT:--O2} -ffp-contract=off -w ${EMU_CFLAGS:-} \
+        "-DFELUCCA_VERSION=\"$VERSION\"" -Ibuild/gen -Ifirmware/src $PLAITS_FLAGS \
+        --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 -DFELUCCA_WEB_EDITOR=1 \
+        -x c -std=gnu99 web/emu/felucca_web.c -x none $PLAITS_OBJS -o build/emu/felucca.wasm
+else
+    emcc ${EMU_OPT:--O2} -ffp-contract=off -std=gnu99 -w ${EMU_CFLAGS:-} \
+        "-DFELUCCA_VERSION=\"$VERSION\"" -Ibuild/gen -Ifirmware/src \
+        --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 -DFELUCCA_WEB_EDITOR=1 \
+        -o build/emu/felucca.wasm web/emu/felucca_web.c
+fi
 hp
 [ "${EMU_PREVIEW:-1}" = 0 ] && PREVIEW='' || PREVIEW=' (preview)'
 sed -e "s/@VERSION@/$VERSION/g" -e "s/@PREVIEW@/$PREVIEW/g" web/emu/index.html > build/emu/index.html
