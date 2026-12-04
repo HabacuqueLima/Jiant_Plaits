@@ -133,7 +133,9 @@ tag of the addition, as before).
 - **Framing**: `F0 7D 46 4C cmd args F7`, one reply per request with the same `cmd` (no reply: an unknown command or
   a wrong fixed length), pushes never replies; the encodings v14, u32, pack7, strings.
 - **Command numbers** 1..10, 16..42, 64..77, 80, (1.1) 81 (1.4) 95..97 and (1.5) 100 as listed in this file; 11..15 stay
-  reserved (no reply).
+  reserved (no reply). 101..110 are reserved (V10.8.81, the owner) for user wavetables, shared with JIANT BYTE so one
+  Studio converter serves both: 101 `WT_LIST`, 102 `WT_BEGIN`, 103 `WT_DATA`, 104 `WT_END`, 105 `WT_OP` (delete /
+  rename / move), 106 `WT_GET`, 107..110 for later additions; not answered by this firmware yet (no reply).
 - **Reply layouts**: every byte stays where it is. New bytes only at the end of a reply, behind a request byte that
   asks for them (as `STEP_GET`'s flag 1, `WATCH`'s bits), or as a new `INFO` tag before `59`.
 - **INFO's prefix**: version string, NENGINES, P_COUNT, G_COUNT, NSTEP, P_E0, NENGINES engine names, NTRK,
