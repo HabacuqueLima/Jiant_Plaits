@@ -50,11 +50,14 @@ if [ "${EMU_ONLY:-}" = hp ]; then
 fi
 [ "$EMU_PLAITS" = 1 ] && plaits_objs
 # shellcheck disable=SC2086
-if [ -n "$PLAITS_OBJS" ]; then       # em++ links the C++ objects (libc++); -x c keeps felucca_web.c a C file
-    em++ ${EMU_OPT:--O2} -ffp-contract=off -w ${EMU_CFLAGS:-} \
-        "-DFELUCCA_VERSION=\"$VERSION\"" -Ibuild/gen -Ifirmware/src $PLAITS_FLAGS \
-        --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 -DFELUCCA_WEB_EDITOR=1 \
-        -x c -std=gnu99 web/emu/felucca_web.c -x none $PLAITS_OBJS -o build/emu/felucca.wasm
+if [ -n "$PLAITS_OBJS" ]; then       # felucca_web.c as C (emcc -c), then em++ links it with the C++ objects (libc++)
+    emcc ${EMU_OPT:--O2} -ffp-contract=off -std=gnu99 -w ${EMU_CFLAGS:-} \
+        "-DFELUCCA_VERSION=\"$VERSION\"" -Ibuild/gen -Ifirmware/src $PLAITS_FLAGS -DFELUCCA_WEB_EDITOR=1 \
+        -c web/emu/felucca_web.c -o build/emu/felucca_web.o
+    em++ ${EMU_OPT:--O2} -w ${EMU_CFLAGS:-} \
+        --no-entry -sSTANDALONE_WASM -sSTACK_SIZE=1048576 -sINITIAL_MEMORY=33554432 -sFILESYSTEM=0 \
+        build/emu/felucca_web.o $PLAITS_OBJS -o build/emu/felucca.wasm
+    rm -f build/emu/felucca_web.o
 else
     emcc ${EMU_OPT:--O2} -ffp-contract=off -std=gnu99 -w ${EMU_CFLAGS:-} \
         "-DFELUCCA_VERSION=\"$VERSION\"" -Ibuild/gen -Ifirmware/src \
