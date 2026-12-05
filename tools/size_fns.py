@@ -34,8 +34,8 @@ SIZE_FILES = ["ui.c", "favorites.c", "menu_items.c", "cpu_safe.c", "icons.c", "u
               # MASTER pot's boot and poll, FM6's patch store, the kit's names and grids, MOD's names, the PUNCH lane
               "pfx.c", "master.c", "audio.c", "mod.c", "fx.c", "drumx_voice.c", "eng_drum.c", "eng_fm6.c",
               # (0.9.15) for their event code below (what runs every sample or block there stays -Os)
-              "perform.c", "voice.c", "song_play.c", "eng_wheel.c", "eng_formant.c", "eng_animal.c", "slicer.c",
-              "eng_analog.c", "eng_lofi.c", "eng_noise.c", "eng_phase.c", "fugue.c", "../hal/fm1_input.h"]
+              "perform.c", "voice.c", "song_play.c", "eng_formant.c", "eng_animal.c", "slicer.c",
+              "eng_analog.c", "fugue.c", "../hal/fm1_input.h"]
 # (0.9.14) of what an interrupt reaches, the code that runs once an event (a USB control transfer, a MIDI message, a
 # step, a note, a recorded key), not once a sample or a block: built for size as the main loop is (1.9 KB, the room
 # PROFILE needed in the slot). By prefix; EVENT_KEEP the ones among them that do run every block

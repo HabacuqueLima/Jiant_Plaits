@@ -11,12 +11,8 @@
  * sources stay in the build for now: the filters, tables and migrations the rest of the code uses live in them. They
  * are taken out file by file, as that code stops needing them */
 #include "eng_analog.c"
-#include "eng_phase.c"
-#include "eng_lofi.c"
 #include "eng_formant.c"
-#include "eng_wheel.c"
 #include "eng_drum.c"           /* DRUM: the 8-lane DRUM-X kit (drumx_voice.c) */
-#include "eng_noise.c"
 #include "eng_fm6.c"
 #include "eng_animal.c"
 #include "fm4_convert.c"

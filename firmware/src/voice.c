@@ -239,7 +239,7 @@ static __attribute__((noinline)) void track_post(track_t *t, const engine_t *e, 
     if (e == &ENG_ANALOG)
         track_filter(t, out, n, 1, t->p[P_E4], t->p[P_E5]);
     else
-        track_filter(t, out, n, e == &ENG_LOFI, t->p[P_FCUT], t->p[P_FRES]);
+        track_filter(t, out, n, 0, t->p[P_FCUT], t->p[P_FRES]);
 }
 
 static uint32_t beat_samples(void);                     /* (fx.c) */
@@ -602,8 +602,7 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
             v->s[6] = s6;
         if (keep & 0x80u)
             v->s[7] = s7;
-        if (e == &ENG_LOFI && t->p[P_LRTRG] && t->p[P_E1] >= RW_BYTE)   /* (0.6.12) RTRG: BYTE's / FLOAT's time from 0 */
-            v->ph[0] = v->ph[1] = 0;
+
     }
 }
 
@@ -1090,8 +1089,8 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     if (nr && e == &ENG_DRUM)                           /* (0.6.16) DRUM-X: DRV and the knee on the kit's sum */
         drum_bus(t, out, n);
     if (nr && (t->p[P_FTYPE] || t->p[P_FCUT] < 127 || t->p[P_FRES] || tf_on[(uint32_t)(t - trk) % NTRK] ||
-               ((e == &ENG_WHEEL || e == &ENG_DRUM) && (t->p[P_LD_FLT] || t->p[P_ED_FLT])) ||   /* (0.6.81: their
-                                                         * only filter, for the LFO / ENV -> FILTER) */
+               (e == &ENG_DRUM && (t->p[P_LD_FLT] || t->p[P_ED_FLT])) ||   /* (0.6.81: its only filter, for the
+                                                         * LFO / ENV -> FILTER) */
                tf_xb[(uint32_t)(t - trk) % NTRK] || tf_cmb[(uint32_t)(t - trk) % NTRK]))
         /* (JIANT 0.5) the FILTER (track_post); 0.6.8: and a block more to leave the chain (track_filter's fade) */
         track_post(t, e, out, n);

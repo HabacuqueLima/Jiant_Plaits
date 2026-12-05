@@ -280,19 +280,8 @@ static void graph_morph(const track_t *t)
     int32_t px = 0, py = 0, pos, f;
     const char *n0 = "", *n1 = "";
     char b[24];
-    pd_t pa, pb;
-    if (ENGINES[e] == &ENG_PHASE) {
-        uint32_t dcw = (uint32_t)(p[P_E2] << 8) * 65535u / (127u << 8);
-        pos = (int32_t)(p[P_E0] & 7) * 256 + p[P_MORPH] * 768 / 127;
-        dcw = (dcw * 56000u) >> 16;
-        a0 = ((uint32_t)pos >> 8) & 7u; a1 = (a0 + 1u) & 7u;
-        pd_setup(&pa, a0, dcw); pd_setup(&pb, a1, dcw);
-        n0 = N_PD_WAVE[a0]; n1 = N_PD_WAVE[a1];
-    } else if (ENGINES[e] == &ENG_LOFI) {
-        pos = clamp(p[P_E1] * 256 + p[P_MORPH] * 768 / 127, 0, RW_WRAM * 256);
-        a0 = (uint32_t)pos >> 8; a1 = a0 + 1u < RW_BYTE ? a0 + 1u : a0;
-        n0 = N_RWAVE[a0]; n1 = N_RWAVE[a1];
-    } else {
+    (void)e;
+    {
         if (p[P_E0] >= 4) {                             /* (0.6.81) PWM SYNC RING SAW3: the WAVE, what MORPH moves */
             static const char *const WHAT[4] = {"PWM  WIDTH", "SYNC  RATIO", "RING  RATIO", "SAW3  SPREAD"};
             str_cpy(b, WHAT[(p[P_E0] - 4) & 3], sizeof b);
@@ -314,14 +303,7 @@ static void graph_morph(const track_t *t)
     for (i = 0; i <= 110u; i++) {
         uint32_t ph = (uint32_t)(i % 110u) * (0xFFFFFFFFu / 110u), inc = 0xFFFFFFFFu / 220u;
         int32_t s, x = PANEL_X0 + (int32_t)i * 2, y;
-        if (ENGINES[e] == &ENG_PHASE) {
-            s = pd_wave(&pa, ph >> 16);
-            if (f) s += ((pd_wave(&pb, ph >> 16) - s) * f) >> 8;
-        } else if (ENGINES[e] == &ENG_LOFI) {
-            s = lofi_mto(a0, ph, 0x80000000u, WRAM[((uint32_t)p[P_E2] >> 3) & 15u], 0, 1u);
-            if (f) s += ((lofi_mto(a1, ph, 0x80000000u, WRAM[((uint32_t)p[P_E2] >> 3) & 15u], 0, 1u) - s) * f) >> 8;
-        } else
-            s = an_morph(pos, ph, inc);
+        s = an_morph(pos, ph, inc);
         y = 46 - s * 34 / 32768;
         if (i) cv_line_t(px, py, x, y, heat_col(80 + (uint32_t)(46 - y + 34) * 2u), 2);
         px = x; py = y;
@@ -954,31 +936,6 @@ static uint16_t heat_col(int32_t v)
     return ux_mix(H[k], H[k + 1], (v * 6 - k * 256) * 100 / 256);
 }
 
-/* DRUM (DRUM-X): the eight sounds as columns, each as high and as hot as its hit now (a muted one crossed); the MORPH
- * A .. B above. sel: the sound edited (EDIT > SOUND), its name in the theme colour; -1 none */
-static void graph_drum(const track_t *t, int32_t sel)
-{
-    const drum_lane_t *K = drum_kit_of(t);
-    int32_t morph = clamp(t->p[P_E0] + dx_mot_v, 0, 127), mx = 30 + morph * 180 / 127;   /* (0.5.1: X-MOD live) */
-    uint32_t l;
-    cv_rect(30, 12, 180, 1, T_LINE);
-    cv_rect(30, 11, mx - 30, 3, heat_col(morph * 2));
-    cv_text(12, 8, &AF_S, "A", morph < 64 ? T_THEME : T_DIM);
-    cv_text_r(226, 8, &AF_S, "B", morph >= 64 ? T_THEME : T_DIM, T_SURF);
-    for (l = 0; l < 8u; l++) {
-        int32_t x = 18 + (int32_t)l * 26, e = K && K[l].x.live ? K[l].x.ea >> 22 : 0, h = 4 + e * 66 / 256;
-        int muted = dx_lane_muted(l);
-        cv_rect(x, 94 - 70, 16, 70, T_SURF);
-        cv_rect(x + 7, 24, 2, 70, T_LINE);
-        if (!muted)
-            cv_rect(x, 94 - h, 16, h, e ? heat_col(e) : T_DIM);
-        else {
-            cv_rect(x + 2, 58, 12, 1, T_DIM);
-        }
-        cv_text_in(x - 4, 100, 24, &AF_S, drum_lane_abbr(t, l), sel == (int32_t)l ? T_THEME : muted ? T_DIM : T_MID, T_SURF);
-    }
-}
-
 static void graph_title(void)
 {
     char ti[20];
@@ -1272,8 +1229,7 @@ static uint32_t graph_signature(void)
         h = (h ^ ((uint32_t)cs->carg2 | (uint32_t)cs->cwhen << 8 | (uint32_t)cs->ctime << 16 | comp_slot() << 24)) *
             16777619u;                                  /* (0.6.82) COMP 2, WHEN */
     }
-    if (pg->scope == SC_ENGINE && (trk_engp(t) == &ENG_WHEEL || trk_eng(t) == ENGI_FM6 ||
-                                   (FELUCCA_FM4 && trk_eng(t) == ENGI_DIGITAL)))
+    if (pg->scope == SC_ENGINE && (trk_eng(t) == ENGI_FM6 || (FELUCCA_FM4 && trk_eng(t) == ENGI_DIGITAL)))
         h ^= (ui.hot_t ? ui.hot_col + 1u : 0u) * 65537u;
     if (pg->scope == SC_ENGINE && trk_eng(t) == ENGI_DRUM)
         h ^= ui.frame * 2654435761u;                 /* DRUM-X: the specimen moves every frame */
