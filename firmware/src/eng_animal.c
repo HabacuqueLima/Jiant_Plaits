@@ -81,6 +81,18 @@ static int32_t an_exp2n(int32_t x)
     return (int32_t)(((1u << 30) + FM6_EXP2[(4096u - f) >> 2]) >> (16u + o));
 }
 /* the phase increment of p16 (1/16 semitone; past MIDI 127 too, up to ~20 kHz) with the voice's fine residual */
+/* phase increment of pitch p (1/16 semitone) past the table's top, up to one step a sample */
+static uint32_t noise_inc(int32_t p)
+{
+    uint32_t sh = 0, inc;
+    while (p > 2047) {
+        p -= 192;
+        sh++;
+    }
+    inc = pitch_inc((uint32_t)clamp(p, 0, 2047));
+    return sh && inc >= 0x80000000u >> (sh - 1u) ? 0xFFFFFFFFu : inc << sh;
+}
+
 static uint32_t an_inc(int32_t p16, int32_t fine)
 {
     uint32_t inc = noise_inc(clamp(p16, 0, 2160));
