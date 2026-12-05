@@ -104,6 +104,18 @@ int main(void)
     draw_columns();                                   /* the page draws (a melodic track, then a kit) */
     song.sel = 1; eu_x = 8; draw_columns();
     check("the page draws on both", 1);
+    {   /* SELECT walks SEQ's chain: EUCLID comes after STRETCH, and the default page is still STEP */
+        uint32_t seen = 0, j;
+        ui.home = 0; ui.page = (uint8_t)page_of("PATTERN");
+        for (j = 0; j < 14u; j++) {
+            seen |= ui.page == pg ? 1u : 0u;
+            if (j == 1u) check("PATTERN, SELECT right: STRETCH", str_eq(PAGES[ui.page].title, "STRETCH"));
+            if (j == 2u) check("then EUCLID", ui.page == pg);
+            nav_select(1);
+        }
+        check("EUCLID is on SEQ's chain", seen);
+        check("SEQ opens on STEP by default", str_eq(PAGES[nv_page(SEC_SEQ, NAV_DEF[SEC_SEQ])].title, "STEP"));
+    }
     printf("euclid: %s\n", bad ? "FAILED" : "all ok");
     return bad != 0;
 }

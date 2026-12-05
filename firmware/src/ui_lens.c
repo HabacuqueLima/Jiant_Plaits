@@ -117,7 +117,7 @@ static const ch_t CHAINS[NAV_KEYS] = {CH(CE_HOME, CG_HOME), CH(CE_SYN, CG_SYN), 
                                       CH(CE_DIG, CG_DIG)};
 /* the page each opens on at power-on (the mock-up's): SEQ its STEP, ENV its ENV, LFO its LFO, (0.9.11) GLO its MIXER (LIVE's
  * pages before it: a GLO tap inside, rule 2); ui.nmem holds it ^ this */
-static const uint8_t NAV_DEF[NAV_KEYS] = {0, 0, 5, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0};   /* (0.9.11: GLO its MIXER; 0.9.18: SEQ its
+static const uint8_t NAV_DEF[NAV_KEYS] = {0, 0, 6, 0, 2, 2, 1, 0, 0, 0, 0, 0, 0};   /* (0.9.11: GLO its MIXER; 0.9.18: SEQ its
                                                          * STEP, 5 with BAR gone) */
 static uint32_t nav_key(uint32_t sec) { uint32_t k = sec == SEC_EDIT ? edit_kind() : 0u; return k ? SEC_N - 1u + k : sec; }
 static const ch_t *nav_ch(uint32_t sec) { return &CHAINS[nav_key(sec)]; }
