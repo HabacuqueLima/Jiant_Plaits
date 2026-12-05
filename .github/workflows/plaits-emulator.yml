@@ -32,6 +32,12 @@ jobs:
             -c tests/plaits_test.c -o build/host/plaits_test.o
           c++ build/host/plaits_test.o build/host/plaits/*.o -o build/host/plaits_test -lm
           build/host/plaits_test build/plaits_demo
+      - name: EUCLID page test (native)
+        run: |
+          cc -O1 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/euclid_test.c -o build/host/euclid_test.o
+          c++ build/host/euclid_test.o build/host/plaits/*.o -o build/host/euclid_test -lm
+          build/host/euclid_test
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: 6.0.11                # (the version the emulator is tested with)

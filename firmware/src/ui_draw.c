@@ -1346,6 +1346,19 @@ static void draw_columns(void)
         draw_column(3, "ROTATE", val, "ST", ofs ? VAL(3u) : T_DIM, (ofs + 32) * 1000 / 64, ICON_ORDER);
         return;
     }
+    if (cur_page()->graph == GR_EUCL) {                /* (PLAITS) HITS STEPS ROTATE LANE / NOTE */
+        int dr = drum_track(TSEL), all = dr && eu_x == 8u;
+        fmt_int(val, eu_hits);
+        draw_column(0, all ? "DENSITY" : "HITS", val, "", eu_hits ? VAL(0u) : T_DIM, (int32_t)eu_hits * 1000 / (all ? 8 : eu_steps), ICON_X_REPEAT);
+        fmt_int(val, eu_steps);
+        draw_column(1, "STEPS", val, "", VAL(1u), (int32_t)eu_steps * 1000 / NSTEP, ICON_X_PATTERN);
+        fmt_int(val, eu_rot);
+        draw_column(2, "ROTATE", val, "", eu_rot ? VAL(2u) : T_DIM, (int32_t)eu_rot * 1000 / (eu_steps > 1u ? eu_steps - 1 : 1), ICON_ORDER);
+        if (dr) draw_column(3, "LANE", EU_LANE[eu_x % 9u], "", VAL(3u), (int32_t)(eu_x % 9u) * 125, ICON_MIX);
+        else if (!eu_x) draw_column(3, "NOTE", "AUTO", "", T_DIM, -1, ICON_PITCH);
+        else { fmt_int(val, eu_x); draw_column(3, "NOTE", val, "", VAL(3u), ((int32_t)eu_x - 24) * 1000 / 72, ICON_PITCH); }
+        return;
+    }
     if (cur_page()->graph == GR_FUGUE) {               /* (0.6.52) HEAD RATE DIR INTERVAL */
         const fg_set_t *f = &fg_set[song.sel % NTRK][fg_ui % FG_HEADS];
         fmt_int(val, (int32_t)(fg_ui % FG_HEADS) + 2);

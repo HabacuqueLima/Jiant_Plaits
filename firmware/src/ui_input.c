@@ -1098,6 +1098,69 @@ static void shape_knob(uint32_t slot, int32_t steps)
         knob_cap(TSEL, P_SOFS);
     }
 }
+/* (PLAITS) SEQ > EUCLID: the pattern is written as a knob turns, from the track as it was (UNDO: one mark per base), on any engine:
+ * a kit (DRUM) gets its lane's hits (ALL: a whole kit from a DENSITY), a synth the track's NOTE on every hit */
+static struct { uint8_t valid, trk; uint32_t sig; step_t step[NSTEP]; } eu_base;
+static int eu_hit(uint32_t i, uint32_t k, uint32_t n, uint32_t rot)
+{
+    uint32_t j;
+    if (!k || !n) return 0;
+    rot %= n;
+    j = (i % n + n - rot) % n;
+    return (j * k) % n < k;
+}
+static void eucl_apply(void)
+{
+    track_t *t = TSEL;
+    uint32_t len = tl_len(t), n = (uint32_t)clamp(eu_steps, 1, NSTEP), i, l;
+    int drum = drum_track(t);
+    if (chain_busy()) { ui_message("STOP TO EDIT"); return; }
+    if (!eu_base.valid || eu_base.trk != song.sel || eu_base.sig != steps_sig(t)) {
+        undo_mark();
+        eu_base.valid = 1; eu_base.trk = (uint8_t)song.sel;
+        memcpy(eu_base.step, t->step, sizeof eu_base.step);
+    } else {
+        memcpy(t->step, eu_base.step, sizeof t->step);
+    }
+    if (drum) {
+        uint32_t lo = eu_x < 8u ? eu_x : 0u, hi = eu_x < 8u ? eu_x + 1u : DV_NLANE;
+        for (l = lo; l < hi; l++) {
+            uint32_t k = eu_x < 8u ? eu_hits
+                       : l == DV_KICK ? 1u + eu_hits / 3u : l == DV_SNARE ? (eu_hits > 2u ? 2u : 1u) : l == DV_HATC ? eu_hits * 2u
+                       : l == DV_HATO ? (eu_hits > 3u ? 1u + eu_hits / 4u : 0u) : (eu_hits > 4u + l % 3u ? 1u : 0u);
+            uint32_t rot = eu_x < 8u ? eu_rot : l == DV_SNARE ? n / 4u : l == DV_HATO ? n / 8u + eu_rot : eu_rot;
+            if (eu_x == 8u) k = k * n / 16u ? k * n / 16u : (k ? 1u : 0u);
+            for (i = 0; i < len; i++)
+                grid_hit(t, i, l, eu_hit(i, k, n, rot));
+        }
+    } else {
+        int32_t note = eu_x;
+        if (!note) {
+            for (i = 0; i < len && !note; i++)
+                if (eu_base.step[i].time == ST_NOTE && eu_base.step[i].n) note = eu_base.step[i].note[0];
+            if (!note) { note = 60 + t->p[P_ROOT] % 12; if (note > 66) note -= 12; }
+        }
+        for (i = 0; i < len; i++) {
+            step_t *s = &t->step[i];
+            step_clear(s);
+            if (eu_hit(i, eu_hits, n, eu_rot)) {
+                s->time = ST_NOTE; s->n = 1; s->note[0] = (uint8_t)clamp(note, 1, 127); s->vel = 100;
+            }
+        }
+    }
+    eu_base.sig = steps_sig(t);
+}
+static void eucl_knob(uint32_t slot, int32_t steps)
+{
+    int32_t d = steps > 0 ? 1 : -1;
+    int all = drum_track(TSEL) && eu_x == 8u;
+    if (slot == 0u) eu_hits = (uint8_t)clamp((int32_t)eu_hits + d, all ? 1 : 0, all ? 8 : (int32_t)eu_steps);
+    else if (slot == 1u) { eu_steps = (uint8_t)clamp((int32_t)eu_steps + d, 1, NSTEP); eu_hits = (uint8_t)clamp(eu_hits, 0, eu_steps); eu_rot = (uint8_t)(eu_rot % eu_steps); }
+    else if (slot == 2u) eu_rot = (uint8_t)clamp((int32_t)eu_rot + d, 0, (int32_t)eu_steps - 1);
+    else if (drum_track(TSEL)) { eu_x = (uint8_t)clamp((int32_t)eu_x + d, 0, 8); if (eu_x == 8u) eu_hits = (uint8_t)clamp(eu_hits, 1, 8); }
+    else eu_x = (uint8_t)(d > 0 ? (eu_x ? clamp((int32_t)eu_x + 1, 24, 96) : 60) : (eu_x <= 24u ? 0 : eu_x - 1u));
+    eucl_apply();
+}
 /* (0.8.5) EDIT > FOCUS: KNOB 1 the parameter (E1..E8 with a name, no wrap), 2 its value, 3 the SRC of the MOD slot aimed
  * at it (from OFF: a free slot takes it, its DEST E1..E8; back to OFF: the slot free again), 4 that slot's AMT */
 static void focus_knob(uint32_t slot, int32_t steps)
@@ -1160,6 +1223,10 @@ static void edit_param(uint32_t slot, int32_t steps)
     }
     if (pg->graph == GR_SHAPE) {                        /* (0.6.85) STRETCH, REPEAT (picked, OCT+ does it), NUDGE (now) */
         shape_knob(slot, steps);
+        return;
+    }
+    if (pg->graph == GR_EUCL) {                         /* (PLAITS) HITS, STEPS, ROTATE, LANE / NOTE */
+        eucl_knob(slot, steps);
         return;
     }
     if (pg->graph == GR_FUGUE) {                        /* (0.6.52) HEAD, RATE, DIR, INTERVAL */

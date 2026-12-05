@@ -1760,6 +1760,10 @@ static uint32_t act_cols(void)                   /* the columns that are actions
  * STRETCH /8 .. /2 (0..6), x1 (7: as it was), x2 .. x8 (8..14); REPEAT OFF (0), x2 .. x8 (1..7), TO 64 (8) */
 static uint8_t shp_i = 7u, shp_r = 0u;
 static int32_t shp_k(void) { return shp_i < 7u ? -(int32_t)(8u - shp_i) : shp_i == 7u ? 1 : (int32_t)shp_i - 6; }
+/* (PLAITS) SEQ > EUCLID's picks (ui_input.c eucl_apply): HITS spread over STEPS, turned by ROTATE, repeated over the track's LEN.
+ * eu_x: a kit's LANE (0..7, 8 ALL: HITS is then a DENSITY 1..8), a synth's NOTE (0 AUTO: the track's own first note) */
+static uint8_t eu_hits = 4u, eu_steps = 16u, eu_rot = 0u, eu_x = 0u;
+static const char *const EU_LANE[9] = {"BD", "SD", "CP", "CH", "OH", "TM", "RS", "CB", "ALL"};
 static uint32_t shp_rep(void) { return shp_r == 0u ? 1u : shp_r < 8u ? shp_r + 1u : 0u; }   /* 1 as it was, 2..8, 0 to 64 */
 
 static uint32_t act_col(void)

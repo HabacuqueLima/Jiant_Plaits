@@ -1023,7 +1023,7 @@ static int drift_on(void)
     if (UI_NO_DRIFT)
         return 0;
     return !ui.home && !sys_load && !(ui_prefs & PREF_ANIM_OFF) && strip_kind() == SK_NONE && !roll_view(cur_page()) && !lens_on() &&
-           g != GR_ROLL && g != GR_SHAPE && g != GR_COMP && g != GR_FUGUE && g < GR_LIVE &&   /* (0.8.3: LENTE's step, the heads;
+           g != GR_ROLL && g != GR_SHAPE && g != GR_EUCL && g != GR_COMP && g != GR_FUGUE && g < GR_LIVE &&   /* (0.8.3: LENTE's step, the heads;
                                                          * 0.9.11: LIVE's rails, the enum's last) */
            g != GR_STEPS && g != GR_CHANCE && g != GR_BROWSE && g != GR_USER && g != GR_SLOTS && g != GR_EVENTS &&
            g != GR_SONG && g != GR_TOOLS && g != GR_PATS;
@@ -1274,7 +1274,7 @@ static uint32_t graph_signature(void)
                                                          * playing: its number lit in the bars */
         h = (h ^ (ui.pr_focus + 1u) * 40503u) * 16777619u;
     }
-    if (pg->graph == GR_STEPS || pg->graph == GR_ROLL || pg->graph == GR_CHANCE || pg->graph == GR_SHAPE || seq_roll_view(pg)) {
+    if (pg->graph == GR_STEPS || pg->graph == GR_ROLL || pg->graph == GR_CHANCE || pg->graph == GR_SHAPE || pg->graph == GR_EUCL || seq_roll_view(pg)) {
         uint32_t ph = song.playing ? seq_src(t, t->seq_idx) : 0xFFFFu, rl = roll_view(pg) || seq_roll_view(pg) || pg->graph == GR_CHANCE;
         if (rl && ph / 16u != ui.bank)
             ph = 0xFFFFu;                            /* the roll shows the cursor's bank only */
@@ -1900,6 +1900,7 @@ static void draw_graph(void)
             break;
         case GR_ROLL:
         case GR_CHANCE:
+        case GR_EUCL:                                /* (PLAITS) EUCLID: the sequence it writes */
         case GR_SHAPE:                               /* (0.6.85) STRETCH: the whole sequence, as the roll shows it */
             cv_oy = 0;
             if (drum_track(t))
