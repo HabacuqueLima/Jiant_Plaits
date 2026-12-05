@@ -1134,16 +1134,21 @@ static void eucl_apply(void)
                 grid_hit(t, i, l, eu_hit(i, k, n, rot));
         }
     } else {
+        uint32_t src[NSTEP], ns = 0, hit = 0;
         int32_t note = eu_x;
-        if (!note) {
-            for (i = 0; i < len && !note; i++)
-                if (eu_base.step[i].time == ST_NOTE && eu_base.step[i].n) note = eu_base.step[i].note[0];
-            if (!note) { note = 60 + t->p[P_ROOT] % 12; if (note > 66) note -= 12; }
-        }
+        for (i = 0; i < len; i++)                       /* the track as it was: its notes, in order (AUTO plays them again) */
+            if (eu_base.step[i].time == ST_NOTE && eu_base.step[i].n)
+                src[ns++] = i;
+        if (!note && !ns) { note = 60 + t->p[P_ROOT] % 12; if (note > 66) note -= 12; }
         for (i = 0; i < len; i++) {
             step_t *s = &t->step[i];
             step_clear(s);
-            if (eu_hit(i, eu_hits, n, eu_rot)) {
+            if (!eu_hit(i, eu_hits, n, eu_rot))
+                continue;
+            if (!note) {                                /* AUTO: the n-th hit takes the n-th original step (chord, accent, slide ..) */
+                *s = eu_base.step[src[hit++ % ns]];
+                s->time = ST_NOTE;
+            } else {
                 s->time = ST_NOTE; s->n = 1; s->note[0] = (uint8_t)clamp(note, 1, 127); s->vel = 100;
             }
         }

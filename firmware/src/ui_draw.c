@@ -1355,7 +1355,7 @@ static void draw_columns(void)
         fmt_int(val, eu_rot);
         draw_column(2, "ROTATE", val, "", eu_rot ? VAL(2u) : T_DIM, (int32_t)eu_rot * 1000 / (eu_steps > 1u ? eu_steps - 1 : 1), ICON_ORDER);
         if (dr) draw_column(3, "LANE", EU_LANE[eu_x % 9u], "", VAL(3u), (int32_t)(eu_x % 9u) * 125, ICON_MIX);
-        else if (!eu_x) draw_column(3, "NOTE", "AUTO", "", T_DIM, -1, ICON_PITCH);
+        else if (!eu_x) draw_column(3, "NOTE", "KEEP", "", VAL(3u), -1, ICON_PITCH);
         else { fmt_int(val, eu_x); draw_column(3, "NOTE", val, "", VAL(3u), ((int32_t)eu_x - 24) * 1000 / 72, ICON_PITCH); }
         return;
     }

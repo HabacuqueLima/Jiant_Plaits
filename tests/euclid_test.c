@@ -84,6 +84,32 @@ int main(void)
     turn(3, 1);
     check("NOTE picks one (60) and writes it", eu_x == 60u && t->step[0].note[0] == 60u || t->step[(eu_rot % 8u)].note[0] == 60u);
 
+    /* KEEP: the track's own notes, in order, on the new rhythm (chord and accent kept; the original returns with the base) */
+    {
+        static const uint8_t mel[4] = {60, 62, 64, 67};
+        uint32_t j, h = 0, ok = 1;
+        host_preset(&trk[2], ENGI_PLAITS, 0);
+        song.sel = 2; t = &trk[2];
+        t->p[P_SLEN] = 16;
+        for (j = 0; j < 16u; j++) step_clear(&t->step[j]);
+        for (j = 0; j < 4u; j++) {
+            step_t *st = &t->step[j * 4u];
+            st->time = ST_NOTE; st->n = 1; st->note[0] = mel[j]; st->vel = 90;
+        }
+        t->step[8].flags = SF_ACCENT;
+        eu_x = 0; eu_steps = 16; eu_hits = 8; eu_rot = 0;
+        eucl_apply();
+        for (j = 0; j < 16u; j++)
+            if (t->step[j].time == ST_NOTE && t->step[j].n) ok &= t->step[j].note[0] == mel[h++ % 4u];
+        check("KEEP: 8 hits take the 4 original notes in order, twice", h == 8u && ok);
+        eu_hits = 3; eucl_apply();
+        for (j = 0, h = 0, ok = 1; j < 16u; j++)
+            if (t->step[j].time == ST_NOTE && t->step[j].n) ok &= t->step[j].note[0] == mel[h++ % 4u];
+        check("KEEP: a new HITS reads the original again (3 hits: 60 62 64)", h == 3u && ok);
+        eu_hits = 4; eucl_apply();
+        check("KEEP: back to 4 hits, 4 notes", t->step[0].flags == 0 && gates(t, 16, 0, 0, &m) == 4u);
+    }
+
     /* a DRUM track, a lane */
     host_preset(&trk[1], ENGI_DRUM, 0);
     song.sel = 1; t = &trk[1];
