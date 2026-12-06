@@ -348,45 +348,6 @@ static void proj_phys(project_t *q)
     q->sum = proj_sum(q);
 }
 
-/* DIGITAL tracks (engine 1; without FELUCCA_FM4) -> FM6 with the converted patch as the track's own (fm4_convert.c,
- * whatever format the project is: the conversion runs on every load, the stored record keeps what it holds until it
- * is saved again). Their motion events on the EDIT values or the OP ENV values go: DIGITAL's meanings do not carry
- * over to FM6's macros. Idempotent */
-static void proj_fm4(project_t *q)
-{
-#if !FELUCCA_FM4
-    uint32_t k, i, n, hit = 0;
-    for (k = 0; k < NTRK; k++) {
-        proj_trk_t *d = &q->t[k];
-        uint8_t v[FP_SIZE + 1u];
-        uint32_t pr;
-        if (d->engine != ENGI_DIGITAL)
-            continue;
-        for (i = 0; i < P_COUNT; i++)
-            d->p[i] = (int16_t)clamp(d->p[i], param_desc_of(ENGI_DIGITAL, i)->min, param_desc_of(ENGI_DIGITAL, i)->max);
-        pr = fm4_convert(d->p, v);
-        fm6_pack(v, q->fm6[k]);
-        d->engine = ENGI_FM6;
-        if (d->preset < PROJ_DEF_KEEP)
-            d->preset = (uint8_t)pr;
-        hit |= 1u << k;
-    }
-    if (!hit)
-        return;
-    for (i = n = 0; i < q->motion.count && i < MOTION_MAX; i++) {
-        const motion_event_t *e = &q->motion.event[i];
-        if (((hit >> MOTION_TRK(e)) & 1u) && (MOTION_ID(e) >= P_E0 || (MOTION_ID(e) >= P_FM1_ATK && MOTION_ID(e) <= P_FM4_LEVEL)))
-            continue;
-        q->motion.event[n++] = *e;
-    }
-    for (i = n; i < q->motion.count && i < MOTION_MAX; i++)
-        memset(&q->motion.event[i], 0, sizeof q->motion.event[i]);
-    q->motion.count = (uint8_t)n;
-    q->sum = proj_sum(q);
-#else
-    (void)q;
-#endif
-}
 
 /* tracks of a retired engine (PHYS 9 in TONIC; SAMPLE 4, GRAIN 8, SLICE 13 in JIANT: core.h eng_gone) -> ANALOG with its first preset's EDIT values
  * and envelope; the mix, the sends, the matrix and the steps stay. Their motion events on the EDIT values go (PHYS's
@@ -552,7 +513,7 @@ static void proj_fm6_init(project_t *q)
 {
     uint32_t t;
     for (t = 0; t < NTRK; t++)
-        memcpy(q->fm6[t], FM6_INIT, FM6_PACKED);
+        memset(q->fm6[t], 0, FM6_PACKED);
     memcpy(q->dx, DX_KIT_DEF, sizeof q->dx);
     q->dx_mute = 0;
     memset(q->dx_mot, 0, sizeof q->dx_mot);
@@ -623,7 +584,6 @@ static int proj_import(project_t *q, const void *b, int n)
         proj_sl_migrate(q);
         q->sum = proj_sum(q);
     }
-    proj_fm4(q);
     proj_perc(q);                                       /* (SAMPLE PERC: DRUM, before the retired engines) */
     proj_phys_gone(q);
     return 1;
@@ -757,7 +717,8 @@ static uint32_t proj_step_size(const step_t *s)
 }
 static int proj_fm_kept(const project_t *q, uint32_t t)
 {
-    return q->t[t].engine == ENGI_FM6 || memcmp(q->fm6[t], FM6_INIT, FM6_PACKED) != 0;
+    (void)q; (void)t;
+    return 0;                                           /* (no FM6 patches any more: the formats keep the room) */
 }
 static int16_t proj_pdef(uint32_t engine, uint32_t i) { return param_desc_of(engine, i)->def; }
 /* the bytes q takes as FUNC up to the tail (PROJC_PFX_OFF: the room); more than the room: SECTION FULL */
@@ -1118,7 +1079,7 @@ static int proj_unpack_c(project_t *q, const uint8_t *b)
             if (pos + FM6_PACKED > room) return 0;
             for (i = 0; i < FM6_PACKED; i++) q->fm6[t][i] = b[pos++] & 0x7Fu;
         } else {
-            memcpy(q->fm6[t], FM6_INIT, FM6_PACKED);
+            memset(q->fm6[t], 0, FM6_PACKED);
         }
         for (i = 0; i < P_COUNT; i++) def[i] = proj_pdef(e, i);
         map = pos;
@@ -1297,7 +1258,7 @@ static int proj_unpack_c(project_t *q, const uint8_t *b)
     }
     proj_new_tracks(q, nt);                             /* (a FUNC of fewer tracks: the rest at power-on) */
     for (t = nt; t < NTRK; t++)
-        memcpy(q->fm6[t], FM6_INIT, FM6_PACKED);
+        memset(q->fm6[t], 0, FM6_PACKED);
     memcpy(q->pfx_lane, b + PROJC_PFX_OFF, sizeof q->pfx_lane);
     q->pfx_ltgt = b[PROJC_PFX_OFF + sizeof q->pfx_lane] > 2u ? 0u : b[PROJC_PFX_OFF + sizeof q->pfx_lane];
     for (i = 0; i < 4u; i++)
@@ -1385,7 +1346,7 @@ static int proj_unpack(project_t *q, const uint8_t *b, uint32_t st)
     if (!proj_motion_ids(&q->motion, np) || !chain_valid(&q->chain) || !motion_valid(&q->motion)) return 0;
     for (t = 0; t < NTRK; t++) {
         if (v7 || t >= PROJ_LT)
-            memcpy(q->fm6[t], FM6_INIT, FM6_PACKED);
+            memset(q->fm6[t], 0, FM6_PACKED);
         else
             for (i = 0; i < FM6_PACKED; i++)
                 q->fm6[t][i] = b[fm6_off + t * FM6_PACKED + i] & 0x7Fu;
@@ -1564,7 +1525,7 @@ static void project_capture(project_t *p)
         p->t[i].engine = trk[i].eng_req;
         p->t[i].preset = trk[i].preset;
         memcpy(p->t[i].step, trk[i].step, sizeof trk[i].step);
-        fm6_pack(fm6_patch[i], p->fm6[i]);
+        memset(p->fm6[i], 0, FM6_PACKED);
     }
     p->motion = motion;
     memcpy(p->dx, dx_kit, sizeof p->dx);
@@ -1705,7 +1666,6 @@ static void sound_put(project_t *p, uint32_t k)
     const proj_trk_t *s;
     uint32_t i, e;
     proj_phys(p);                                       /* (as project_restore_runtime: the old formats' tracks) */
-    proj_fm4(p);
     proj_perc(p);
     proj_phys_gone(p);
     s = &p->t[k % NTRK];
@@ -1719,12 +1679,6 @@ static void sound_put(project_t *p, uint32_t k)
     for (i = 0; i < P_COUNT; i++)
         if (!param_kept(i))
             t->p[i] = (int16_t)param_fit(param_desc_of(e, i), s->p[i]);
-    {
-        uint8_t v[FP_SIZE + 1u];
-        fm6_unpack(p->fm6[k % NTRK], v);
-        fm6_set_patch(k % NTRK, v);
-        fm6_adopt(k % NTRK);
-    }
     if (e == ENGI_DRUM) {
         memcpy(dx_kit, dx_kit_ok(p->dx) ? p->dx : DX_KIT_DEF, sizeof dx_kit);
         memcpy(dx_mot, p->dx_mot, sizeof dx_mot);
@@ -1762,7 +1716,6 @@ static int project_restore_runtime(const project_t *input)
     if (p != input) memcpy(p, input, sizeof *p);
     proj_drums_to_part(p);                              /* a RAM slot of firmware before 1.0 */
     proj_phys(p);                                       /* .. before PHYS lost DUST and DRUM */
-    proj_fm4(p);                                        /* .. that had DIGITAL tracks */
     proj_perc(p);                                       /* .. or SAMPLE PERC tracks (DRUM) */
     proj_phys_gone(p);                                  /* .. or tracks of a retired engine (core.h eng_gone: ANALOG) */
     transport_req = 2;
@@ -1818,12 +1771,6 @@ static int project_restore_runtime(const project_t *input)
         t->preset = (uint8_t)(ENGINES[e]->npresets ? (s->preset >= PROJ_DEF_KEEP ? 0u : s->preset) % ENGINES[e]->npresets : 0u);
         memcpy(t->step, s->step, sizeof t->step);
         proj_steps(t->step, e);
-        {   /* the project's own FM6 patch, never reloaded from SLOT: F n if it is that factory patch, else OWN */
-            uint8_t v[FP_SIZE + 1u];
-            fm6_unpack(p->fm6[k], v);
-            fm6_set_patch(k, v);
-            fm6_adopt(k);
-        }
     }
     song.sel = (uint8_t)(p->sel < NTRK ? p->sel : 0u);
     if (!proj_lfo_keep)
@@ -1888,7 +1835,6 @@ static void system_init(void)
     memset(fg_set, 0, sizeof fg_set);                   /* (0.6.52) no FUGUE */
     live_return((1u << NTRK) - 1u);                     /* (0.9.11) no LIVE modifier (ui_live.c) */
     dx_mute_set(0);
-    fm6_init();
     for (i = 0; i < NTRK; i++) {
         track_t *t = &trk[i];
         motion_clear(t);
@@ -1958,8 +1904,7 @@ static void mut_sound(track_t *t, const proj_trk_t *a)
     uint32_t i, amt = (uint32_t)clamp(t->p[P_MAMT], 0, 127), e = trk_eng(t);
     const int16_t *base = a ? a->p : t->p;
     for (i = 0; i < 8u; i++)
-        if (!(e == ENGI_FM6 && i == 7u))                /* (FM6's SLOT: its patch stays) */
-            mut_value(t, P_E0 + i, base, amt);
+        mut_value(t, P_E0 + i, base, amt);
     for (i = 0; i < 7u; i++)
         if (!(e == ENGI_ANALOG && (COMMON[i] == P_FCUT || COMMON[i] == P_FRES)))   /* (ANALOG: its own CUT RES) */
             mut_value(t, COMMON[i], base, amt);
@@ -2021,7 +1966,7 @@ static uint32_t mut_progress(uint32_t k)
 static uint32_t mut_sid(uint32_t i, uint32_t e)
 {
     uint32_t id = i < 8u ? P_E0 + i : MUT_COMMON[(i - 8u) % 7u];
-    if ((e == ENGI_FM6 && i == 7u) || (e == ENGI_ANALOG && (id == P_FCUT || id == P_FRES)))
+    if ((e == ENGI_ANALOG && (id == P_FCUT || id == P_FRES)))
         return P_COUNT;
     return id;
 }
@@ -2414,7 +2359,6 @@ static uint32_t autosave_sig(void)
         h = as_mix(h, &t->eng_req, 1);
         h = as_mix(h, &t->preset, 1);
         h = as_mix(h, t->step, sizeof t->step);
-        h = as_mix(h, fm6_patch[i], sizeof fm6_patch[i]);
     }
     for (i = 0; i < G_COUNT; i++)
         if (i != G_SLOT && i != G_LOAD && i != G_SAVE) {

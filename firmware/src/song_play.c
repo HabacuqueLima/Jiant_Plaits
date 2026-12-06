@@ -22,8 +22,6 @@ static void sec_apply(void)
         for (j = 0; j < P_COUNT; j++)
             t->p[j] = s->p[j];
         memcpy(t->step, s->step, sizeof t->step);
-        memcpy(fm6_patch[i], s->fm6, FP_SIZE + 1u);
-        fm6_pgen[i]++;
         t->seq_idx = (uint16_t)(t->p[P_SLEN] - 1);
         t->seq_pos = 0x7FFFFFFFu;
         t->ext = 0;

@@ -1432,11 +1432,6 @@ static void gen_sound(track_t *t, uint32_t role, uint32_t ri)
         if (role != RL_PAD && role != RL_TEX && t->p[P_SUS] < 100) while (v > GREL[role][0] && TIME_MS_X10[v] > ms10) v--;
         t->p[P_REL] = (int16_t)clamp((int32_t)v, GREL[role][0], GREL[role][1]);   /* (0.9.13: never dry) */
     }
-    if (e == ENGI_FM6) {                                /* (0.9.14) FM6: its carriers' R4 left at 40 at least (~4 s at the
-                                                         * most; eng_fm6.c fm6_rel_r4), not 1 (minutes: every chord rang on) */
-        uint32_t r4 = fm6_rel_r4(t), mx = r4 > 40u ? (r4 - 40u) * 127u / 90u : 0u;
-        if ((uint32_t)t->p[P_REL] > mx) t->p[P_REL] = (int16_t)mx;
-    }
     t->p[P_LD_PIT] = t->p[P_LD_FLT] = t->p[P_LD_SHP] = t->p[P_LD_AMP] = t->p[P_LFADE] = 0;   /* (0.9.13) the modulation
                                                          * from nothing: no preset's LFO, no track's before, left over */
     if (e == EG_FM) t->p[P_E2] = (int16_t)clamp(t->p[P_E2] - grr(4, 20), -64, 63);   /* (warmer) */

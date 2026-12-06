@@ -226,6 +226,8 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
 #define ENGI_VOICE 5u            /* eng_formant.c ENG_FORMANT */
 #define ENGI_WHEEL 7u
 #define ENGI_NOISE 11u
+#define ENGI_FM6 12u             /* (retired: eng_fm6.c is gone; the number stays reserved, its sounds load as ENGI_PHYS_TO) */
+#define FM6_PACKED 128u         /* a project's per-track FM6 patch bytes (FUN8): kept in the layout, written as zeros, never read */
 #define ENGI_PLAITS 15u          /* eng_plaits.c ENG_PLAITS */
 #define ENGI_TRIO 6u             /* (JIANT 0.4) folded into ANALOG (analog_from_trio) */
 /* (JIANT) the retired engines: PHYS, and the sample engines SAMPLE GRAIN SLICE (their 123 KB of samples and GRAIN's
