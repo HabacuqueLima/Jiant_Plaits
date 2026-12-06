@@ -84,14 +84,15 @@ static const nv_t CE_SEQ[] = {NV("PATTERN", 0, 0, LV_PAT), NV("STRETCH", 0, 0, L
                               NV("COMP 2", 0, 3, LV_STEP), NV("AUTOMATION", 0, 4, LV_BAR), NV("AUTO LIST", 0, 4, LV_BAR)};
 static const ng_t CG_SEQ[] = {{"PATTERN", "PATT"}, {"TRACK", 0}, {"BAR", 0}, {"STEP", 0}, {"AUTO", 0}};
 enum { FXL_TRACK, FXL_BUSES, FXL_EFFECT };
+/* (PLAITS) FX is the effects' settings and the sends' mixer per track: the TRACK group (FX: each track's sends, DIST, AUTO PAN)
+ * then one group a bus effect (DELAY, REVERB, CHORUS, SLICER). BUSES (the overview), MASTER (clipper, drum bus, ducking) and
+ * PUNCH (the punch-in lane) are out of the chain: their pages stay in PAGES, hidden (ui.c page_visible) */
 static const nv_t CE_FX[] = {NV("FX", "SENDS", 0, FXL_TRACK), NV("DIST", 0, 0, FXL_TRACK), NV("AUTO PAN", 0, 0, FXL_TRACK),
-                             NV("BUSES", 0, 1, FXL_BUSES), NV("DLY", 0, 2, FXL_EFFECT), NV("DLY 2", 0, 2, FXL_EFFECT),
-                             NV("DLY 3", 0, 2, FXL_EFFECT), NV("REVERB", 0, 3, FXL_EFFECT), NV("REVERB 2", 0, 3, FXL_EFFECT),
-                             NV("CHORUS", 0, 4, FXL_EFFECT), NV("SLICER", 0, 5, FXL_EFFECT), NV("SL BUS", 0, 5, FXL_EFFECT),
-                             NV("SL BUS 2", 0, 5, FXL_EFFECT), NV("SL PITCH", 0, 5, FXL_EFFECT), NV("MASTER", 0, 6, FXL_EFFECT),
-                             NV("PUNCH", 0, 7, FXL_EFFECT)};
-static const ng_t CG_FX[] = {{"TRACK", "TRK"}, {"BUSES", "BUS"}, {"DELAY", "DLY"}, {"REVERB", "REV"}, {"CHORUS", "CHO"},
-                             {"SLICER", "SLC"}, {"MASTER", "MST"}, {"PUNCH", "PCH"}};
+                             NV("DLY", 0, 1, FXL_EFFECT), NV("DLY 2", 0, 1, FXL_EFFECT), NV("DLY 3", 0, 1, FXL_EFFECT),
+                             NV("REVERB", 0, 2, FXL_EFFECT), NV("REVERB 2", 0, 2, FXL_EFFECT), NV("CHORUS", 0, 3, FXL_EFFECT),
+                             NV("SLICER", 0, 4, FXL_EFFECT), NV("SL BUS", 0, 4, FXL_EFFECT), NV("SL BUS 2", 0, 4, FXL_EFFECT),
+                             NV("SL PITCH", 0, 4, FXL_EFFECT)};
+static const ng_t CG_FX[] = {{"TRACK", "TRK"}, {"DELAY", "DLY"}, {"REVERB", "REV"}, {"CHORUS", "CHO"}, {"SLICER", "SLC"}};
 static const nv_t CE_GLO[] = {NV("MANO", 0, 0, 0), NV("RIELES", 0, 0, 0), NV("MIXER", 0, 1, 0), NV("SENDS", 0, 1, 0),
                               NV("GLOBAL", 0, 2, 1), NV("SYSTEM", 0, 3, 2)};   /* (0.9.11) LIVE first (ui_live.c) */
 static const ng_t CG_GLO[] = {{"LIVE", 0}, {"MIX", 0}, {"GLOBAL", 0}, {"SYSTEM", 0}};

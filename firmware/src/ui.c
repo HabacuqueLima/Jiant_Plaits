@@ -567,6 +567,8 @@ static int page_visible(uint32_t i)
     if (sys_load == LOAD_ECO && ((PAGES[i].graph == GR_SLCR || PAGES[i].graph == GR_SLPIT) ||
                                  (PAGES[i].fam == FAM_FX && PAGES[i].id[0] == G_CRATE)))
         return 0;                                       /* (0.6.30) LOAD ECO: no SLICER, no chorus: their pages gone */
+    if (PAGES[i].fam == FAM_FX && (PAGES[i].graph == GR_BUSES || PAGES[i].graph == GR_PUNCH || PAGES[i].id[0] == G_CLIP))
+        return 0;                                       /* (PLAITS) FX: BUSES, MASTER, PUNCH out of the chain (kept in the table) */
     if (PAGES[i].graph == GR_MORPH)                     /* (0.6.45) MORPH: ANALOG's plain waves */
         return trk_eng(TSEL) == ENGI_ANALOG;
     if (PAGES[i].graph == GR_LYRIC)                     /* (0.8.5) WORDS: VOICE's */
@@ -613,10 +615,10 @@ static int lens_on(void) { return !ui.home && !page_over && PAGES[ui.page].fam =
 static int save_on(void) { return !ui.home && !page_over && PAGES[ui.page].fam == FAM_SAVE; }
 static void page_entered(void);
 static void page_flash(void);
-#define FX_NMOD 6u
-static const char *const FX_MOD[FX_NMOD] = {"DELAY", "REVERB", "CHORUS", "SLICER", "MASTER", "PUNCH"};
-static const char *const FX_MHEAD[FX_NMOD] = {"DLY", "REVERB", "CHORUS", "SLICER", "MASTER", "PUNCH"};   /* its first page */
-static const uint8_t FX_MN[FX_NMOD] = {3, 2, 1, 4, 1, 1};   /* its pages, one after another in PAGES */
+#define FX_NMOD 4u
+static const char *const FX_MOD[FX_NMOD] = {"DELAY", "REVERB", "CHORUS", "SLICER"};
+static const char *const FX_MHEAD[FX_NMOD] = {"DLY", "REVERB", "CHORUS", "SLICER"};   /* its first page */
+static const uint8_t FX_MN[FX_NMOD] = {3, 2, 1, 4};   /* its pages, one after another in PAGES */
 static int page_visible(uint32_t i);
 static int fx_on(void) { return !ui.home && !page_over && PAGES[ui.page].fam == FAM_FX; }
 static uint32_t fx_page(const char *title)

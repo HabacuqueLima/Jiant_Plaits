@@ -38,6 +38,12 @@ jobs:
             -c tests/euclid_test.c -o build/host/euclid_test.o
           c++ build/host/euclid_test.o build/host/plaits/*.o -o build/host/euclid_test -lm
           build/host/euclid_test
+      - name: FX chain test (native)
+        run: |
+          cc -O1 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/fxnav_test.c -o build/host/fxnav_test.o
+          c++ build/host/fxnav_test.o build/host/plaits/*.o -o build/host/fxnav_test -lm
+          build/host/fxnav_test
       - uses: mymindstorm/setup-emsdk@v14
         with:
           version: 6.0.11                # (the version the emulator is tested with)
