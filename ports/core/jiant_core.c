@@ -293,12 +293,8 @@ static uint32_t js_len(uint32_t id)
         memcpy(raw, &up_bank[id - 6u], sizeof up_bank[0]);
         return (uint32_t)sizeof up_bank[0];
     }
-    if (id == 9u) {
-        if (!upf_valid(&upf))
-            return 0;
-        memcpy(raw, &upf, sizeof upf);
-        return (uint32_t)sizeof upf;
-    }
+    if (id == 9u)                                        /* (the retired FM6 patches: none) */
+        return 0;
     return web_bk_len(id);
 }
 
