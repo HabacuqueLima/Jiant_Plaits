@@ -111,11 +111,12 @@ int main(int argc, char **argv)
     int ok;
 
     /* 1. the engine table */
-    check("PLAITS is offered, ANALOG (0) is not", eng_ok(ENGI_PLAITS) && !eng_ok(ENGI_ANALOG));
+    check("PLAITS, ANALOG and VOICE are offered, DIGITAL is not", eng_ok(ENGI_PLAITS) && eng_ok(ENGI_ANALOG) && eng_ok(ENGI_VOICE) && !eng_ok(ENGI_DIGITAL));
     check("DRUM is offered", eng_ok(ENGI_DRUM));
-    check("two engines shown: DRUM, PLAITS", NENG_SHOWN == 2 && ENGINE_ORDER[0] == ENGI_DRUM && ENGINE_ORDER[1] == ENGI_PLAITS);
+    check("four engines shown: DRUM, PLAITS, ANALOG, VOICE", NENG_SHOWN == 4 && ENGINE_ORDER[0] == ENGI_DRUM && ENGINE_ORDER[1] == ENGI_PLAITS &&
+          ENGINE_ORDER[2] == ENGI_ANALOG && ENGINE_ORDER[3] == ENGI_VOICE);
     for (ok = 1, k = 0; k < NENGINES; k++)
-        if (k != ENGI_DRUM && k != ENGI_PLAITS && (eng_ok(k) || eng_live(k) != ENGI_PLAITS))
+        if (k != ENGI_DRUM && k != ENGI_PLAITS && k != ENGI_ANALOG && k != ENGI_VOICE && (eng_ok(k) || eng_live(k) != ENGI_PLAITS))
             ok = 0;
     check("every retired engine number plays as PLAITS", ok);
     check("MODEL 16 / 18 / 20 are GRAIN, PART, MODAL",
