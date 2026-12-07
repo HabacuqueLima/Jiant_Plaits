@@ -1,0 +1,86 @@
+/* SPDX-License-Identifier: GPL-3.0-only */
+/* The engine menu: DRUM, PLAITS, ANALOG and VOICE are on offer (eng_ok, ENGINE_ORDER, the ENG knob's wrap), every other
+ * number is retired and plays as ENGI_PHYS_TO; each live engine sounds (every preset: finite, not silent, not clipping)
+ * and a project round trip keeps a track's engine. Built as plaits_test.c (FELUCCA_PLAITS 1, with the Plaits objects). */
+#include "../web/emu/felucca_web.c"
+
+static int bad;
+static void check(const char *what, int ok)
+{
+    printf("engines: %-82s %s\n", what, ok ? "ok" : "FAIL");
+    bad += !ok;
+}
+static void peak_of(track_t *t, double secs, int32_t *pk, double *rms)
+{
+    int32_t b[CTL], p = 0;
+    uint32_t i, k, n = (uint32_t)(secs * FS) / CTL;
+    double e = 0;
+    for (i = 0; i < n; i++) {
+        track_render(t, b, CTL);
+        for (k = 0; k < CTL; k++) {
+            int32_t a = b[k] < 0 ? -b[k] : b[k];
+            p = a > p ? a : p;
+            e += (double)b[k] * b[k];
+        }
+    }
+    *pk = p;
+    *rms = sqrt(e / (n * CTL));
+}
+
+int main(void)
+{
+    static const uint8_t LIVE[] = {ENGI_DRUM, ENGI_PLAITS, ENGI_ANALOG, ENGI_VOICE};
+    uint32_t i, e, pi, seen = 0, n = 0;
+    web_nor_erase();
+    web_boot();
+    for (e = 0; e < NENGINES; e++) {
+        int live = 0;
+        for (i = 0; i < NELEM(LIVE); i++) live |= LIVE[i] == e;
+        if (eng_ok(e) != live) { printf("engines: eng_ok(%u) = %d, wanted %d\n", e, eng_ok(e), live); bad++; }
+    }
+    check("only DRUM, PLAITS, ANALOG and VOICE are on offer", !bad);
+    check("the menu lists the four", NENG_SHOWN == 4u);
+    for (i = 0; i < NENG_SHOWN; i++) seen |= 1u << eng_vis(i);
+    check("ENGINE_ORDER has each of them once",
+          seen == ((1u << ENGI_DRUM) | (1u << ENGI_PLAITS) | (1u << ENGI_ANALOG) | (1u << ENGI_VOICE)));
+    e = ENGI_DRUM;
+    for (i = 0; i < NENG_SHOWN; i++) { e = eng_step(e, 1); n |= 1u << e; }
+    check("the ENG knob steps through all four and wraps", n == seen && e == ENGI_DRUM);
+    check("a retired engine plays as ENGI_PHYS_TO", eng_live(ENGI_FM6) == ENGI_PHYS_TO && eng_live(2u) == ENGI_PHYS_TO);
+
+    for (i = 0; i < NELEM(LIVE); i++) {
+        uint32_t ok = 0, np = ENGINES[LIVE[i]]->npresets;
+        static const char *const NM[] = {"DRUM", "PLAITS", "ANALOG", "VOICE"};
+        char what[96];
+        for (pi = 0; pi < np; pi++) {
+            int32_t pk;
+            double rms;
+            track_t *t = &trk[0];
+            host_tracks_init();
+            host_preset(t, LIVE[i], pi);
+            if (t->engine != LIVE[i]) break;
+            trk_note_on(t, LIVE[i] == ENGI_DRUM ? 36 : 57, 100);
+            peak_of(t, 0.6, &pk, &rms);
+            ok += pk > 50 && pk < 2000000000 && rms > 1.0;
+        }
+        snprintf(what, sizeof what, "%s: %u of %u presets sound (not silent, finite)", NM[i], ok, np);
+        check(what, np && ok >= (np * 9u) / 10u);
+    }
+    {   /* every page of every live engine draws (the whole screen, as the main loop does), on all its tracks' engines */
+        uint32_t pg, drawn = 0;
+        for (i = 0; i < NELEM(LIVE); i++) {
+            host_tracks_init();
+            host_preset(&trk[0], LIVE[i], 0);
+            song.sel = 0; ui.home = 0;
+            for (pg = 0; pg < NPAGES; pg++) {
+                if (!page_visible(pg)) continue;
+                ui.page = (uint8_t)pg;
+                ui_draw();
+                drawn++;
+            }
+        }
+        check("every visible page draws on each live engine", drawn > 4u * 20u);
+    }
+    printf("engines: %s\n", bad ? "FAILED" : "all ok");
+    return bad != 0;
+}

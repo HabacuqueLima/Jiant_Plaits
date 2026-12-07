@@ -49,13 +49,13 @@ static const engine_t ENG_GONE = {
 
 /* the editor protocol, user presets and projects store these indices: append, never reorder */
 static const engine_t *const ENGINES[NENGINES] = {
-    &ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE,              /* 0..3: ANALOG DIGITAL PHASE LOFI (retired) */
+    &ENG_ANALOG, &ENG_GONE, &ENG_GONE, &ENG_GONE,            /* 0 ANALOG; 1..3: DIGITAL PHASE LOFI (retired) */
 #if FELUCCA_HOST_POWER
     &ENG_SAMPLE,                 /* 4 (ports/ only) */
 #else
     &ENG_GONE,                   /* 4: SAMPLE (retired) */
 #endif
-    &ENG_GONE, &ENG_GONE, &ENG_GONE,                         /* 5..7: VOICE TRIO WHEEL (retired) */
+    &ENG_FORMANT, &ENG_GONE, &ENG_GONE,                      /* 5 VOICE (ENGI_VOICE); 6..7: TRIO WHEEL (retired) */
 #if FELUCCA_HOST_POWER
     &ENG_GRAIN,                  /* 8 (ports/ only) */
 #else
@@ -120,6 +120,8 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
 #if FELUCCA_PLAITS
     ENGI_PLAITS,                 /* PLAITS */
 #endif
+    ENGI_ANALOG,                 /* ANALOG (the filter and oscillators) */
+    ENGI_VOICE,                  /* VOICE (formants: words, singing) */
 #if FELUCCA_HOST_POWER
     ENGI_SAMPLE, ENGI_GRAIN,     /* (ports/) the big CPUs' sample engines, as before */
 #endif
