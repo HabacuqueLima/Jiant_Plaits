@@ -313,10 +313,10 @@ static const grecipe_t RECIPE[SR_N] = {
     [SR_FMBASS]   = {{EG_FM, EG_PH, EG_LO}, {"FM BASS", "HARD BASS", "FB BASS"}, {0, 2}, {45, 70}, {40, 90}, {18, 35}, 0, {50, 80}, {10, 30}, {10, 30}, {0, 0}, {0, 0}, {0, 15}, {0, 0}, 0, V_LEGATO},
     [SR_ROCKBASS] = {{EG_A, EG_A, EG_PH}, {"SQR BASS", "REED BASS", "FAT BASS"}, {0, 3}, {50, 75}, {70, 110}, {20, 40}, 0, {50, 76}, {10, 30}, {10, 25}, {0, 0}, {0, 0}, {15, 40}, {0, 0}, 0, V_LEGATO},
     [SR_HOOK]     = {{EG_A, EG_A, EG_PH}, {"SQR BASS", "SYN BASS", "FAT BASS"}, {0, 2}, {60, 85}, {90, 115}, {30, 50}, 0, {60, 86}, {10, 24}, {5, 15}, {0, 0}, {0, 0}, {5, 20}, {35, 65}, 0, V_LEGATO},
-    [SR_WOW]      = {{EG_VO, EG_A, EG_PH}, {"WOW BASS", "TALK BOX", "GROWL"}, {0, 2}, {60, 75}, {60, 80}, {25, 35}, 0, {70, 100}, {10, 30}, {10, 30}, {0, 0}, {0, 0}, {10, 20}, {0, 0}, 0, V_LEGATO},
+    [SR_WOW]      = {{EG_A, EG_A, EG_PH}, {"WOW BASS", "TALK BOX", "GROWL"}, {0, 2}, {60, 75}, {60, 80}, {25, 35}, 0, {70, 100}, {10, 30}, {10, 30}, {0, 0}, {0, 0}, {10, 20}, {0, 0}, 0, V_LEGATO},
     [SR_PAD]      = {{EG_A, EG_FM, EG_PH}, {"JUNO PAD", "GLASS PAD", "SOFT PAD"}, {55, 100}, {80, 100}, {100, 120}, {80, 115}, 0, {44, 68}, {10, 25}, {5, 20}, {8, 20}, {4, 16}, {0, 0}, {25, 60}, 0, V_POLY},
     [SR_STRINGS]  = {{EG_A, EG_PH, EG_FM}, {"STRINGS", "FM STRINGS", "VOX PAD"}, {40, 80}, {80, 100}, {105, 125}, {70, 100}, 0, {50, 76}, {8, 20}, {0, 12}, {6, 16}, {4, 14}, {0, 0}, {40, 70}, 0, V_POLY},
-    [SR_CHOIR]    = {{EG_VO, EG_VO, EG_FM}, {"CHOIR", "OOH PAD", "CHANT"}, {60, 100}, {90, 100}, {105, 120}, {85, 115}, 0, {60, 90}, {0, 10}, {0, 8}, {6, 12}, {3, 10}, {0, 0}, {50, 80}, 0, V_POLY},
+    [SR_CHOIR]    = {{EG_A, EG_A, EG_FM}, {"CHOIR", "OOH PAD", "CHANT"}, {60, 100}, {90, 100}, {105, 120}, {85, 115}, 0, {60, 90}, {0, 10}, {0, 8}, {6, 12}, {3, 10}, {0, 0}, {50, 80}, 0, V_POLY},
     [SR_ORGAN]    = {{EG_WH, EG_WH, EG_PH}, {"DUB ORGAN", "JAZZ PERC", "SOFT KEYS"}, {0, 2}, {64, 64}, {127, 127}, {25, 45}, 0, {60, 90}, {0, 10}, {0, 0}, {0, 0}, {0, 0}, {0, 15}, {0, 20}, 0, V_POLY},
     [SR_EP]       = {{EG_FM, EG_PH, EG_FM}, {"TINE EP", "DX KEYS", "CZ PIANO"}, {0, 2}, {70, 90}, {20, 50}, {50, 75}, 0, {60, 90}, {0, 15}, {5, 20}, {0, 0}, {0, 0}, {0, 0}, {10, 30}, 0, V_POLY},
     [SR_STAB]     = {{EG_A, EG_PH, EG_FM}, {"DUB STAB", "DIGI STAB", "BRASS"}, {0, 6}, {55, 72}, {30, 70}, {25, 45}, 0, {50, 78}, {15, 40}, {15, 40}, {0, 0}, {0, 0}, {0, 15}, {15, 40}, 0, V_POLY},
@@ -324,12 +324,12 @@ static const grecipe_t RECIPE[SR_N] = {
     [SR_PLUCK]    = {{EG_A, EG_FM, EG_PH}, {"ARP PLUCK", "FM PLUCK", "PLUCK"}, {0, 3}, {40, 66}, {0, 20}, {35, 60}, 0, {58, 86}, {20, 50}, {30, 55}, {0, 0}, {0, 0}, {0, 0}, {0, 20}, 0, V_POLY},
     [SR_BELL]     = {{EG_FM, EG_PH, EG_A}, {"SOFT BELL", "ICE BELL", "BELL"}, {0, 2}, {80, 100}, {0, 10}, {70, 100}, 0, {70, 100}, {0, 20}, {0, 10}, {0, 0}, {0, 0}, {0, 0}, {0, 20}, 0, V_POLY},
     [SR_LEAD]     = {{EG_A, EG_PH, EG_FM}, {"MOOG LEAD", "PD LEAD", "SAW LEAD"}, {2, 20}, {50, 85}, {30, 90}, {30, 70}, 0, {56, 84}, {15, 40}, {15, 40}, {0, 14}, {6, 24}, {0, 25}, {0, 30}, 15, V_LEGATO},
-    [SR_VOXLEAD]  = {{EG_VO, EG_A, EG_FM}, {"VOX LEAD", "TALK BOX", "MOOG LEAD"}, {4, 20}, {55, 85}, {40, 95}, {35, 70}, 0, {60, 90}, {10, 30}, {10, 25}, {0, 10}, {6, 20}, {0, 10}, {10, 35}, 20, V_LEGATO},
+    [SR_VOXLEAD]  = {{EG_A, EG_A, EG_FM}, {"VOX LEAD", "TALK BOX", "MOOG LEAD"}, {4, 20}, {55, 85}, {40, 95}, {35, 70}, 0, {60, 90}, {10, 30}, {10, 25}, {0, 10}, {6, 20}, {0, 10}, {10, 35}, 20, V_LEGATO},
     [SR_CHIP]     = {{EG_LO, EG_LO, EG_PH}, {"GB ARP", "PULSE LD", "SAW CHIP"}, {0, 4}, {45, 75}, {25, 80}, {20, 50}, 0, {70, 110}, {10, 30}, {10, 30}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, 0, V_LEGATO},
     [SR_KEYS]     = {{EG_A, EG_FM, EG_PH}, {"GLASS KEYS", "RING KEYS", "SOFT KEYS"}, {0, 4}, {65, 85}, {20, 50}, {45, 70}, 0, {60, 90}, {5, 20}, {5, 20}, {0, 0}, {0, 0}, {0, 0}, {10, 30}, 0, V_POLY},
     [SR_DRONE]    = {{EG_A, EG_FM, EG_PH}, {"DARK PAD", "CELLO", "WIND"}, {90, 120}, {90, 100}, {120, 127}, {100, 125}, 0, {36, 60}, {15, 35}, {0, 10}, {10, 24}, {2, 8}, {0, 0}, {30, 60}, 0, V_POLY},
     [SR_NOISE]    = {{EG_NO, EG_NO, EG_LO}, {"SEA", "TAPE AIR", "HISS PAD"}, {80, 120}, {90, 100}, {110, 127}, {80, 120}, 255, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, {0, 0}, 0, V_POLY},
-    [SR_TEXTURE]  = {{EG_NO, EG_LO, EG_VO}, {"HISS PAD", "CRACKLE", "FLOAT PAD"}, {70, 110}, {90, 100}, {110, 127}, {90, 120}, 2, {40, 70}, {20, 50}, {0, 10}, {10, 30}, {2, 10}, {0, 0}, {20, 50}, 0, V_POLY},
+    [SR_TEXTURE]  = {{EG_NO, EG_LO, EG_A}, {"HISS PAD", "CRACKLE", "FLOAT PAD"}, {70, 110}, {90, 100}, {110, 127}, {90, 120}, 2, {40, 70}, {20, 50}, {0, 10}, {10, 30}, {2, 10}, {0, 0}, {20, 50}, 0, V_POLY},
     [SR_HOOVER]   = {{EG_A, EG_A, EG_PH}, {"HOOVER", "RAVE", "PWM STR"}, {4, 12}, {60, 90}, {60, 110}, {35, 60}, 0, {60, 90}, {10, 25}, {10, 30}, {0, 0}, {0, 0}, {15, 35}, {40, 60}, 0, V_POLY},
     [SR_WALL]     = {{EG_A, EG_A, EG_PH}, {"DARK PAD", "JUNO PAD", "STRINGS"}, {30, 60}, {90, 100}, {110, 127}, {80, 110}, 0, {50, 70}, {0, 10}, {0, 10}, {6, 14}, {3, 9}, {30, 55}, {40, 70}, 0, V_POLY},
     [SR_GTR]      = {{EG_PH, EG_A, EG_FM}, {"HARP", "DIGI STAB", "PLUCK"}, {2, 10}, {70, 90}, {60, 100}, {50, 80}, 2, {56, 80}, {15, 35}, {5, 20}, {0, 0}, {0, 0}, {5, 25}, {20, 40}, 0, V_POLY},
@@ -604,7 +604,7 @@ static const uint8_t GX_LEADS[8] = {SR_LEAD, SR_VOXLEAD, SR_CHIP, SR_HOOVER, SR_
 static const uint8_t GX_TEX[8] = {SR_NOISE, SR_TEXTURE, SR_DRONE, SR_CHOIR, SR_PAD, SR_ORGAN, SR_BELL, SR_STRINGS};
 /* any engine on any role (the weights a role, RL_BASS .. RL_TEX; NOISE never a bass, a lead or an arp: unpitched) */
 #define GX_NENG 8u
-static const uint8_t GX_ENG[GX_NENG] = {EG_A, EG_FM, EG_PH, EG_LO, EG_VO, EG_WH, EG_NO, ENGI_ANIMAL};
+static const uint8_t GX_ENG[GX_NENG] = {EG_A, EG_FM, EG_PH, EG_LO, EG_A, EG_WH, EG_NO, ENGI_ANIMAL};
 static const uint8_t GX_ENG_W[RL_N][GX_NENG] = {
     {0},
     {20, 14, 14, 12, 8, 8, 0, 2},                       /* bass (0.9.13: ANIMAL a quarter as often) */

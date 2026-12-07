@@ -10,7 +10,6 @@ enum { RL_DRUM, RL_BASS, RL_PAD, RL_LEAD, RL_ARP, RL_TEX, RL_N };
 #define EG_A 0u                                         /* ANALOG */
 #define EG_PH 2u                                        /* PHASE */
 #define EG_LO 3u                                        /* LOFI */
-#define EG_VO 5u                                        /* VOICE */
 #define EG_NO 11u                                       /* NOISE */
 #define EG_FM ENGI_FM6
 #define SC_MAJ 1u

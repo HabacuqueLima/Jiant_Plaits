@@ -141,7 +141,6 @@ static void felucca_init(void)
         chain_defaults(&chain_config);
     for (i = 0; i < G_COUNT; i++)
         song.g[i] = GP[i].def;
-    sing_init();                              /* (0.9.0) VOICE's English generator words, resolved once (sing.c) */
     load_depth++;                             /* (the power-on loads: one outer load) */
     power_on_parts();                         /* (0.9.9: ui.c, TRK_DEF's sounds; the tests run it too) */
     load_depth--;

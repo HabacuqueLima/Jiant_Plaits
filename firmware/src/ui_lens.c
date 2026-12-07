@@ -46,7 +46,7 @@ static const nv_t CE_HOME[] = {NV(0, "ECO", 0, 0), NV(0, "MACROS", 0, 0), NV(0, 
 static const ng_t CG_HOME[] = {{"ECO", 0}, {"BEING", 0}, {"GEN", 0}};
 static const nv_t CE_SYN[] = {NV("EDIT 1", 0, 0, 0), NV("EDIT 2", 0, 0, 0), NV("FILTER", 0, 1, 1), NV("MORPH", 0, 1, 1),
                               NV("RETRIG", 0, 1, 1), NV("ROTOR", 0, 1, 1), NV("VOICE", 0, 1, 1), NV("VOICE 2", 0, 1, 1),
-                              NV("WORDS", 0, 1, 1), NV("FOCUS", 0, 2, 2),
+                              NV("FOCUS", 0, 2, 2),
 #if FELUCCA_HOST_POWER
                               NV("TRIG", 0, 3, 1), NV("REC", 0, 3, 1), NV("TRAVEL", 0, 3, 1), NV("SOURCE", 0, 3, 1),
                               NV("PITCH", 0, 3, 1),   /* (ports/) SAMPLE's, GRAIN's (ui.c page_visible) */

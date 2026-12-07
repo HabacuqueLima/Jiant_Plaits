@@ -29,13 +29,13 @@
 #endif
 /* (PLAITS) FELUCCA_PLAITS 1: the PLAITS engine (eng_plaits.c: Plaits' 24 models; ~23 KB of state a voice, so host-only for
  * now: the browser emulator and the host tests). 0 (the FM-1): its engine number is reserved, never offered. JIANT keeps
- * DRUM, PLAITS, ANALOG and VOICE (FORMANT): every other engine is retired (eng_gone) */
+ * DRUM, PLAITS and ANALOG: every other engine is retired (eng_gone) */
 #ifndef FELUCCA_PLAITS
 #define FELUCCA_PLAITS 0
 #endif
 #define NENGINES 16              /* the stores' engine numbers 0..15 (engines.c ENGINES[], append-only; 15 PLAITS) */
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
-#define NENG_SHOWN (3 + !!FELUCCA_PLAITS + 2 * !!FELUCCA_HOST_POWER)   /* DRUM, PLAITS when built, ANALOG, VOICE, (ports/) SAMPLE GRAIN */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+#define NENG_SHOWN (2 + !!FELUCCA_PLAITS + 2 * !!FELUCCA_HOST_POWER)   /* DRUM, PLAITS when built, ANALOG, (ports/) SAMPLE GRAIN */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER (PHYS 9, and in
                                                 * JIANT SAMPLE 4, GRAIN 8, SLICE 13: retired) */
 /* (JIANT 0.6.71) the second core (hal/fm1_multicore.h; fx.c mix_block hands it some synth tracks). MC_CPU(): the core
@@ -223,7 +223,7 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
 #define ENGI_ANIMAL 14u          /* (JIANT 0.8.3) eng_animal.c */
 #define ENGI_PHASE 2u            /* (0.9.9: named for the power-on parts and the display order, engines.c) */
 #define ENGI_LOFI 3u
-#define ENGI_VOICE 5u            /* eng_formant.c ENG_FORMANT */
+#define ENGI_VOICE 5u            /* (retired: eng_formant.c is gone; the number stays reserved) */
 #define ENGI_WHEEL 7u
 #define ENGI_NOISE 11u
 #define ENGI_FM6 12u             /* (retired: eng_fm6.c is gone; the number stays reserved, its sounds load as ENGI_PHYS_TO) */
@@ -236,8 +236,8 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
  * set as DRUM first: drum_from_perc) */
 static inline int eng_gone(uint32_t e)
 {
-    return e != ENGI_DRUM && e != ENGI_ANALOG && e != ENGI_VOICE && !(FELUCCA_PLAITS && e == ENGI_PLAITS) &&
-           !(FELUCCA_HOST_POWER && (e == ENGI_SAMPLE || e == ENGI_GRAIN));   /* DRUM, ANALOG, VOICE, PLAITS remain (ports/: SAMPLE GRAIN too) */
+    return e != ENGI_DRUM && e != ENGI_ANALOG && !(FELUCCA_PLAITS && e == ENGI_PLAITS) &&
+           !(FELUCCA_HOST_POWER && (e == ENGI_SAMPLE || e == ENGI_GRAIN));   /* DRUM, ANALOG, PLAITS remain (ports/: SAMPLE GRAIN too) */
 }
 /* (JIANT 0.4) a sound stored before 0.4 -> today's E values, in place: LOFI (3) {.., SWP, VIB, ARP, TONE} -> {.., CUT
  * (its TONE), VIB, BEND 0, MASK 0}; ANALOG (0) KTR -> INT 0 (the key tracking fixed at its old default). Projects

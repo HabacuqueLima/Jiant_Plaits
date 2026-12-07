@@ -23,9 +23,9 @@
  * (JIANT 0.8.5) LYRIC: EDIT > WORDS, OCT+ (a VOICE track): the track's lyric (sing.c lyr_txt), the same keys, at most
  * 63 characters, the field a window of 12 that follows the cursor; KNOB 3 the dice (a phrase of the language's words
  * in place of the text, another each turn); OCT+ sets it (playing too: it is no flash write), OCT- cancels. */
-enum { NK_NONE, NK_USER_SAVE, NK_USER_RENAME, NK_PROJ_SAVE, NK_PROJ_RENAME, NK_LYRIC };
+enum { NK_NONE, NK_USER_SAVE, NK_USER_RENAME, NK_PROJ_SAVE, NK_PROJ_RENAME };
 #define NM_LEN 12u
-#define NM_MAX (LYR_LEN - 1u)                          /* the buffer: a lyric's length */
+#define NM_MAX NM_LEN                                  /* the buffer */
 #define NM_TAP_MS 800u                                 /* multi-tap: the next letter within this */
 #define NM_REP_MS 450u                                 /* a held arrow / DELETE repeats after this, */
 #define NM_RATE_MS 90u                                 /* .. every this */
@@ -50,7 +50,7 @@ static struct {
 } nm __attribute__((section(".pool")));                /* (zero-initialised; main loop only: off the audio code's .bss) */
 
 static int name_on(void) { return nm.kind != NK_NONE; }
-static uint32_t nm_len_max(void) { return nm.kind == NK_LYRIC ? NM_MAX : NM_LEN; }
+static uint32_t nm_len_max(void) { return NM_LEN; }
 static void name_close(void)
 {
     if (nm.kind)
@@ -87,13 +87,6 @@ static void name_open(uint32_t kind, uint32_t slot)
     nm.slot = (uint8_t)slot;
     nm.num = nm.key = nm.rep = 0;
     b[0] = 0;
-    if (kind == NK_LYRIC) {                            /* (0.8.5) the track's lyric */
-        str_cpy(nm.ph, "TYPE A LYRIC", sizeof nm.ph);
-        str_cpy(nm.s, lyr_get(slot), sizeof nm.s);
-        nm.len = nm.cur = (uint8_t)str_len(nm.s);
-        ui.force = 1;
-        return;
-    }
     if (kind == NK_USER_SAVE || kind == NK_USER_RENAME) {
         uint32_t e = kind == NK_USER_RENAME ? up_engine(slot) : TSEL->eng_req;
         up_auto_name(nm.ph, e, slot);
@@ -140,7 +133,7 @@ static int nm_insert(char c)                           /* at the cursor (it stay
 {
     uint32_t i;
     if (nm.len >= nm_len_max()) {
-        ui_message(nm.kind == NK_LYRIC ? "LYRIC FULL" : "NAME FULL");
+        ui_message("NAME FULL");
         return 0;
     }
     for (i = nm.len; i > nm.cur; i--)
@@ -205,13 +198,6 @@ static void nm_knob(uint32_t k, int32_t s)             /* KNOB 1 the cursor, KNO
 {
     int32_t i, n = (int32_t)sizeof NM_SET - 1;
     nm_commit();
-    if (k == 2u) {                                     /* (LYRIC) KNOB 3: the dice */
-        nm.dice = (uint8_t)(nm.dice + (s > 0 ? 1 : -1));
-        lyr_dice(&trk[nm.slot % NTRK], (uint32_t)clamp(trk[nm.slot % NTRK].p[P_VLANG], 0, LG_N - 1), nm.dice, nm.s,
-                 sizeof nm.s);
-        nm.len = nm.cur = (uint8_t)str_len(nm.s);
-        return;
-    }
     if (k == 0u) {
         nm.cur = (uint8_t)clamp((int32_t)nm.cur + s, 0, nm.len);
         return;
@@ -236,12 +222,6 @@ static void name_ok(void)
         a++;
     for (z -= a, b[z] = 0; z--;)
         b[z] = nm.s[a + z];
-    if (nm.kind == NK_LYRIC) {                         /* (0.8.5) RAM only: playing too */
-        lyr_set(nm.slot, b);
-        ui_message(b[0] ? "LYRIC SET" : "LYRIC CLEARED");
-        name_close();
-        return;
-    }
     if (transport_busy()) {
         ui_message("STOP TO SAVE");
         return;
@@ -290,7 +270,7 @@ static void name_input(uint32_t notes, uint32_t oct)
         nm_do(nm_black(nm.rep - 1u));
         nm.rep_t = fm1_ms + NM_RATE_MS;
     }
-    for (k = 0; k < (nm.kind == NK_LYRIC ? 3u : 2u); k++)
+    for (k = 0; k < 2u; k++)
         if ((s = panel_enc(EN_K1 + k)) != 0)
             nm_knob(k, s);
     enc_drop();                                        /* the other knobs do nothing here */
@@ -322,11 +302,7 @@ static uint32_t name_leds(void)
 static void nm_title(char *b)
 {
     str_cpy(b, nm.kind == NK_USER_SAVE || nm.kind == NK_PROJ_SAVE ? "SAVE " : "NAME ", 8);
-    if (nm.kind == NK_LYRIC) {                         /* "LYRIC T1" */
-        str_cpy(b, "LYRIC T", 8);
-        b[7] = (char)('1' + nm.slot % NTRK);
-        b[8] = 0;
-    } else if (nm.kind <= NK_USER_RENAME)
+    if (nm.kind <= NK_USER_RENAME)
         up_slot_label(b + 5, nm.slot);
     else
         str_cpy(b + 5, nm.ph, 12);                     /* "PROJECT A" */
@@ -353,10 +329,8 @@ static void nm_draw_field(void)
     c[0] = nm.cur < nm.len ? nm.s[nm.cur] : ' ';
     nm_card(1, "CHAR", c[0] == ' ' ? "_" : c, T_TEXT);
     fmt_int(b, nm.len);
-    if (nm.kind == NK_LYRIC)                           /* (0.8.5) a lyric: of 63 */
-        str_cpy(b + str_len(b), "/63", 4);
     nm_card(2, "LEN", b, nm.len >= nm_len_max() ? T_ACCENT : T_TEXT);
-    nm_card(3, "OCT +", nm.kind == NK_LYRIC ? "SET" : nm.kind == NK_USER_SAVE || nm.kind == NK_PROJ_SAVE ? "SAVE" : "WRITE",
+    nm_card(3, "OCT +", nm.kind == NK_USER_SAVE || nm.kind == NK_PROJ_SAVE ? "SAVE" : "WRITE",
             T_ACCENT);                                 /* (WRITE: the new name; SET: the lyric) */
 }
 static void nm_draw_panel(void)
@@ -430,8 +404,7 @@ static void nm_draw_panel(void)
 static void nm_draw_foot(void)
 {
     cv_begin(240, LZ_FOOT_H, T_BG);
-    cv_text(6, CRUMB_Y, &AF_X, nm.kind == NK_LYRIC ? "LENTE \xB7 LYRIC \xB7 K3 DICE \xB7 OCT- CANCEL" :   /* (0.8.5: playing too) */
-            transport_busy() ? "LENTE \xB7 NAME \xB7 STOP TO SAVE" : "LENTE \xB7 NAME \xB7 OCT- CANCEL", T_DIM);
+    cv_text(6, CRUMB_Y, &AF_X, transport_busy() ? "LENTE \xB7 NAME \xB7 STOP TO SAVE" : "LENTE \xB7 NAME \xB7 OCT- CANCEL", T_DIM);
     cv_blit(0, LZ_FOOT_Y);
 }
 static void name_draw(void)

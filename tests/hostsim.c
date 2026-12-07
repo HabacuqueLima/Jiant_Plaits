@@ -80,8 +80,6 @@ static void host_tracks_init(void)                /* as felucca_init: defaults, 
             trk[k].step[i].time = ST_REST;
     }
     song.master_q12 = 4096;
-    if (!lyb_ok)
-        sing_init();                             /* (0.9.0: as felucca_init, VOICE's English generator words) */
     trk_live = NTRK;                             /* (the tests play all six: TRACKS 6) */
 }
 
@@ -102,10 +100,6 @@ static void host_preset_values(track_t *t, uint32_t e, uint32_t pi, const preset
     t->p[P_REL] = p->env[3];
     t->p[P_ED_FLT] = p->fenv;
     t->p[P_VOICE] = PR_MONO(p) ? V_LEGATO : V_POLY;
-    if (ENGINES[e] == &ENG_FORMANT) {             /* (0.8.5) VOICE's words: LANG, LYRIC (ui.c apply_preset_to) */
-        t->p[P_VLANG] = (int16_t)(p->xp & 3u);
-        t->p[P_VLYR] = (int16_t)(p->xp >> 2);
-    }
     for (i = 0; i < 4u; i++)
         t->p[P_DIST + i] = (int16_t)(p->fx[i] ? p->fx[i] - 1 : FX_DEF[i]);
 }

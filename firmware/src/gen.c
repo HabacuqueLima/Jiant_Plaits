@@ -1892,18 +1892,16 @@ static int8_t gx_engine(uint32_t r)
     for (tries = 0; tries < 8u; tries++) {
         e = GX_ENG[gpickw(GX_ENG_W[r % RL_N], GX_NENG)];
         uint32_t two = 1u + (gx.w > 60u);                /* (0.9.13: ANIMAL, VOICE once each under COMPLEX 61) */
-        if (!(e == ENGI_FM6 && gs.fm6 >= 2u) && !(e == ENGI_ANIMAL && gx.nan >= two) && !(e == EG_VO && gx.nvo >= two)) break;
+        if (!(e == ENGI_FM6 && gs.fm6 >= 2u) && !(e == ENGI_ANIMAL && gx.nan >= two)) break;
         e = EG_A;
     }
     gx.nan += e == ENGI_ANIMAL;
-    gx.nvo += e == EG_VO;
     return (int8_t)e;
 }
 /* the sound past its recipe: a VOICE singing words (any language, a dice's phrase or scat), a distortion's type, a
  * wide glide, a vibrato, detune */
 static void gx_sound(track_t *t, uint32_t r)
 {
-    if (t->eng_req == EG_VO && gch(70)) { t->p[P_VLANG] = (int16_t)grr(1, LG_N - 1); t->p[P_VLYR] = (int16_t)grr(1, LYR_N - 1); }
     if (t->p[P_DIST] && gch(50)) t->p[P_DTYPE] = (int16_t)grr(0, 5);
     if ((r == RL_LEAD || r == RL_BASS) && gch(30)) t->p[P_GLIDE] = (int16_t)grr(20, 70);
     if ((r == RL_LEAD || r == RL_PAD) && t->p[P_SUS] >= 60 && !t->p[P_LD_PIT] && gch(10)) {   /* (0.9.13: a soft vibrato,
@@ -2042,7 +2040,7 @@ static uint32_t gc_cost(int steps)                      /* steps 0: before the p
                                                          * release, its patch's R4: ~2..4 s) */
                             GC_DIVQ[(uint32_t)t->p[P_SDIV] % 6u] / 100u;
             f = (on * (g100 + tail) + tie * 100u) / len;
-            cap = t->p[P_VOICE] == V_MONO || t->p[P_VOICE] == V_LEGATO ? 100u : e == ENGI_FM6 || e == EG_VO ? 400u : 800u;
+            cap = t->p[P_VOICE] == V_MONO || t->p[P_VOICE] == V_LEGATO ? 100u : e == ENGI_FM6 ? 400u : 800u;
             v = cap == 100u ? f : ns * f / on;
             if (v > cap) v = cap;
         }
@@ -2066,7 +2064,7 @@ static void gx_fit_sounds(void)
                 (best == NTRK || GC_ENG[trk[k].eng_req % NENGINES] > GC_ENG[trk[best].eng_req % NENGINES])) best = k;
         if (best == NTRK) break;
         r = gs.role[best]; e = trk[best].eng_req;
-        gs.fm6 -= e == ENGI_FM6; gx.nan -= e == ENGI_ANIMAL; gx.nvo -= e == EG_VO;
+        gs.fm6 -= e == ENGI_FM6; gx.nan -= e == ENGI_ANIMAL;
         gx.eng = (int8_t)(gch(50) ? EG_LO : EG_A);
         gen_sound(&trk[best], r, gsnd(r));
         gx.eng = -1;

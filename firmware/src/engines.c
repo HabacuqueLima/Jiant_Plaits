@@ -11,7 +11,6 @@
  * sources stay in the build for now: the filters, tables and migrations the rest of the code uses live in them. They
  * are taken out file by file, as that code stops needing them */
 #include "eng_analog.c"
-#include "eng_formant.c"
 #include "eng_drum.c"           /* DRUM: the 8-lane DRUM-X kit (drumx_voice.c) */
 #if FELUCCA_HOST_POWER
 static void voice_kill(voice_t *v);   /* (voice.c) */
@@ -55,7 +54,7 @@ static const engine_t *const ENGINES[NENGINES] = {
 #else
     &ENG_GONE,                   /* 4: SAMPLE (retired) */
 #endif
-    &ENG_FORMANT, &ENG_GONE, &ENG_GONE,                      /* 5 VOICE (ENGI_VOICE); 6..7: TRIO WHEEL (retired) */
+    &ENG_GONE, &ENG_GONE, &ENG_GONE,                         /* 5..7: VOICE TRIO WHEEL (retired) */
 #if FELUCCA_HOST_POWER
     &ENG_GRAIN,                  /* 8 (ports/ only) */
 #else
@@ -121,7 +120,6 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
     ENGI_PLAITS,                 /* PLAITS */
 #endif
     ENGI_ANALOG,                 /* ANALOG (the filter and oscillators) */
-    ENGI_VOICE,                  /* VOICE (formants: words, singing) */
 #if FELUCCA_HOST_POWER
     ENGI_SAMPLE, ENGI_GRAIN,     /* (ports/) the big CPUs' sample engines, as before */
 #endif
@@ -198,9 +196,9 @@ static const struct {
  * power_sound_of: no DIST CHOR DLY REV send, the effects are the player's to add) */
 #define TRK_ENG (FELUCCA_PLAITS ? ENGI_PLAITS : ENGI_DRUM)
 static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {TRK_ENG, 2, 0}, {TRK_ENG, 8, 0},
-                                          {TRK_ENG, 0, 0}, {ENGI_ANALOG, 0, 0}, {ENGI_VOICE, 0, 0}};
+                                          {TRK_ENG, 0, 0}, {ENGI_ANALOG, 0, 0}, {TRK_ENG, 4, 0}};
 /* (PLAITS) T1 DRUM-X's kit, T2 PLAITS MODAL BELL, T3 PLAITS FM KEYS, T4 PLAITS GRAIN CLOUD, T5 ANALOG's first preset,
- * T6 VOICE's first (the DRUM kit on T2..T4 when PLAITS is not built) */
+ * T6 PLAITS PARTICLES (the DRUM kit on T2..T4 and T6 when PLAITS is not built) */
 /* DRUM-X (DRUM's first, the factory kit), SINGER EN, CMOS BIRD, BYTEBEAT, FAT BASS, TINE EP */
 /* the parts at power-on through 0.9.8 (the same columns): what an old project's tracks it had no room for load as
  * (project.c proj_new_tracks, PROJ_DEF_SOUND: format 1's tracks 2..4, a 4-track format's T5 / T6): never change it.
