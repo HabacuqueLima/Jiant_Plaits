@@ -81,6 +81,23 @@ int main(void)
         }
         check("every visible page draws on each live engine", drawn > 4u * 20u);
     }
+    {   /* the power-on: DRUM, PLAITS MODAL, FM, GRAIN, ANALOG, VOICE, each sounding */
+        static const char *const NM[] = {"DRUM", "MODAL BELL", "FM KEYS", "GRAIN CLOUD", "ANALOG", "VOICE"};
+        uint32_t k, sound = 0, eng = 0;
+        power_on_parts();
+        for (k = 0; k < NPART && k < NTRK; k++) {
+            int32_t pk;
+            double rms;
+            track_t *t = &trk[k];
+            eng += trk_eng(t) == TRK_DEF[k][0];
+            trk_note_on(t, k == 0u ? 36 : 60, 100);
+            peak_of(t, 0.6, &pk, &rms);
+            sound += pk > 50 && rms > 1.0;
+            if (!(pk > 50 && rms > 1.0)) printf("engines:   power-on part %u (%s) is silent\n", k + 1u, NM[k]);
+        }
+        check("the power-on parts have the engines of TRK_DEF", eng == NPART && NPART == 6u);
+        check("and each of the six sounds", sound == NPART);
+    }
     printf("engines: %s\n", bad ? "FAILED" : "all ok");
     return bad != 0;
 }

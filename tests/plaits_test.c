@@ -121,8 +121,11 @@ int main(int argc, char **argv)
     check("every retired engine number plays as PLAITS", ok);
     check("MODEL 16 / 18 / 20 are GRAIN, PART, MODAL",
           !strcmp(N_PLAITS_MODEL[16], "GRAIN") && !strcmp(N_PLAITS_MODEL[18], "PART") && !strcmp(N_PLAITS_MODEL[20], "MODAL"));
-    check("the power-on parts: T1 DRUM, T2..T6 PLAITS", trk_def_engine(0) == ENGI_DRUM && trk_def_engine(1) == ENGI_PLAITS &&
-          trk_def_engine(5) == ENGI_PLAITS);
+    check("the power-on parts: DRUM, PLAITS MODAL, FM, GRAIN, ANALOG, VOICE",
+          trk_def_engine(0) == ENGI_DRUM && trk_def_engine(1) == ENGI_PLAITS && trk_def_engine(2) == ENGI_PLAITS &&
+          trk_def_engine(3) == ENGI_PLAITS && trk_def_engine(4) == ENGI_ANALOG && trk_def_engine(5) == ENGI_VOICE &&
+          !strcmp(ENG_PLAITS.presets[TRK_DEF[1][1]].name, "MODAL BELL") && !strcmp(ENG_PLAITS.presets[TRK_DEF[2][1]].name, "FM KEYS") &&
+          !strcmp(ENG_PLAITS.presets[TRK_DEF[3][1]].name, "GRAIN CLOUD") && !TRK_DEF[4][1] && !TRK_DEF[5][1]);
 
     /* 2. every model sounds */
     for (m = 0; m < PLAITS_MODEL_COUNT; m++) {
