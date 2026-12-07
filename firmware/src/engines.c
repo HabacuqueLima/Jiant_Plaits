@@ -13,7 +13,6 @@
 #include "eng_analog.c"
 #include "eng_formant.c"
 #include "eng_drum.c"           /* DRUM: the 8-lane DRUM-X kit (drumx_voice.c) */
-#include "eng_animal.c"
 #if FELUCCA_HOST_POWER
 static void voice_kill(voice_t *v);   /* (voice.c) */
 #include "eng_sample.c"         /* (ports/) SAMPLE: the big CPUs' build keeps its sample engines (MPC Sample) */
