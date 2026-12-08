@@ -293,7 +293,8 @@ def build_app():
         srcs = [FW / "plaits" / "plaits_c_api.cc", *sorted((FW / "plaits" / "upstream").rglob("*.cc"))]
         cxx = ["-Os", "-ffunction-sections", "-fno-builtin", "-fwrapv", "-fno-fast-math", "-ffp-contract=off", "-std=c++14",
                "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-DTEST", "-Dstmlib=plaits_stmlib", *pl_flags,
-               "-Ifirmware/plaits", "-Ifirmware/plaits/upstream"]
+               "-isystem", f"{'/opt/jieli' if use_docker() else str(toolchain())}/pi32v2/include", "-Ifirmware/target/include",
+               "-Ifirmware/plaits", "-Ifirmware/plaits/upstream"]   # (target/include: the freestanding <algorithm> <new> <cmath> .. from JamesOS)
         cmds = []
         for src in srcs:
             obj = OUT / ("plaits_" + str(src.relative_to(FW / "plaits")).replace("/", "_") + ".o")
