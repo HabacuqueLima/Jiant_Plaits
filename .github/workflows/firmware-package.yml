@@ -3,6 +3,9 @@
 name: firmware-package
 on:
   workflow_dispatch:
+  push:                      # (a dispatch needs the file on the default branch: here, a push that touches it runs it)
+    branches: [plaits-engine]
+    paths: [.github/workflows/firmware-package.yml]
 jobs:
   package:
     runs-on: ubuntu-24.04
