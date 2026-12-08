@@ -209,8 +209,13 @@ static const genome_t LANE_G[8] = {
     {4, 0, 9, 4, 16, 0, 1},                             /* RS: blunt, square */
     {5, 0, 16, 5, 16, 0, 5},                            /* CB: a star */
 };
+static void meta_engine(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home);   /* ui_engvis.c */
 static void graph_colony(const track_t *t, int32_t sel)
 {
+    (void)sel;
+    meta_engine(t, 8, 14, 224, 100, -1);
+    return;
+#if 0
     const drum_lane_t *K = drum_kit_of(t);
     int32_t morph = clamp(t->p[P_E0] + dx_mot_v, 0, 127), mx = 30 + morph * 180 / 127;   /* (0.5.1: X-MOD live) */
     uint32_t l;
@@ -234,4 +239,5 @@ static void graph_colony(const track_t *t, int32_t sel)
             bg_outline(g, &f, x * 16, y * 16, 8 * 16, 1, l * 9000u, bg_col(24));
         cv_text_in(x - 14, y + 14, 28, &AF_S, drum_lane_abbr(t, l), sel == (int32_t)l ? T_THEME : muted ? T_DIM : T_MID, T_SURF);
     }
+#endif
 }

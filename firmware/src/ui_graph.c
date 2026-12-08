@@ -789,7 +789,7 @@ static void page_title(char *ti)
  * .. orange .. yellow .. white (other palettes: their surface toward their accent and text) */
 static uint16_t heat_col(int32_t v)
 {
-    static const uint16_t H[7] = {0xCF1Bu, 0x7D95u, 0x1BCEu, 0x6A2Bu, 0xB0A9u, 0x6866u, 0x0000u};   /* (J-PLAITS: pale teal .. MI green .. magenta .. black, on beige) */
+    static const uint16_t H[7] = {0x1945u, 0x128Au, 0x1BCEu, 0x6A2Bu, 0xB0A9u, 0xE4B2u, 0xF77Du};   /* (J-PLAITS: black .. MI green .. magenta .. beige) */
     int32_t k;
     v = clamp(v, 0, 256);
     if (settings.palette != UI_JIANT_INDEX)
