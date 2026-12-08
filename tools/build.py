@@ -247,6 +247,12 @@ def build_app():
     v = os.environ.get("FELUCCA_USB_LAYOUT")   # firmware/src/usb.c: how the USB composite presents itself (#67), 0..3
     if v in ("0", "1", "2", "3"):
         flags.append(f"-DFELUCCA_USB_LAYOUT={v}")
+    plaits = os.environ.get("FELUCCA_PLAITS") == "1"     # (J-PLAITS) the Plaits engines on the unit: firmware/plaits compiled in
+    pl_flags = []
+    if plaits:
+        pl_flags = ["-DFM1_DEVICE=1", *subprocess.run([sys.executable, str(FW / "plaits" / "build" / "profile.py"), "fm1"],
+                                                     capture_output=True, text=True, check=True).stdout.split()]
+        flags += ["-DFELUCCA_PLAITS=1", "-Ifirmware", *pl_flags]
     flags.append(f'-DFELUCCA_ID="{PRODUCT}"')
     if VERSION:
         flags.append(f'-DFELUCCA_VERSION="{VERSION}"')
@@ -280,8 +286,23 @@ def build_app():
         else:
             tc("cc", *cf, "-c", OUT / "felucca_size.ll", "-o", OUT / "felucca.o")
     elf = OUT / "felucca.elf"
-    tc("pi32v2/bin/ld", "-T", FW / "app.ld", OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o",
-       OUT / "felucca.o", "-o", elf)
+    pl_objs, pl_libs = [], []
+    if plaits:
+        srcs = [FW / "plaits" / "plaits_c_api.cc", *sorted((FW / "plaits" / "upstream").rglob("*.cc"))]
+        cxx = ["-Os", "-ffunction-sections", "-fno-builtin", "-fwrapv", "-fno-fast-math", "-ffp-contract=off", "-std=c++14",
+               "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-DTEST", "-Dstmlib=plaits_stmlib", *pl_flags,
+               "-Ifirmware/plaits", "-Ifirmware/plaits/upstream"]
+        cmds = []
+        for src in srcs:
+            obj = OUT / ("plaits_" + str(src.relative_to(FW / "plaits")).replace("/", "_") + ".o")
+            pl_objs.append(obj)
+            cmds.append(("cc", *cxx, "-x", "c++", "-c", src, "-o", obj))
+        for i in range(0, len(cmds), 8):
+            tc_all(*cmds[i:i + 8])
+        root = "/opt/jieli" if use_docker() else str(toolchain())
+        pl_libs = [f"-L{root}/pi32v2/lib/r3", "-lm", "-lcompiler-rt"]
+    tc("pi32v2/bin/ld", "--gc-sections", "-T", FW / "app.ld", OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o",
+       OUT / "felucca.o", *pl_objs, *pl_libs, "-o", elf)
     for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "hottext.bin"):
         (OUT / sect).unlink(missing_ok=True)
     *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),

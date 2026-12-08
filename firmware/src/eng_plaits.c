@@ -19,8 +19,13 @@
 
 extern int fm1_plaits_waves_init(uint32_t *crc32_out);
 
+#ifdef FM1_DEVICE
+#define PLAITS_NSLOT 1u                                  /* on the unit (a first measurement): one state, in the pool */
+static uint8_t plaits_pool[PLAITS_NSLOT][PLAITS_STATE_BYTES] __attribute__((aligned(16), section(".pool")));
+#else
 #define PLAITS_NSLOT (NPART * NVOICE)
 static uint8_t plaits_pool[PLAITS_NSLOT][PLAITS_STATE_BYTES] __attribute__((aligned(16)));
+#endif
 static uint8_t plaits_ready;
 
 static const char *const N_PLAITS_MODEL[] = {
@@ -30,7 +35,7 @@ enum { PL_GRAIN = 16, PL_PART = 18, PL_MODAL = 20 };
 
 static void *plaits_state(const track_t *t, const voice_t *v)
 {
-    return plaits_pool[(uint32_t)(t - trk) * NVOICE + (uint32_t)(v - t->v)];
+    return plaits_pool[((uint32_t)(t - trk) * NVOICE + (uint32_t)(v - t->v)) % PLAITS_NSLOT];
 }
 
 static void plaits_init_once(void)
