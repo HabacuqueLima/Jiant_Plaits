@@ -35,7 +35,7 @@
 #endif
 #define NENGINES 16              /* the stores' engine numbers 0..15 (engines.c ENGINES[], append-only; 15 PLAITS) */
 #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
-#define NENG_SHOWN (2 + !!FELUCCA_PLAITS + 2 * !!FELUCCA_HOST_POWER)   /* DRUM, PLAITS when built, ANALOG, (ports/) SAMPLE GRAIN */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+#define NENG_SHOWN (1 + !!FELUCCA_PLAITS + 2 * !!FELUCCA_HOST_POWER)   /* DRUM, PLAITS when built, ANALOG, (ports/) SAMPLE GRAIN */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
                                                 * in the display order of engines.c ENGINE_ORDER (PHYS 9, and in
                                                 * JIANT SAMPLE 4, GRAIN 8, SLICE 13: retired) */
 /* (JIANT 0.6.71) the second core (hal/fm1_multicore.h; fx.c mix_block hands it some synth tracks). MC_CPU(): the core
@@ -214,6 +214,7 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
 }
 
 /* engine indices the stores name (engines.c ENGINES[]: append-only) */
+enum { FT_LP, FT_HP, FT_BP, FT_COMB };          /* the filter types (P_FTYPE) */
 #define ENGI_ANALOG 0u           /* (JIANT 0.5: named for its FILTER page) */
 #define ENGI_PHYS 9u
 #define ENGI_DRUM 10u
@@ -236,7 +237,7 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const 
  * set as DRUM first: drum_from_perc) */
 static inline int eng_gone(uint32_t e)
 {
-    return e != ENGI_DRUM && e != ENGI_ANALOG && !(FELUCCA_PLAITS && e == ENGI_PLAITS) &&
+    return e != ENGI_DRUM && !(FELUCCA_PLAITS && e == ENGI_PLAITS) &&
            !(FELUCCA_HOST_POWER && (e == ENGI_SAMPLE || e == ENGI_GRAIN));   /* DRUM, ANALOG, PLAITS remain (ports/: SAMPLE GRAIN too) */
 }
 /* (JIANT 0.4) a sound stored before 0.4 -> today's E values, in place: LOFI (3) {.., SWP, VIB, ARP, TONE} -> {.., CUT

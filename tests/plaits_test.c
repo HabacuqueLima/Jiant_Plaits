@@ -111,21 +111,20 @@ int main(int argc, char **argv)
     int ok;
 
     /* 1. the engine table */
-    check("PLAITS and ANALOG are offered, DIGITAL is not", eng_ok(ENGI_PLAITS) && eng_ok(ENGI_ANALOG) && !eng_ok(ENGI_DIGITAL));
+    check("PLAITS is offered, ANALOG and DIGITAL are not", eng_ok(ENGI_PLAITS) && !eng_ok(ENGI_ANALOG) && !eng_ok(ENGI_DIGITAL));
     check("DRUM is offered", eng_ok(ENGI_DRUM));
-    check("three engines shown: DRUM, PLAITS, ANALOG", NENG_SHOWN == 3 && ENGINE_ORDER[0] == ENGI_DRUM && ENGINE_ORDER[1] == ENGI_PLAITS &&
-          ENGINE_ORDER[2] == ENGI_ANALOG);
+    check("two engines shown: DRUM, PLAITS", NENG_SHOWN == 2 && ENGINE_ORDER[0] == ENGI_DRUM && ENGINE_ORDER[1] == ENGI_PLAITS);
     for (ok = 1, k = 0; k < NENGINES; k++)
-        if (k != ENGI_DRUM && k != ENGI_PLAITS && k != ENGI_ANALOG && (eng_ok(k) || eng_live(k) != ENGI_PLAITS))
+        if (k != ENGI_DRUM && k != ENGI_PLAITS && (eng_ok(k) || eng_live(k) != ENGI_PLAITS))
             ok = 0;
     check("every retired engine number plays as PLAITS", ok);
     check("MODEL 16 / 18 / 20 are GRAIN, PART, MODAL",
           !strcmp(N_PLAITS_MODEL[16], "GRAIN") && !strcmp(N_PLAITS_MODEL[18], "PART") && !strcmp(N_PLAITS_MODEL[20], "MODAL"));
-    check("the power-on parts: DRUM, PLAITS MODAL, FM, GRAIN, ANALOG, PARTICLES",
+    check("the power-on parts: DRUM, PLAITS MODAL, FM, GRAIN, WAVETABLE, PARTICLES",
           trk_def_engine(0) == ENGI_DRUM && trk_def_engine(1) == ENGI_PLAITS && trk_def_engine(2) == ENGI_PLAITS &&
-          trk_def_engine(3) == ENGI_PLAITS && trk_def_engine(4) == ENGI_ANALOG && trk_def_engine(5) == ENGI_PLAITS &&
+          trk_def_engine(3) == ENGI_PLAITS && trk_def_engine(4) == ENGI_PLAITS && trk_def_engine(5) == ENGI_PLAITS &&
           !strcmp(ENG_PLAITS.presets[TRK_DEF[1][1]].name, "MODAL BELL") && !strcmp(ENG_PLAITS.presets[TRK_DEF[2][1]].name, "FM KEYS") &&
-          !strcmp(ENG_PLAITS.presets[TRK_DEF[3][1]].name, "GRAIN CLOUD") && !TRK_DEF[4][1] && !strcmp(ENG_PLAITS.presets[TRK_DEF[5][1]].name, "PARTICLES"));
+          !strcmp(ENG_PLAITS.presets[TRK_DEF[3][1]].name, "GRAIN CLOUD") && !strcmp(ENG_PLAITS.presets[TRK_DEF[4][1]].name, "WAVETABLE") && !strcmp(ENG_PLAITS.presets[TRK_DEF[5][1]].name, "PARTICLES"));
 
     /* 2. every model sounds */
     for (m = 0; m < PLAITS_MODEL_COUNT; m++) {

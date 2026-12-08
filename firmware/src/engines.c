@@ -10,7 +10,6 @@
 /* The other engines are retired (core.h eng_gone: not offered, never loaded; ENGINES[] holds ENG_GONE for them). Their
  * sources stay in the build for now: the filters, tables and migrations the rest of the code uses live in them. They
  * are taken out file by file, as that code stops needing them */
-#include "eng_analog.c"
 #include "eng_drum.c"           /* DRUM: the 8-lane DRUM-X kit (drumx_voice.c) */
 #if FELUCCA_HOST_POWER
 static void voice_kill(voice_t *v);   /* (voice.c) */
@@ -48,7 +47,7 @@ static const engine_t ENG_GONE = {
 
 /* the editor protocol, user presets and projects store these indices: append, never reorder */
 static const engine_t *const ENGINES[NENGINES] = {
-    &ENG_ANALOG, &ENG_GONE, &ENG_GONE, &ENG_GONE,            /* 0 ANALOG; 1..3: DIGITAL PHASE LOFI (retired) */
+    &ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE,              /* 0..3: ANALOG DIGITAL PHASE LOFI (retired) */
 #if FELUCCA_HOST_POWER
     &ENG_SAMPLE,                 /* 4 (ports/ only) */
 #else
@@ -119,7 +118,6 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
 #if FELUCCA_PLAITS
     ENGI_PLAITS,                 /* PLAITS */
 #endif
-    ENGI_ANALOG,                 /* ANALOG (the filter and oscillators) */
 #if FELUCCA_HOST_POWER
     ENGI_SAMPLE, ENGI_GRAIN,     /* (ports/) the big CPUs' sample engines, as before */
 #endif
@@ -196,7 +194,7 @@ static const struct {
  * power_sound_of: no DIST CHOR DLY REV send, the effects are the player's to add) */
 #define TRK_ENG (FELUCCA_PLAITS ? ENGI_PLAITS : ENGI_DRUM)
 static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {TRK_ENG, 2, 0}, {TRK_ENG, 8, 0},
-                                          {TRK_ENG, 0, 0}, {ENGI_ANALOG, 0, 0}, {TRK_ENG, 4, 0}};
+                                          {TRK_ENG, 0, 0}, {TRK_ENG, 7, 0}, {TRK_ENG, 4, 0}};
 /* (PLAITS) T1 DRUM-X's kit, T2 PLAITS MODAL BELL, T3 PLAITS FM KEYS, T4 PLAITS GRAIN CLOUD, T5 ANALOG's first preset,
  * T6 PLAITS PARTICLES (the DRUM kit on T2..T4 and T6 when PLAITS is not built) */
 /* DRUM-X (DRUM's first, the factory kit), SINGER EN, CMOS BIRD, BYTEBEAT, FAT BASS, TINE EP */

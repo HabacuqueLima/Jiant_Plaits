@@ -236,10 +236,8 @@ static __attribute__((noinline)) void track_filter(track_t *t, int32_t *out, uin
  * whole filter (track_filter). Its own function: the audio ISR's loop stays as it was */
 static __attribute__((noinline)) void track_post(track_t *t, const engine_t *e, int32_t *out, uint32_t n)
 {
-    if (e == &ENG_ANALOG)
-        track_filter(t, out, n, 1, t->p[P_E4], t->p[P_E5]);
-    else
-        track_filter(t, out, n, 0, t->p[P_FCUT], t->p[P_FRES]);
+    (void)e;
+    track_filter(t, out, n, 0, t->p[P_FCUT], t->p[P_FRES]);
 }
 
 static uint32_t beat_samples(void);                     /* (fx.c) */
