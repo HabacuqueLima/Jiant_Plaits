@@ -39,7 +39,7 @@ jobs:
           AC79_SDK: /home/runner/fw-AC79_AIoT_SDK
           JIELI_TOOLCHAIN: /home/runner/.jieli/toolchain
         run: |
-          ./build.sh 2>&1 | grep -E 'PROBE|error|build:' | head -120
+          ./build.sh > build.log 2>&1; echo rc=$?; grep PROBE build.log | head -100; tail -15 build.log
           exit 0
           ls -l build/felucca.fwsc build/felucca.bin build/loader/ota.bin
           sha256sum build/felucca.fwsc build/felucca.bin | tee build/SHA256SUMS
@@ -54,3 +54,4 @@ jobs:
 # 2
 # 3
 # 4
+# 5
