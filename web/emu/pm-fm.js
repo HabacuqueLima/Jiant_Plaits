@@ -114,7 +114,7 @@ const recName = (rec, name) => { const r = rec.slice(); r.fill(0, 4, 16); for (l
 
 // ---------------------------------------------------------------------------------------------- the adapter
 export const fmAdapter = {
-  id: "jiant-fm", product: "JIANT FM", device: "FM-1",
+  id: "jiant-fm", product: "J-PLAITS", device: "FM-1",
   kinds: {
     project: { count: X.NSONG, ext: "jfm", format: "jiant-fm-project", formats: ["jiant-project"], accept: ".jfm,.json,application/json", nameMax: 12 },
     preset: { count: X.NPRESET, ext: "jfmp", format: "jiant-preset", accept: ".jfmp,.json,application/json", nameMax: 12 },
@@ -126,7 +126,7 @@ export const fmAdapter = {
     info.set(c.side, c.info);
     return { side: c.side, version: c.info.version, name: c.name, bluetooth: c.bluetooth, info: c.info };
   },
-  firmware: (side) => side.kind === "emu" ? `JIANT ${side.version || "FM"} (emulator)`.replace("JIANT JIANT", "JIANT") : side.version || "JIANT FM",
+  firmware: (side) => side.kind === "emu" ? `J-PLAITS ${side.version || ""} (emulator)` : side.version || "J-PLAITS",
   caps(side) {
     const emu = side.kind === "emu";
     return { project: { save: emu, load: emu, rename: true, copy: true, move: true, remove: true, file: emu, send: true },
