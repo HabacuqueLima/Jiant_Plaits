@@ -318,7 +318,12 @@ static void graph_home_being(void)
         cy = 66;
         bx = cx * 16;
         by = cy * 16;
-        eco_being(c, bx, by, (13 * 16) * (256 + eco.en[c] * 5 / 4 + (bg_sin(eco.tm[c] / 3u) >> 11)) / 256);
+        {   /* (J-PLAITS) the part, small: a Metaesquema of its eight values, at its level */
+            int16_t v[8];
+            for (k = 0; k < 8u; k++)
+                v[k] = trk[c].p[P_E0 + k];
+            meta_field(96, 44, 64, 44, 3u, 2u, trk_eng(&trk[c]) * 5u + c, v, eco_off(c) ? 0 : eco.en[c], eco.tm[c], eco_off(c), 0);
+        }
         for (m = 0; m < 4u; m++) {
             int32_t y = 16 + (int32_t)m * 34, n = 0;
             char mn[3] = {'M', (char)('1' + m), 0};
