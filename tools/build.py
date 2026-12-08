@@ -304,8 +304,45 @@ def build_app():
             tc_all(*cmds[i:i + 8])
         root = "/opt/jieli" if use_docker() else str(toolchain())
         pl_libs = [f"-L{root}/pi32v2/lib/r3", "-lm", "-lcompiler-rt"]
-    tc("pi32v2/bin/ld", "--gc-sections", "-T", FW / "app.ld", OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o",
+    ld_script = FW / "app.ld"
+    if os.environ.get("FELUCCA_PROBE") == "1":   # (J-PLAITS) a measurement: roomy XIP and POOL, a map of who takes what, then stop
+        txt = (FW / "app.ld").read_text()
+        txt = re.sub(r"(XIP\s*\(rx\)\s*: ORIGIN = 0x02000120, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x400000", txt)
+        txt = re.sub(r"(POOL\s*\(rw\)\s*: ORIGIN = 0x01C20000, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x200000", txt)
+        ld_script = OUT / "app_probe.ld"
+        ld_script.write_text(txt)
+    tc("pi32v2/bin/ld", "--gc-sections", *(["-Map", str(OUT / "probe.map")] if os.environ.get("FELUCCA_PROBE") == "1" else []),
+       "-T", ld_script, OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o",
        OUT / "felucca.o", *pl_objs, *pl_libs, "-o", elf)
+    if os.environ.get("FELUCCA_PROBE") == "1":
+        tot = {}
+        cur = None
+        for line in (OUT / "probe.map").read_text().splitlines():
+            m = re.match(r"^\s*(\.[\w.$]+)\s+0x[0-9a-f]+\s+0x([0-9a-f]+)\s+(\S+)", line)
+            if m:
+                sec, size, path = m.group(1), int(m.group(2), 16), m.group(3)
+            else:
+                m = re.match(r"^\s*(\.[\w.$]+)\s*$", line)
+                if m:
+                    cur = m.group(1)
+                    continue
+                m = re.match(r"^\s+0x[0-9a-f]+\s+0x([0-9a-f]+)\s+(\S+)", line)
+                if not (m and cur):
+                    continue
+                sec, size, path = cur, int(m.group(1), 16), m.group(2)
+            kind = ("pool" if ".pool" in sec else "bss" if (".bss" in sec or ".sbss" in sec) else
+                    "data" if ".data" in sec or ".sdata" in sec else "rodata" if ".rodata" in sec else "text" if ".text" in sec else "other")
+            name = Path(path).name if "(" not in path else path
+            if "plaits" not in path and "libm" not in path and "compiler" not in path:
+                name = "(felucca + rest)"
+            tot[(name, kind)] = tot.get((name, kind), 0) + size
+        print("PROBE: bytes by unit and kind (text rodata data bss pool)")
+        names = sorted({n for n, _ in tot}, key=lambda n: -sum(v for (a, _), v in tot.items() if a == n))
+        for n in names:
+            row = [tot.get((n, k), 0) for k in ("text", "rodata", "data", "bss", "pool")]
+            print(f"PROBE {n:70s} " + " ".join(f"{v:8d}" for v in row) + f"  = {sum(row)}")
+        print("PROBE totals: " + " ".join(f"{k}={sum(v for (_, kk), v in tot.items() if kk == k)}" for k in ("text", "rodata", "data", "bss", "pool")))
+        raise SystemExit(0)
     for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "hottext.bin"):
         (OUT / sect).unlink(missing_ok=True)
     *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),

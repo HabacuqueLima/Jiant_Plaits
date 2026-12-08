@@ -35,10 +35,12 @@ jobs:
       - name: Build the package
         env:
           FELUCCA_PLAITS: '1'
+          FELUCCA_PROBE: '1'
           AC79_SDK: /home/runner/fw-AC79_AIoT_SDK
           JIELI_TOOLCHAIN: /home/runner/.jieli/toolchain
         run: |
-          ./build.sh 2>&1 | tail -80
+          ./build.sh 2>&1 | grep -E 'PROBE|error|build:' | head -120
+          exit 0
           ls -l build/felucca.fwsc build/felucca.bin build/loader/ota.bin
           sha256sum build/felucca.fwsc build/felucca.bin | tee build/SHA256SUMS
       - uses: actions/upload-artifact@v4
@@ -51,3 +53,4 @@ jobs:
 # plaits device build 1
 # 2
 # 3
+# 4
