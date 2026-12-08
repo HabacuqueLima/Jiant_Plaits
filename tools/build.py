@@ -250,8 +250,10 @@ def build_app():
     plaits = os.environ.get("FELUCCA_PLAITS") == "1"     # (J-PLAITS) the Plaits engines on the unit: firmware/plaits compiled in
     pl_flags = []
     if plaits:
-        pl_flags = ["-DFM1_DEVICE=1", *subprocess.run([sys.executable, str(FW / "plaits" / "build" / "profile.py"), "fm1"],
-                                                     capture_output=True, text=True, check=True).stdout.split()]
+        pl_flags = ["-DFM1_DEVICE=1",   # + the package's fm1 profile (firmware/plaits/build/profile.py fm1; that folder is not in git)
+                    "-DFM1_PLAITS_SIX_OP_SHARE_POSTPROCESS=1", "-DFM1_PLAITS_VOICE_LEVEL_CACHE=1", "-DFM1_PLAITS_VOICE_DECAY_CACHE=1",
+                    "-DFM1_PLAITS_SQUARE_SUM_TABLE=1", "-DFM1_SIX_OP_FEEDBACK_ZERO_DISPATCH=1", "-DFM1_SIX_OP_SCALING_REUSE=1",
+                    "-DFM1_SIX_OP_SINE_SLOPE_TABLE=1"]
         flags += ["-DFELUCCA_PLAITS=1", "-Ifirmware", *pl_flags]
     flags.append(f'-DFELUCCA_ID="{PRODUCT}"')
     if VERSION:
