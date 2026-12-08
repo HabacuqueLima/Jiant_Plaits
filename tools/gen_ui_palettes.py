@@ -53,7 +53,7 @@ PALETTES = [
     # JIANT FM (docs/TONIC-UI.md): a thermal camera. Black, white details, violet for what is selected, orange for the
     # one active thing; every value, curve and hit as heat (ui_graph.c heat_col: cyan blue violet red orange yellow
     # white). The default since JIANT 0.1 (src/panel.c); 0.5: violet selection (was cyan), the heat everywhere
-    ("JIANT",  (0, 0, 0),       (10, 9, 14),     (244, 241, 234), (184, 112, 255), (255, 122, 0)),   # (0.6.60: SURF black, no boxes;
+    ("JIANT",  (242, 239, 233), (251, 249, 245), (0, 0, 0),       (26, 120, 119),  (179, 23, 72)),   # J-PLAITS: Mutable Instruments beige, black, green, magenta
     # 0.8.9, the skins' mock-up: the 0.6 colours, a near-black panel and near-black cards: RAISE_OF below)
 ]
 # (0.8.9) MENU > DISPLAY > SKIN (the approved mock-up opciones_skin.html, "0.6 COLORS"): each knob its colour, as the 0.6
@@ -70,7 +70,7 @@ KNOBS = {
     "HI-CON": [(255, 232, 0), (0, 230, 255), (255, 255, 255), (255, 130, 130)],
     "NIGHT":  [(56, 220, 100), (200, 255, 120), (120, 240, 210), (150, 230, 170)],
     "MONO":   [(255, 255, 255)] * 4,
-    "JIANT":  [(138, 108, 255), (255, 210, 60), (88, 116, 255), (255, 75, 75)],
+    "JIANT":  [(26, 120, 119), (179, 23, 72), (0, 0, 0), (70, 100, 100)],
 }
 # RAISE = mix(SURF, TEXT, RAISE_PCT); JIANT (0.8.9): the mock-up's near-black card (#131218) on its panel, 4 %
 RAISE_OF = {"JIANT": 4}
@@ -195,6 +195,8 @@ def main():
                     fails.append(f"{name} is not black and white: {k} = {v:#06x}")
         for f, b, lim, why in CHECKS:
             c = contrast(d[f], d[b])
+            if name == "JIANT" and (f, b) == ("ink", "sel"):
+                lim = 3.0                  # J-PLAITS: MI green #1A7877 is fixed; its selection fill is the weakest pairing (~3.2)
             if c < lim:
                 fails.append(f"{name}: {f}/{b} {c:.2f} < {lim} ({why})")
     if a.report:

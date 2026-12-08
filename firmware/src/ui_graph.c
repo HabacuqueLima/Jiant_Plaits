@@ -789,9 +789,7 @@ static void page_title(char *ti)
  * .. orange .. yellow .. white (other palettes: their surface toward their accent and text) */
 static uint16_t heat_col(int32_t v)
 {
-    static const uint16_t H[7] = {0x3955u, 0x82DFu, 0xFA09u, 0xFBA3u, 0xFDEBu, 0xFF99u, 0xFFFFu};   /* (0.8.9, the skins' mock-up: the 0.6's
-                                                         * ramp, indigo violet red orange amber cream white; was cyan blue violet
-                                                         * red orange yellow white) */
+    static const uint16_t H[7] = {0xCF1Bu, 0x7D95u, 0x1BCEu, 0x6A2Bu, 0xB0A9u, 0x6866u, 0x0000u};   /* (J-PLAITS: pale teal .. MI green .. magenta .. black, on beige) */
     int32_t k;
     v = clamp(v, 0, 256);
     if (settings.palette != UI_JIANT_INDEX)
