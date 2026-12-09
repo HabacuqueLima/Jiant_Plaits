@@ -114,9 +114,7 @@ def generate():
             [tools / "gen_aa_keycaps.py", GEN / "ui_keycaps.h"],
             [tools / "gen_ui_palettes.py", GEN / "ui_palettes.h"],
             [tools / "gen_ui_shapes.py", GEN / "ui_shapes.h"],
-            [tools / "gen_tables.py", GEN / "felucca_tables.h"],
-            [tools / "gen_drum_maps.py", FW / "src" / "gen_tables.c", FW / "src" / "song_dice.c", GEN / "gen_drum_maps.h",
-             GEN / "dice_bars.h", GEN / "gen_bass.h"]]   # (0.9.7)
+            [tools / "gen_tables.py", GEN / "felucca_tables.h"]]   # (J-PLAITS: gen_drum_maps.py went with GEN's gen_tables.c)
     procs = [subprocess.Popen([sys.executable, *map(str, c)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True) for c in cmds]
     failed = []
