@@ -317,6 +317,7 @@ def build_app():
     if os.environ.get("FELUCCA_PROBE") == "1":
         (OUT / "probe.map").write_text(ld_out)
         tot = {}
+        top = {}
         cur = None
         for line in (OUT / "probe.map").read_text().splitlines():
             m = re.match(r"^\s*(\.[\w.$]+)\s+0x[0-9a-f]+\s+0x([0-9a-f]+)\s+(\S+)", line)
@@ -337,6 +338,11 @@ def build_app():
             if "plaits" not in path and "libm" not in path and "compiler" not in path:
                 name = "(felucca + rest)"
             tot[(name, kind)] = tot.get((name, kind), 0) + size
+            if name == "(felucca + rest)" and kind in ("text", "rodata"):
+                top[(kind, sec)] = top.get((kind, sec), 0) + size
+        for kd, cnt in (("text", 70), ("rodata", 40)):
+            for (k2, sc), v in sorted(((k, v) for k, v in top.items() if k[0] == kd), key=lambda kv: -kv[1])[:cnt]:
+                print(f"TOP {k2} {v:7d} {sc}")
         print("PROBE: bytes by unit and kind (text rodata data bss pool)")
         names = sorted({n for n, _ in tot}, key=lambda n: -sum(v for (a, _), v in tot.items() if a == n))
         for n in names:

@@ -40,7 +40,7 @@ jobs:
           JIELI_TOOLCHAIN: /home/runner/.jieli/toolchain
         run: |
           $JIELI_TOOLCHAIN/pi32v2/bin/ld --help 2>&1 | grep -i -E "map|memory" | head -8
-          ./build.sh > build.log 2>&1 || true; echo rc=$?; grep PROBE build.log | head -100; tail -15 build.log
+          ./build.sh > build.log 2>&1 || true; echo rc=$?; grep -E "PROBE|TOP" build.log | head -240; tail -15 build.log
           exit 0
           ls -l build/felucca.fwsc build/felucca.bin build/loader/ota.bin
           sha256sum build/felucca.fwsc build/felucca.bin | tee build/SHA256SUMS
@@ -61,3 +61,4 @@ jobs:
 # 8
 # 9
 # 10
+# 11
