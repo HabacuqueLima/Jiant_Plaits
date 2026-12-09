@@ -311,10 +311,11 @@ def build_app():
         txt = re.sub(r"(POOL\s*\(rw\)\s*: ORIGIN = 0x01C20000, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x200000", txt)
         ld_script = OUT / "app_probe.ld"
         ld_script.write_text(txt)
-    tc("pi32v2/bin/ld", "--gc-sections", *(["-Map", str(OUT / "probe.map")] if os.environ.get("FELUCCA_PROBE") == "1" else []),
+    ld_out = tc("pi32v2/bin/ld", "--gc-sections", *(["-M"] if os.environ.get("FELUCCA_PROBE") == "1" else []),
        "-T", ld_script, OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o",
        OUT / "felucca.o", *pl_objs, *pl_libs, "-o", elf)
     if os.environ.get("FELUCCA_PROBE") == "1":
+        (OUT / "probe.map").write_text(ld_out)
         tot = {}
         cur = None
         for line in (OUT / "probe.map").read_text().splitlines():
