@@ -1,0 +1,127 @@
+commit: 5ae56c4  Wed Dec  9 19:15:38 UTC 2026
+=== 1. sem PLAITS (pacote normal) ===
+rc=0
+loader: image 8248 B at 0x1c0a800, bss end 0x1c0f530
+layout: 356 functions and 126 constant tables an interrupt reaches first in the image
+  ok    image 372512 B of the 584336 B slot (211824 B free); RAM .data+.bss 60116 B of 98304; pool 232620 B, spare 86848 B
+  ok    RAM code 19336 B of 25600; 141 calls into the image, the farthest uin_mix with 370514 B of reach to spare (the image's end: 105080 B)
+=== 2. com PLAITS: medicao (probe) ===
+rc=0
+PROBE: bytes by unit and kind (text rodata data bss pool)
+PROBE (felucca + rest)                                                         282104    72130     1668   130294   256696  = 742892
+PROBE plaits_upstream_plaits_resources.cc.o                                      2040    54984        0    12366    50688  = 120078
+PROBE plaits_upstream_plaits_dsp_engine_bass_drum_engine.cc.o                    9254       24        0        0        0  = 9278
+PROBE plaits_upstream_plaits_dsp_engine_grain_engine.cc.o                       10244       24        0        0        0  = 10268
+PROBE plaits_upstream_plaits_dsp_physical_modelling_resonator.cc.o               9234        4        0        0        0  = 9238
+PROBE plaits_upstream_plaits_dsp_engine_virtual_analog_engine.cc.o               8340       44        0        0        0  = 8384
+PROBE plaits_upstream_plaits_dsp_engine_hi_hat_engine.cc.o                       7818       48       28        0        0  = 7894
+PROBE plaits_upstream_plaits_dsp_engine2_six_op_engine.cc.o                      7180       24        0        0        0  = 7204
+PROBE plaits_upstream_plaits_dsp_engine2_phase_distortion_engine.cc.o            6552       24        0        0        0  = 6576
+PROBE plaits_upstream_plaits_dsp_engine_fm_engine.cc.o                           6332       24        0        0        0  = 6356
+PROBE plaits_upstream_plaits_dsp_physical_modelling_string.cc.o                  5310        0        0        0        0  = 5310
+PROBE plaits_upstream_plaits_dsp_engine_snare_drum_engine.cc.o                   4874       44        0        0        0  = 4918
+PROBE plaits_upstream_plaits_dsp_engine2_chiptune_engine.cc.o                    4786       24        0        0        0  = 4810
+PROBE plaits_upstream_plaits_dsp_engine2_virtual_analog_vcf_engine.cc.o          1354       24        0        0        0  = 1378
+PROBE plaits_upstream_plaits_dsp_engine_particle_engine.cc.o                     4132       28        0        0        0  = 4160
+PROBE plaits_upstream_plaits_dsp_engine_waveshaping_engine.cc.o                  3910       24        0        0        0  = 3934
+PROBE plaits_upstream_plaits_dsp_voice.cc.o                                      3598      192        0        0        0  = 3790
+PROBE plaits_upstream_plaits_dsp_engine2_string_machine_engine.cc.o              3482      288        0        0        0  = 3770
+PROBE plaits_upstream_plaits_dsp_engine_noise_engine.cc.o                        3740       24        0        0        0  = 3764
+PROBE plaits_upstream_plaits_dsp_fm_algorithms.cc.o                                 0      480        0        0        0  = 480
+PROBE plaits_upstream_plaits_dsp_engine_chord_engine.cc.o                        3092      296        0        0        0  = 3388
+PROBE plaits_upstream_plaits_dsp_engine_wavetable_engine.cc.o                    2836       24        0        0        0  = 2860
+PROBE plaits_upstream_plaits_dsp_engine_swarm_engine.cc.o                        2416       24        0        0        0  = 2440
+PROBE plaits_plaits_c_api.cc.o                                                   2054       52        0        0        0  = 2106
+PROBE plaits_upstream_stmlib_dsp_units.cc.o                                         0     2056        0        0        0  = 2056
+PROBE plaits_upstream_plaits_dsp_physical_modelling_modal_voice.cc.o             1044        0        0        0        0  = 1044
+PROBE plaits_upstream_plaits_dsp_chords_chord_bank.cc.o                           856      176        0        0        0  = 1032
+PROBE plaits_upstream_stmlib_dsp_atan.cc.o                                          0     1026        0        0        0  = 1026
+PROBE plaits_upstream_plaits_dsp_physical_modelling_string_voice.cc.o             964        0        0        0        0  = 964
+PROBE plaits_upstream_plaits_dsp_engine_string_engine.cc.o                        600       24        0        0        0  = 624
+PROBE plaits_upstream_plaits_dsp_engine_modal_engine.cc.o                         420       24        0        0        0  = 444
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(addsf3.o)      404        0        0        0        0  = 404
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(divsf3.o)      396        0        0        0        0  = 396
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(mulsf3.o)      342        0        0        0        0  = 342
+PROBE plaits_upstream_plaits_dsp_fm_dx_units.cc.o                                   0      248        0        0        0  = 248
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(comparesf2.o)      158        0        0        0        0  = 158
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libm.a(lib_a-ef_sqrt.o)      134        0        0        0        0  = 134
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(floatsisf.o)       90        0        0        0        0  = 90
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(floatunsisf.o)       80        0        0        0        0  = 80
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(fixsfsi.o)       74        0        0        0        0  = 74
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libm.a(lib_a-sf_fpclassify.o)       64        0        0        0        0  = 64
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(fixunssfsi.o)       54        0        0        0        0  = 54
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libm.a(lib_a-sf_fmax.o)       32        0        0        0        0  = 32
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libm.a(lib_a-sf_fmin.o)       32        0        0        0        0  = 32
+PROBE plaits_upstream_stmlib_utils_random.cc.o                                      0        0        8        0        0  = 8
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libcompiler-rt.a(subsf3.o)        6        0        0        0        0  = 6
+PROBE /home/runner/.jieli/jieli-linux-toolchains-20260730.1/pi32v2/lib/r3/libm.a(lib_a-wf_sqrt.o)        4        0        0        0        0  = 4
+PROBE plaits_upstream_plaits_dsp_speech_lpc_speech_synth_words.cc.o                 0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_engine_additive_engine.cc.o                        0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_speech_lpc_speech_synth_controller.cc.o            0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_speech_lpc_speech_synth.cc.o                       0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_engine_speech_engine.cc.o                          0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_speech_naive_speech_synth.cc.o                     0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_speech_sam_speech_synth.cc.o                       0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_speech_lpc_speech_synth_phonemes.cc.o              0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_engine2_wave_terrain_engine.cc.o                   0        0        0        0        0  = 0
+PROBE totals: text=400436 rodata=132408 data=1704 bss=142660 pool=307384
+TOP text   23746 .text.draw_graph
+TOP text   20058 .text.ui_input_frame
+TOP text   16226 .text.fm1_main
+TOP text   12160 .text.draw_columns
+TOP text   10024 .text.ui_draw_body
+TOP text    8486 .text.a.mc_job
+TOP text    7218 .text.edit_param
+TOP text    4628 .text.a.seq_step
+TOP text    4400 .text.draw_column
+TOP text    4382 .text.proj_import
+TOP text    3356 .text.a.dx_run
+TOP text    3234 .text.a.dly_lo
+TOP text    3110 .text.fxg_mod
+TOP text    3026 .text.a.fm1_timer5_irq
+TOP text    2410 .text.draw_head
+TOP text    1892 .text.proj_pack
+TOP text    1810 .text.graph_roll
+TOP text    1622 .text.proj_unpack
+TOP text    1564 .text.menu_document
+TOP text    1498 .text.a.ep0_service
+TOP text    1464 .text.draw_confirm
+TOP text    1460 .text.ly_keyname
+TOP text    1450 .text.a.rev_cloud
+TOP text    1436 .text.part_dice
+TOP text    1394 .text.graph_live
+TOP text    1314 .text.a.trk_note_on
+TOP text    1200 .text.graph_proj
+TOP text    1194 .text.a.pfx_block
+TOP text    1118 .text.project_restore_runtime
+TOP text    1082 .text.a.djf_block
+TOP text    1030 .text.a.drum_render
+TOP text     936 .text.a.tf_run
+TOP text     880 .text.a.rev_reso
+TOP text     870 .text.a.chord_build
+TOP text     826 .text.a.fm1_alnk0_irq
+TOP text     826 .text.a.fugue_tick
+TOP text     804 .text.text_run
+TOP text     794 .text.live_publish
+TOP text     792 .text.fm1_fault_c
+TOP text     790 .text.eco_step
+PROBE plaits_upstream_plaits_dsp_speech_naive_speech_synth.cc.o                     0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_speech_sam_speech_synth.cc.o                       0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_speech_lpc_speech_synth_phonemes.cc.o              0        0        0        0        0  = 0
+PROBE plaits_upstream_plaits_dsp_engine2_wave_terrain_engine.cc.o                   0        0        0        0        0  = 0
+PROBE totals: text=400436 rodata=132408 data=1704 bss=142660 pool=307384
+=== 3. com PLAITS: pacote de verdade ===
+rc=0
+loader: image 8248 B at 0x1c0a800, bss end 0x1c0f530
+layout: 357 functions and 129 constant tables an interrupt reaches first in the image
+  ok    image 552032 B of the 584336 B slot (32304 B free); RAM .data+.bss 72228 B of 98304; pool 307384 B, spare 12096 B
+  ok    RAM code 18692 B of 25600; 135 calls into the image, the farthest uin_mix with 370612 B of reach to spare (the image's end: -66824 B)
+layout: 357 functions and 129 constant tables an interrupt reaches first in the image
+  ok    .ram_text: 1027 insns, no calls
+  ok    image 552032 B of the 584336 B slot (32304 B free); RAM .data+.bss 72228 B of 98304; pool 307384 B, spare 12096 B
+  ok    RAM code 18692 B of 25600; 135 calls into the image, the farthest uin_mix with 370612 B of reach to spare (the image's end: -66824 B)
+  ok    register access: hal/ only (src/, loader/ clean)
+app      /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/felucca.bin  552032 B
+loader   /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/loader/ota.bin  6957 B
+package  /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/felucca.fwsc  610113 B, identity FM-1_900
+-rw-r--r-- 1 runner runner 610113 Dec  9 19:16 build/felucca.fwsc

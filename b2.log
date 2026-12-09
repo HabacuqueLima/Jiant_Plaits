@@ -1,0 +1,40 @@
+In file included from firmware/src/felucca.c:108:
+firmware/src/fx.c:2220:21: warning: unused variable 'e' [-Wunused-variable]
+    const engine_t *e = ENGINES[t->engine];
+                    ^
+In file included from firmware/src/felucca.c:124:
+In file included from firmware/src/ui_graph.c:1503:
+firmware/src/ui_lzhome.c:249:24: warning: unused variable 'by' [-Wunused-variable]
+    int32_t bx[ECO_N], by[ECO_N], bot = eco_bot(), hud = hud_home();
+                       ^
+firmware/src/ui_lzhome.c:249:13: warning: unused variable 'bx' [-Wunused-variable]
+    int32_t bx[ECO_N], by[ECO_N], bot = eco_bot(), hud = hud_home();
+            ^
+3 warnings generated.
+size: 1287 main-loop and event functions built for size (160 not in this build; 281 reached from an interrupt kept -Os)
+loader: image 8248 B at 0x1c0a800, bss end 0x1c0f530
+loader: ota.bin 6957 B
+face S: ChakraPetch-Medium.ttf 12px h16 base12  105 glyphs x 2  data 4959 B + table 1260 B + kern 2454 B (1122 pairs) = 8683 B   digit adv 7.00px
+face M: InterTight[wght].ttf@600 15px h19 base15  105 glyphs x 2  data 7118 B + table 1260 B + kern 2198 B (994 pairs) = 10586 B   digit adv 9.00px
+face L: Michroma-Regular.ttf 18px h26 base21  41 glyphs x 2  data 4329 B + table 492 B + kern 100 B (8 pairs) = 4961 B   digit adv 18.00px
+fonts total 24230 B  -> /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/gen/ui_fonts.h
+face X: 5x7 pixel mono, 94 glyphs, data 372 B + table 752 B = 1127 B -> /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/gen/ui_font_x.h
+2 extra bytes in post.stringData array
+2 extra bytes in post.stringData array
+icons: x_oct_up: symbol_pitch_up not in the font yet, using control_arrow_up
+icons: x_oct_dn: symbol_pitch_down not in the font yet, using control_arrow_down
+icons 12px: 105 cells, 4248 B
+icons 16px: 38 cells, 2504 B
+icons 24px: 14 cells, 1368 B
+icons code: 57 B
+icons total 8177 B -> /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/gen/ui_icons.h   (87 legacy names + 36 new)
+keycaps: 28 pills, data 2384 B (Huffman; 4792 B as nibbles) + table 224 B; knob arcs 584 B = 3192 B -> /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/gen/ui_keycaps.h
+gen_ui_shapes: /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/gen/ui_shapes.h (10861 bytes of points)
+layout: 357 functions and 129 constant tables an interrupt reaches first in the image
+  ok    .ram_text: 1027 insns, no calls
+  ok    image 552032 B of the 584336 B slot (32304 B free); RAM .data+.bss 72228 B of 98304; pool 307384 B, spare 12096 B
+  ok    RAM code 18692 B of 25600; 135 calls into the image, the farthest uin_mix with 370612 B of reach to spare (the image's end: -66824 B)
+  ok    register access: hal/ only (src/, loader/ clean)
+app      /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/felucca.bin  552032 B
+loader   /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/loader/ota.bin  6957 B
+package  /home/runner/work/Jiant_Plaits/Jiant_Plaits/build/felucca.fwsc  610113 B, identity FM-1_900
