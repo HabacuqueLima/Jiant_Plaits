@@ -1995,7 +1995,6 @@ static void confirm_text(char *a, char *b)
         break;
     }
 }
-static void gen_cards(void);                            /* (0.8.5) gen.c: GEN in HOME's lens, its cards */
 /* (0.8.5) the dialogs as the approved mock-up (NOTICE . DICE . NAME): their tabs under the header, the breadcrumb at the
  * foot. NOTICE (the OCT- / OCT+ questions): a RAISE card under a THEME rule, "?" in the accent, the question, the detail,
  * two buttons (OCT- NO, OCT+ YES in the accent, underlined). DICE (KEEP DICED ...?): the part's cards, BEFORE and NOW
@@ -2267,16 +2266,6 @@ static void ui_draw_body(uint32_t counting)
         if (ui.bpm_t)
             ui.bpm_t--;
         ui.force = 0;
-        return;
-    }
-    if (ui.confirm == CF_DICE_ALL) {                    /* (0.8.5) GEN: HOME's lens, its last level (0.9.2: under
-                                                         * a layer's map, a page as the others) */
-        if (ui.force)
-            draw_frame();
-        draw_head();
-        gen_cards();
-        draw_graph();
-        lz_frame_end();
         return;
     }
     if (!ui.home && !page_visible(ui.page)) {          /* an OP page of a track that is not DIGITAL (without

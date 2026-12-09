@@ -660,7 +660,7 @@ static uint32_t lens_level(void)                        /* SEQ: the level the pa
     uint32_t g = PAGES[ui.page].graph;
     return g == GR_PATS || g == GR_SONG ? LV_PAT : g == GR_CHANCE ? LV_STEP : nav_lv();
 }
-static int home_lz(void) { return (ui.home && !ui.menu && !dlg_on()) || gen_on(); }   /* (GEN: HOME's) */
+static int home_lz(void) { return ui.home && !ui.menu && !dlg_on(); }
 static uint32_t lz_on(void) { return ((lens_on() || save_on() || fx_on() || pd_on() || home_lz()) && !ui.layer && !name_on()) || ui.menu == 1u || (ui.layer && !ui.menu); }
 static uint32_t lz_fam(void)                            /* which lens */
 {
@@ -668,7 +668,7 @@ static uint32_t lz_fam(void)                            /* which lens */
         return LZ_MENU;
     if (ui.layer)                                       /* .. a layer held: MAP . KNOBS . STATE (ui_layer.c) */
         return LZ_LAYER;
-    if (gen_on() || ui.home)
+    if (ui.home)
         return LZ_HOME;
     if (pd_on())
         return LZ_EDIT + pd_cur();

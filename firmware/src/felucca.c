@@ -13,6 +13,10 @@
 #ifndef FELUCCA_OTA
 #define FELUCCA_OTA 1            /* M-UPGRADE update entry and the editor SysEx; needs FELUCCA_FLASH */
 #endif
+#ifndef FELUCCA_EDITOR
+#define FELUCCA_EDITOR 0         /* (J-PLAITS) 0: no web editor on the unit (editor*.c left out: its code and buffers back for
+                                  * the PLAITS engine). The emulator still builds it (web/emu/editor-api.h) */
+#endif
 #ifndef FELUCCA_OTA_DRYRUN
 #define FELUCCA_OTA_DRYRUN 0     /* 1 = stage, ask "success", then undo: no record, no reset */
 #endif
@@ -133,7 +137,9 @@
 #if FELUCCA_OTA
 #include "ota.c"
 #include "ota_hw.c"
+#if FELUCCA_EDITOR
 #include "editor.c"              /* web editor SysEx (needs the OTA SysEx plumbing) */
+#endif
 #endif
 #if FELUCCA_CDC
 #include "console.c"

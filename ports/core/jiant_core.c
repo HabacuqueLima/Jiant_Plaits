@@ -382,12 +382,12 @@ JC_API int jiant_state_load(const uint8_t *buf, size_t len)
     return rc;
 }
 
-JC_API void jiant_generate(uint32_t genre, uint32_t seed, uint32_t energy, uint32_t form)
+JC_API void jiant_generate(uint32_t genre, uint32_t seed, uint32_t energy, uint32_t form)   /* (J-PLAITS: GEN is gone) */
 {
-    web_gen(genre, seed, energy, form);
+    (void)genre; (void)seed; (void)energy; (void)form;
 }
-JC_API uint32_t jiant_genre_count(void) { return web_gen_count(); }
-JC_API const char *jiant_genre_name(uint32_t i) { return web_gen_name(i); }
+JC_API uint32_t jiant_genre_count(void) { return 0; }
+JC_API const char *jiant_genre_name(uint32_t i) { (void)i; return ""; }
 JC_API int jiant_song_select(uint32_t s) { return (int)web_song_select(s); }
 
 /* ------------------------------------------------------------------ samples (firmware/src/smp_slots.c) --- */

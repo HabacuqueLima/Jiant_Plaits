@@ -18,7 +18,7 @@ static uint8_t lcd_small[64];
 #ifndef FELUCCA_SCREEN_MIRROR
 #define FELUCCA_SCREEN_MIRROR 1          /* 0: no mirror (928 B of flash and 432 B of the pool back; the editor hides its button) */
 #endif
-#if FELUCCA_OTA && FELUCCA_SCREEN_MIRROR
+#if FELUCCA_OTA && FELUCCA_SCREEN_MIRROR && (FELUCCA_EDITOR || !defined(FELUCCA_EDITOR))
 #define SCR_HAS_LCD 1
 uint8_t scr_on __attribute__((section(".pool.mirror")));   /* (not static, after the pool: kept out of the compiler's merged
                                                          * globals, so no other variable moves; app.ld) */

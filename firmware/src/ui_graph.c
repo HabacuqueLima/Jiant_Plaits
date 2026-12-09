@@ -929,8 +929,6 @@ static void toast_pill(void)
     cv_halo = hl;
 }
 static void sound_name(const track_t *t, char *b);   /* (ui_draw.c) */
-static void gen_panel(void);                         /* (0.8.5) gen.c: GEN in HOME's lens */
-static uint32_t gen_draw_sig(void);
 static uint32_t graph_signature(void)
 {
     const page_t *pg = cur_page();
@@ -938,9 +936,6 @@ static uint32_t graph_signature(void)
     uint32_t h = 2166136261u, i;
     if (toast_on())                                  /* (0.8.5) the toast over the panel (0.9.5: a pill on the page) */
         h = str_hash(h ^ 0x70A57u, ui.msg);
-    if (ui.confirm == CF_DICE_ALL)                   /* (0.8.5) GEN: its settings, its page (0.9.0: MENU > LARGE's strip is
-                                                      * HOME's scope there: live) */
-        return h ^ gen_draw_sig() ^ (strip_kind() == SK_SCOPE ? ui.frame / 2u * 2654435761u : 0u);
     if (ui.home)
         return h ^ (ui.frame / 2u) ^ (home_level() * 7u + home_set()) * 104729u;   /* the beings: every other frame */
     h ^= (uint32_t)pg->graph * 131u + TSEL->eng_req + song.sel * 7777u + ui.page * 1291u;
@@ -1662,9 +1657,6 @@ static void draw_graph(void)
         else if (k == SK_LFO) graph_lfo(t, c);
         else graph_title();
         graph_ht = 100;
-    } else if (ui.confirm == CF_DICE_ALL) {          /* (0.8.5) GEN, HOME's lens's last level (gen.c) */
-        cv_oy = 0;
-        gen_panel();
     } else if (ui.home) {
         cv_oy = 0;
         graph_home_lz();

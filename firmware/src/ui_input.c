@@ -1828,7 +1828,6 @@ static struct {                                         /* what CANCEL puts back
     int16_t slen, v[9], g[6];
     const char *msg;
 } dk;
-static const char *dice_seq(track_t *t);                /* song_dice.c */
 static int32_t dk_rr(int32_t lo, int32_t hi) { return hi <= lo ? lo : lo + (int32_t)(rng() % (uint32_t)(hi - lo + 1)); }
 static int32_t dk_frac(const param_desc_t *d, int32_t a, int32_t b)   /* a value a% .. b% up the range */
 {
@@ -1999,7 +1998,7 @@ static void part_dice(uint32_t kind)
         dk_vis_take();
         confirm_open(kind, song.sel);
     }
-    dk.msg = kind == CF_DICE_SEQ ? dice_seq(TSEL) : kind == CF_DICE_LFO ? "LFO DICED" : kind == CF_DICE_FX ? "FX DICED" :
+    dk.msg = kind == CF_DICE_LFO ? "LFO DICED" : kind == CF_DICE_FX ? "FX DICED" :
              drum_track(TSEL) ? "KIT DICED" : "SOUND DICED";
     if (kind == CF_DICE_SOUND) sound_dice_of(TSEL, 1);
     else if (kind == CF_DICE_LFO) lfo_dice(TSEL);
@@ -2015,7 +2014,6 @@ static int dice_kind(uint32_t c) { return c == CF_DICE_SOUND || c == CF_DICE_SEQ
 static void macro_dice(uint32_t mode);
 static int16_t sl_root = -1, sl_scale, sl_quant;      /* (scale_link: the song's scale) */
 #include "song_dice.c"                             /* (0.6.26) DICE ALL: a song-idea generator */
-#include "gen.c"                                   /* (0.6.91) GEN: the song generator and its screen (HOME + SELECT) */
 
 /* HOME / REC / SAVE: tap on release, hold 0.7 s fires once. t0 = press time | 1,
  * bit 1 = fired (or swallowed: then the release is no tap either) */
@@ -2279,12 +2277,10 @@ static void ui_input_frame(void)
         int32_t ps;
         if (!ui.menu && !dlg_on() && !name_on() && (f != FAM_COUNT || hb) && f != FAM_GLO &&
             (ps = panel_enc(EN_SELECT)) != 0) {
-            uint32_t k = f == FAM_EDIT ? CF_DICE_SOUND : f == FAM_SEQ ? CF_DICE_SEQ : f == FAM_LFO ? CF_DICE_LFO :
+            uint32_t k = f == FAM_EDIT ? CF_DICE_SOUND : f == FAM_LFO ? CF_DICE_LFO :   /* (J-PLAITS: SEQ's dice was GEN's) */
                          f == FAM_FX ? CF_DICE_FX : 0u;
-            if (f == FAM_COUNT) {                       /* HOME held: GEN, HOME's generator */
+            if (f == FAM_COUNT) {                       /* HOME held: (J-PLAITS) nothing, GEN is gone */
                 ui.home_t0 |= 2u;
-                if (!pj_sel_ms || fm1_ms - pj_sel_ms > 400u)
-                    nav_go(SEC_HOME, 4u + gen_page(), 1);
             } else if (k) {
                 part_dice(k);
                 btn_used(FAM_BTN[f]);
@@ -2475,7 +2471,6 @@ static void ui_input_frame(void)
                     if (song.playing) transport_req = 2;
                     system_init();
                     hints_reset();                      /* (0.9.5) the teaching hints start over */
-                    gp.genre = GEN_EXPLORE;             /* (0.8.6) GEN's GENRE as at power-on: EXPLORE */
                     ui_message("NEW PROJECT");
                 }
             } else if (kind == CF_CLEAR_ALL) {          /* SEQ + REC: every track's steps and automation, the lane */
@@ -2591,7 +2586,7 @@ static void ui_input_frame(void)
         case B_OCTDN:
         case B_OCTUP: {
             uint32_t both = (1u << panel.btn[B_OCTDN]) | (1u << panel.btn[B_OCTUP]);
-            if (act_cols() || layer_set_open() || gen_on())   /* action pages: enter / back (below); SET layers: OCT-; GEN */
+            if (act_cols() || layer_set_open())   /* action pages: enter / back (below); SET layers: OCT- */
                 break;
             if (live_page())                            /* (0.9.11) LIVE: OCT- RETURN / held BYPASS, OCT+ COMMIT */
                 break;                                  /* (ui_live.c live_frame) */
@@ -2628,11 +2623,7 @@ static void ui_input_frame(void)
     for (id = 0; b; id++, b >>= 1)
         if (b & 1u)
             page_tap(panel_btn_of(id));
-    if (gen_on() && (oct & 2u)) {                       /* (0.9.2) GEN, HOME's pages: OCT+ the piece (the screen stays, */
-        if (!chain_busy()) gen_press();                 /* OCT+ again: another), OCT- back to ECO */
-    } else if (gen_on() && (oct & 1u)) {
-        nav_go(SEC_HOME, 0, 0);
-    } else if (act_cols() && (oct & 2u)) {              /* action pages: OCT+ does the picked action, */
+    if (act_cols() && (oct & 2u)) {              /* action pages: OCT+ does the picked action, */
         act_do();
     } else if (act_cols() && (oct & 1u)) {              /* OCT- drops it, or (none picked) goes HOME; PHRASES: back to */
         if (cur_page()->graph == GR_PATS && !ui.home)   /* the SEQ page it was opened on */
@@ -2663,10 +2654,7 @@ static void ui_input_frame(void)
      * and the page under it (HOME's sound, motion recorded), PRESETS could load a sound. They stay for the next pass */
     kq |= lay;
     if (!lay && (s = panel_enc(EN_PRESET)) != 0) {
-        if (gen_on())
-            gen_knob(0, s);                             /* (GEN: its GENRE, the generator's preset) */
-        else
-            presets_turn(s);
+        presets_turn(s);
     }
     if (!lay && (s = panel_enc(EN_ALGO)) != 0)     /* ALGORITHM: the selected track, on every page. (0.6.55) Only
                                                     * the tracks that play: TRACKS 4 stops at T4 (T5 / T6 asleep) */
@@ -2677,7 +2665,7 @@ static void ui_input_frame(void)
             ui.bpm_t = 40;                              /* the header's BPM lights up; no message over the header */
         }
     } else if ((s = panel_enc(EN_SELECT)) != 0 && !lay && !ui.menu) {   /* (0.9.2, rule 1) SELECT alone: the section's
-                                                        * chain, a page a detent (HOME's: ECO MACROS BEING ROUTES GEN 1..3) */
+                                                        * chain, a page a detent (HOME's: ECO MACROS BEING ROUTES) */
         if (lock_held())                                /* (0.9.12) a step held on STEP: the page its locks take */
             lock_select(s);
         else
@@ -2689,10 +2677,6 @@ static void ui_input_frame(void)
         uint64_t held;
         if ((s = panel_enc(EN_K1 + k)) == 0)
             continue;
-        if (gen_on()) {                                 /* GEN: its settings */
-            gen_knob(k, s);
-            continue;
-        }
         if (mac_latch && !ui.menu && !ui.confirm) {     /* (JIANT 0.4) the MACRO layer latched: M1..M4 */
             macro_v[k] = (uint8_t)clamp(macro_v[k] + accel(EN_K1 + k, s, 127), 0, 127);
             continue;
