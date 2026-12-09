@@ -308,7 +308,7 @@ def build_app():
     if os.environ.get("FELUCCA_PROBE") == "1":   # (J-PLAITS) a measurement: roomy XIP and POOL, a map of who takes what, then stop
         txt = (FW / "app.ld").read_text()
         txt = re.sub(r"(XIP\s*\(rx\)\s*: ORIGIN = 0x02000120, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x400000", txt)
-        txt = re.sub(r"(POOL\s*\(rw\)\s*: ORIGIN = 0x01C20000, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x200000", txt)
+        txt = re.sub(r"(POOL\s*\(rw\)\s*: ORIGIN = 0x01C20000, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x200000", txt).replace("ORIGIN = 0x01C20000, LENGTH = 0x200000", "ORIGIN = 0x08000000, LENGTH = 0x200000")
         ld_script = OUT / "app_probe.ld"
         ld_script.write_text(txt)
     ld_out = tc("pi32v2/bin/ld", "--gc-sections", *(["-M"] if os.environ.get("FELUCCA_PROBE") == "1" else []),
