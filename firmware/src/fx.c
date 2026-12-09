@@ -25,7 +25,8 @@ static union {                          /* ROOM's allpasses; SPRING's allpass ch
 #define rev_ap (rev_u.ap)
 #define RPRE_LEN 2048u                   /* (JIANT) the reverb's pre-delay line, at half rate (4 KB): up to 92 ms */
 #define SH_LEN 2048u                     /* (JIANT 0.5) SHIMMER's line (4 KB) */
-#define CL_LEN 16384u                    /* .. CLOUD's, half rate: ~0.74 s (32 KB) */
+#define CL_LEN 2048u                     /* .. (J-PLAITS) CLOUD and SHIMMER are cut (the types run as ROOM, REV_LITE): the line is the
+                                          * pre-delay's 4 KB, was 32 KB; their code stays, unreachable */
 /* (0.8.4) the models' own lines in one place (32 KB, was 40): the reverb runs one model at a time (a change fades the
  * old one's block out, then the new one starts from silence: fx_buses), so CLOUD's line, SHIMMER's and the pre-delay
  * (on ROOM and SPRING only) share it; rev_line_dirty says what a change must silence of it */
@@ -442,7 +443,7 @@ static volatile uint8_t fx_usb_fixed;
  * or a computer whose input clips at the full level (usb.c uac_tap reads it) */
 static volatile int32_t fx_usb_gain = 4096;
 #define UAC_GAIN() fx_usb_gain
-static const uint8_t REV_LITE[3][5] = {{0, 1, 2, 3, 4}, {0, 1, 0, 1, 0}, {1, 1, 1, 1, 1}};   /* (0.6.29) LOAD FULL, LITE, ECO
+static const uint8_t REV_LITE[3][5] = {{0, 1, 0, 3, 0}, {0, 1, 0, 1, 0}, {1, 1, 1, 1, 1}};     /* (J-PLAITS: FULL runs SHIMR and CLOUD as ROOM) (0.6.29) LOAD FULL, LITE, ECO
                                                          * (voice.c sys_load): each reverb's lighter kin */
 #define MASTER_FULL 4096                /* main.c: the MASTER knob's top, Q12 */
 /* the MASTER pot (ADC 0..1023, smoothed in main.c) to its level, square law: 0 .. 4088 (Q12) */

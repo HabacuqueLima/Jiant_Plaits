@@ -91,17 +91,23 @@ PLAITS_COLD_INIT_ATTR void Voice::DestroyActiveEngine() {
     case 0: engine_storage_.virtual_analog_vcf.~VirtualAnalogVCFEngine(); break;
     case 1: engine_storage_.phase_distortion.~PhaseDistortionEngine(); break;
     case 2: case 3: case 4: engine_storage_.six_op.~SixOpEngine(); break;
+#if !PLAITS_CUT
     case 5: engine_storage_.wave_terrain.~WaveTerrainEngine(); break;
+#endif
     case 6: engine_storage_.string_machine.~StringMachineEngine(); break;
     case 7: engine_storage_.chiptune.~ChiptuneEngine(); break;
     case 8: engine_storage_.virtual_analog.~VirtualAnalogEngine(); break;
     case 9: engine_storage_.waveshaping.~WaveshapingEngine(); break;
     case 10: engine_storage_.fm.~FMEngine(); break;
     case 11: engine_storage_.grain.~GrainEngine(); break;
+#if !PLAITS_CUT
     case 12: engine_storage_.additive.~AdditiveEngine(); break;
+#endif
     case 13: engine_storage_.wavetable.~WavetableEngine(); break;
     case 14: engine_storage_.chord.~ChordEngine(); break;
+#if !PLAITS_CUT
     case 15: engine_storage_.speech.~SpeechEngine(); break;
+#endif
     case 16: engine_storage_.swarm.~SwarmEngine(); break;
     case 17: engine_storage_.noise.~NoiseEngine(); break;
     case 18: engine_storage_.particle.~ParticleEngine(); break;
@@ -123,17 +129,23 @@ PLAITS_COLD_INIT_ATTR Engine* Voice::ActivateEngine(int index) {
     case 1: active_engine_ = ::new (&engine_storage_.phase_distortion) PhaseDistortionEngine(); break;
     case 2: case 3: case 4:
       active_engine_ = ::new (&engine_storage_.six_op) SixOpEngine(); break;
+#if !PLAITS_CUT
     case 5: active_engine_ = ::new (&engine_storage_.wave_terrain) WaveTerrainEngine(); break;
+#endif
     case 6: active_engine_ = ::new (&engine_storage_.string_machine) StringMachineEngine(); break;
     case 7: active_engine_ = ::new (&engine_storage_.chiptune) ChiptuneEngine(); break;
     case 8: active_engine_ = ::new (&engine_storage_.virtual_analog) VirtualAnalogEngine(); break;
     case 9: active_engine_ = ::new (&engine_storage_.waveshaping) WaveshapingEngine(); break;
     case 10: active_engine_ = ::new (&engine_storage_.fm) FMEngine(); break;
     case 11: active_engine_ = ::new (&engine_storage_.grain) GrainEngine(); break;
+#if !PLAITS_CUT
     case 12: active_engine_ = ::new (&engine_storage_.additive) AdditiveEngine(); break;
+#endif
     case 13: active_engine_ = ::new (&engine_storage_.wavetable) WavetableEngine(); break;
     case 14: active_engine_ = ::new (&engine_storage_.chord) ChordEngine(); break;
+#if !PLAITS_CUT
     case 15: active_engine_ = ::new (&engine_storage_.speech) SpeechEngine(); break;
+#endif
     case 16: active_engine_ = ::new (&engine_storage_.swarm) SwarmEngine(); break;
     case 17: active_engine_ = ::new (&engine_storage_.noise) NoiseEngine(); break;
     case 18: active_engine_ = ::new (&engine_storage_.particle) ParticleEngine(); break;
@@ -365,6 +377,7 @@ void Voice::Render(
 
   float internal_envelope_amplitude = 1.0f;
   float internal_envelope_amplitude_timbre = 1.0f;
+#if !PLAITS_CUT
   if (engine_index == 15) {
     internal_envelope_amplitude = 2.0f - p.harmonics * 6.0f;
     CONSTRAIN(internal_envelope_amplitude, 0.0f, 1.0f);
@@ -374,7 +387,9 @@ void Voice::Render(
     static_cast<SpeechEngine*>(e)->set_speed( 
         !trigger_patched || morph_patched ?
             0.0f : morph_modulation_amount);
-  } else if (engine_index == 7) {
+  } else
+#endif
+  if (engine_index == 7) {
     if (trigger_patched && !timbre_patched) {
       // Disable internal envelope on TIMBRE, and enable the envelope generator
       // built into the chiptune engine.

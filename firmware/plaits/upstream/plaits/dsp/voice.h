@@ -35,7 +35,10 @@
 #include "stmlib/dsp/limiter.h"
 #include "stmlib/utils/buffer_allocator.h"
 
+#include "plaits/dsp/plaits_cut.h"
+#if !PLAITS_CUT
 #include "plaits/dsp/engine/additive_engine.h"
+#endif
 #include "plaits/dsp/engine/bass_drum_engine.h"
 #include "plaits/dsp/engine/chord_engine.h"
 #include "plaits/dsp/engine/engine.h"
@@ -46,7 +49,9 @@
 #include "plaits/dsp/engine/noise_engine.h"
 #include "plaits/dsp/engine/particle_engine.h"
 #include "plaits/dsp/engine/snare_drum_engine.h"
+#if !PLAITS_CUT
 #include "plaits/dsp/engine/speech_engine.h"
+#endif
 #include "plaits/dsp/engine/string_engine.h"
 #include "plaits/dsp/engine/swarm_engine.h"
 #include "plaits/dsp/engine/virtual_analog_engine.h"
@@ -58,7 +63,9 @@
 #include "plaits/dsp/engine2/six_op_engine.h"
 #include "plaits/dsp/engine2/string_machine_engine.h"
 #include "plaits/dsp/engine2/virtual_analog_vcf_engine.h"
+#if !PLAITS_CUT
 #include "plaits/dsp/engine2/wave_terrain_engine.h"
+#endif
 
 #include "plaits/dsp/envelope.h"
 
@@ -252,10 +259,14 @@ class Voice {
     WaveshapingEngine waveshaping;
     FMEngine fm;
     GrainEngine grain;
+#if !PLAITS_CUT
     AdditiveEngine additive;
+#endif
     WavetableEngine wavetable;
     ChordEngine chord;
+#if !PLAITS_CUT
     SpeechEngine speech;
+#endif
     SwarmEngine swarm;
     NoiseEngine noise;
     ParticleEngine particle;
@@ -267,7 +278,9 @@ class Voice {
     VirtualAnalogVCFEngine virtual_analog_vcf;
     PhaseDistortionEngine phase_distortion;
     SixOpEngine six_op;
+#if !PLAITS_CUT
     WaveTerrainEngine wave_terrain;
+#endif
     StringMachineEngine string_machine;
     ChiptuneEngine chiptune;
   } engine_storage_;

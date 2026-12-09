@@ -31,7 +31,10 @@ static uint8_t plaits_ready;
 static const char *const N_PLAITS_MODEL[] = {
     "VCF", "PD", "FM6A", "FM6B", "FM6C", "TERR", "STRMC", "CHIP", "DUAL", "FOLD", "FM2", "FORM",
     "HARM", "WTBL", "CHRD", "SPCH", "GRAIN", "NOISE", "PART", "STRNG", "MODAL", "KICK", "SNARE", "HAT", 0};
-enum { PL_GRAIN = 16, PL_PART = 18, PL_MODAL = 20 };
+enum { PL_GRAIN = 16, PL_PART = 18, PL_MODAL = 20, PL_CHIP = 7, PL_SNARE = 22 };
+/* (J-PLAITS) TERR (5), HARM (12) and SPCH (15) are cut (their code and tables are not built: the FM-1 is short of flash): the knob skips
+ * them (params.c enum_orig) and a stored one plays as its neighbour */
+static int32_t pl_model_orig(int32_t m) { return m == 5 || m == 12 ? 13 : m == 15 ? 14 : m; }
 
 static void *plaits_state(const track_t *t, const voice_t *v)
 {
@@ -56,7 +59,7 @@ static uint16_t pl_q15(int32_t x)                    /* 0 .. 127 << 8 -> 0 .. 32
 static void plp_note_on(track_t *t, voice_t *v)
 {
     const int16_t *p = t->p;
-    uint32_t model = (uint32_t)clamp(p[P_E0], 0, PLAITS_MODEL_COUNT - 1);
+    uint32_t model = (uint32_t)pl_model_orig(clamp(p[P_E0], 0, PLAITS_MODEL_COUNT - 1));
     void *st = plaits_state(t, v);
     plaits_init_once();
     if (v->s[0] != (int32_t)(model + 1u)) {            /* a new voice, or the MODEL changed: a fresh state */
@@ -71,7 +74,7 @@ static void plp_note_on(track_t *t, voice_t *v)
 static void plp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const vmod_t *m)
 {
     const int16_t *p = t->p;
-    uint32_t model = (uint32_t)clamp(p[P_E0], 0, PLAITS_MODEL_COUNT - 1), i, done = 0;
+    uint32_t model = (uint32_t)pl_model_orig(clamp(p[P_E0], 0, PLAITS_MODEL_COUNT - 1)), i, done = 0;
     void *st = plaits_state(t, v);
     int16_t buf[64];
     int32_t pitch_q7 = (m->pitch16 << 3) + p[P_E5] * 128 + (p[P_E6] * 128) / 100 + (m->fine >> 5);
@@ -111,6 +114,8 @@ static const preset_t PLAITS_PRESETS[] = {
     {"CHORDS", {14, 60, 60, 60, 0, 0, 0, 64}, {10, 90, 100, 80}, 0, TAG(PAD), FX(0, 30, 30, 60), PAT(5)},
     {"KICK", {21, 50, 60, 60, 0, 0, 0, 64}, {0, 60, 0, 30}, 0, TAG(DRUM), FX(0, 0, 0, 10), PAT(12)},
     {"HAT", {23, 60, 60, 60, 0, 0, 0, 64}, {0, 50, 0, 20}, 0, TAG(DRUM), FX(0, 0, 10, 20), PAT(12)},
+    {"CHIP LEAD", {PL_CHIP, 60, 60, 60, 0, 0, 0, 64}, {0, 90, 90, 70}, 0, TAG(LEAD), FX(0, 10, 20, 30), PAT(4)},
+    {"SNARE", {PL_SNARE, 55, 60, 60, 0, 0, 0, 64}, {0, 60, 0, 30}, 0, TAG(DRUM), FX(0, 0, 10, 20), PAT(12)},
 };
 
 static const engine_t ENG_PLAITS = {

@@ -193,10 +193,10 @@ static const struct {
  * T4 LOFI's bytebeat organism, T5 ANALOG's bass, T6 FM6's electric piano. Each its preset's sound, dry (ui.c
  * power_sound_of: no DIST CHOR DLY REV send, the effects are the player's to add) */
 #define TRK_ENG (FELUCCA_PLAITS ? ENGI_PLAITS : ENGI_DRUM)
-static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {TRK_ENG, 2, 0}, {TRK_ENG, 8, 0},
-                                          {TRK_ENG, 0, 0}, {TRK_ENG, 7, 0}, {TRK_ENG, 4, 0}};
-/* (PLAITS) T1 DRUM-X's kit, T2 PLAITS MODAL BELL, T3 PLAITS FM KEYS, T4 PLAITS GRAIN CLOUD, T5 ANALOG's first preset,
- * T6 PLAITS PARTICLES (the DRUM kit on T2..T4 and T6 when PLAITS is not built) */
+static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {TRK_ENG, 8, 0}, {TRK_ENG, 2, 0},
+                                          {TRK_ENG, 12, 0}, {TRK_ENG, 7, 0}, {TRK_ENG, 13, 0}};
+/* (J-PLAITS) T1 DRUM-X's kit, T2 PLAITS FM6A (FM KEYS), T3 MODAL BELL, T4 CHIP LEAD, T5 WAVETABLE, T6 SNARE
+ * (was T2 MODAL, T3 FM, T4 GRAIN, T5 WTBL, T6 PARTICLES (the DRUM kit on T2..T4 and T6 when PLAITS is not built) */
 /* DRUM-X (DRUM's first, the factory kit), SINGER EN, CMOS BIRD, BYTEBEAT, FAT BASS, TINE EP */
 /* the parts at power-on through 0.9.8 (the same columns): what an old project's tracks it had no room for load as
  * (project.c proj_new_tracks, PROJ_DEF_SOUND: format 1's tracks 2..4, a 4-track format's T5 / T6): never change it.

@@ -81,8 +81,8 @@ int main(void)
         }
         check("every visible page draws on each live engine", drawn > 4u * 20u);
     }
-    {   /* the power-on: DRUM, PLAITS MODAL, FM, GRAIN, WAVETABLE, PARTICLES, each sounding */
-        static const char *const NM[] = {"DRUM", "MODAL BELL", "FM KEYS", "GRAIN CLOUD", "WAVETABLE", "PARTICLES"};
+    {   /* the power-on: DRUM, FM6A, MODAL, CHIP, WAVETABLE, SNARE, each sounding */
+        static const char *const NM[] = {"DRUM", "FM KEYS", "MODAL BELL", "CHIP LEAD", "WAVETABLE", "SNARE"};
         uint32_t k, sound = 0, eng = 0;
         power_on_parts();
         for (k = 0; k < NPART && k < NTRK; k++) {

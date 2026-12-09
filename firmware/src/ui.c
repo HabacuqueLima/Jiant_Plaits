@@ -1396,7 +1396,7 @@ static void power_sound_of(track_t *t, uint32_t i)
     apply_preset_to(t, TRK_DEF[i % NPART][1]);
     for (k = 0; k < 4u; k++)
         t->p[P_DIST + k] = 0;
-    t->p[P_TRANS] = i % NPART == 3u ? 12 : i % NPART == 5u ? 24 : 0;   /* T4 GRAIN +1 octave, T6 PARTICLES +2 */
+    t->p[P_TRANS] = 0;   /* (J-PLAITS: T4 GRAIN +1 octave and T6 PARTICLES +2 went with those parts) */
 }
 
 static void track_defaults(track_t *t)
