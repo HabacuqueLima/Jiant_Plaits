@@ -10,6 +10,11 @@
 
 /* ------------------------------------------------------------ sizes --- */
 #define NVOICE 8                 /* voices per part, and the budget shared by all parts */
+#ifndef FELUCCA_PERF_BUF
+#define FELUCCA_PERF_BUF 1       /* (J-PLAITS) 0 (the FM-1 with PLAITS, felucca.c): no 32 KB buffer, so no SLICER and none of
+                                  * the FX layer's buffer effects (REPEAT, GLITCH, TAPE STOP, SHUFFLE, FREEZE): the pool's
+                                  * room goes to PLAITS's voices. The emulator keeps them */
+#endif
 #define NPART 6                  /* synth parts: tracks 1..6 (JIANT 0.6: was 4) */
 #define NTRK NPART               /* tracks (the formats and the protocol count these): every track is a part */
 /* (JIANT, ports/) FELUCCA_HOST_POWER 1: the firmware on a computer's CPU, not the FM-1's (ports/core sets it: the MPC

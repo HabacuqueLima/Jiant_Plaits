@@ -13,6 +13,11 @@
 #ifndef FELUCCA_OTA
 #define FELUCCA_OTA 1            /* M-UPGRADE update entry and the editor SysEx; needs FELUCCA_FLASH */
 #endif
+#ifndef FELUCCA_PERF_BUF
+#if FELUCCA_PLAITS
+#define FELUCCA_PERF_BUF 0       /* (J-PLAITS) core.h: the SLICER's buffer goes to PLAITS's voices */
+#endif
+#endif
 #ifndef FELUCCA_EDITOR
 #define FELUCCA_EDITOR 0         /* (J-PLAITS) 0: no web editor on the unit (editor*.c left out: its code and buffers back for
                                   * the PLAITS engine). The emulator still builds it (web/emu/editor-api.h) */

@@ -19,13 +19,39 @@
 
 extern int fm1_plaits_waves_init(uint32_t *crc32_out);
 
+/* (J-PLAITS) the voices' Plaits states live in a pool of slots, lent to the voices that sound. On the host every voice has
+ * a full state of its own. On the FM-1 (PLAITS_COMPACT) the RAM holds PLAITS_NSLOT compact slots (JamesOS's compact
+ * state: the header and an 8 KB working space); PART and STRNG need 16 KB (two slots side by side). A note takes a free
+ * slot, else the one whose newest note is the oldest: the voice that had it goes quiet (its envelope runs on, silent). */
+#ifndef PLAITS_COMPACT
 #ifdef FM1_DEVICE
-#define PLAITS_NSLOT 1u                                  /* on the unit (a first measurement): one state, in the pool */
-static uint8_t plaits_pool[PLAITS_NSLOT][PLAITS_STATE_BYTES] __attribute__((aligned(16), section(".pool")));
+#define PLAITS_COMPACT 1
 #else
-#define PLAITS_NSLOT (NPART * NVOICE)
-static uint8_t plaits_pool[PLAITS_NSLOT][PLAITS_STATE_BYTES] __attribute__((aligned(16)));
+#define PLAITS_COMPACT 0
 #endif
+#endif
+#if PLAITS_COMPACT
+#ifdef FM1_DEVICE
+#define PL_SLOT_BYTES 14080u                             /* 5548 B of header measured on 32 bits + 8 KB; checked at init */
+#else
+#define PL_SLOT_BYTES ((PLAITS_SPLIT_HEADER_BYTES + 8192u + 15u) & ~15u)
+#endif
+#ifndef PLAITS_NSLOT
+#define PLAITS_NSLOT 4u
+#endif
+#else
+#define PL_SLOT_BYTES PLAITS_STATE_BYTES
+#ifndef PLAITS_NSLOT
+#define PLAITS_NSLOT (NPART * NVOICE)
+#endif
+#endif
+#ifdef FM1_DEVICE
+static uint8_t plaits_pool[PLAITS_NSLOT][PL_SLOT_BYTES] __attribute__((aligned(16), section(".pool")));
+#else
+static uint8_t plaits_pool[PLAITS_NSLOT][PL_SLOT_BYTES] __attribute__((aligned(16)));
+#endif
+static const voice_t *plaits_owner[PLAITS_NSLOT];       /* the voice each slot is lent to (0: none) */
+static uint32_t plaits_stamp[PLAITS_NSLOT], plaits_clock;   /* .. when it was last taken or played */
 static uint8_t plaits_ready;
 
 static const char *const N_PLAITS_MODEL[] = {
@@ -36,9 +62,89 @@ enum { PL_GRAIN = 16, PL_PART = 18, PL_MODAL = 20, PL_CHIP = 7, PL_SNARE = 22 };
  * them (params.c enum_orig) and a stored one plays as its neighbour */
 static int32_t pl_model_orig(int32_t m) { return m == 5 || m == 12 ? 13 : m == 15 ? 14 : m; }
 
-static void *plaits_state(const track_t *t, const voice_t *v)
+/* a voice's slots: v->s[2] the first + 1 (0: none), v->s[3] how many. It still has them while every one is lent to it */
+static int pl_owns(const voice_t *v)
 {
-    return plaits_pool[((uint32_t)(t - trk) * NVOICE + (uint32_t)(v - t->v)) % PLAITS_NSLOT];
+    uint32_t a = (uint32_t)v->s[2], k = (uint32_t)v->s[3], i;
+    if (!a || !k || a - 1u + k > PLAITS_NSLOT)
+        return 0;
+    for (i = 0; i < k; i++)
+        if (plaits_owner[a - 1u + i] != v)
+            return 0;
+    return 1;
+}
+static uint32_t pl_span(uint32_t model)                  /* the slots model needs */
+{
+#if PLAITS_COMPACT
+    uint32_t need = plaits_compact_state_bytes(model);
+    return need <= PL_SLOT_BYTES ? 1u : need <= 2u * PL_SLOT_BYTES ? 2u : PLAITS_NSLOT + 1u;
+#else
+    (void)model;
+    return 1u;
+#endif
+}
+static void pl_play(const voice_t *v)                    /* the voice's slots: played now (the newest) */
+{
+    uint32_t i, a = (uint32_t)v->s[2] - 1u;
+    plaits_clock++;
+    for (i = 0; i < (uint32_t)v->s[3]; i++)
+        plaits_stamp[a + i] = plaits_clock;
+}
+/* k slots for v (a free run, else the run whose newest note is the oldest); 0: none can hold it */
+static int pl_take(const track_t *t, voice_t *v, uint32_t k)
+{
+    uint32_t a, i, best = PLAITS_NSLOT, best_new = 0;
+    for (i = 0; i < PLAITS_NSLOT; i++)                   /* (what it had: given back) */
+        if (plaits_owner[i] == v)
+            plaits_owner[i] = 0;
+    v->s[2] = 0;
+#if PLAITS_COMPACT
+    (void)t;
+    if (k > PLAITS_NSLOT)
+        return 0;
+    for (a = 0; a + k <= PLAITS_NSLOT; a++) {
+        uint32_t busy = 0, newest = 0;
+        for (i = 0; i < k; i++) {
+            const voice_t *o = plaits_owner[a + i];
+            if (o && o->active) {
+                uint32_t age = plaits_clock - plaits_stamp[a + i];   /* (how long ago it played) */
+                if (!busy || age < newest)
+                    newest = age;
+                busy = 1;
+            }
+        }
+        if (!busy) {
+            best = a;
+            break;
+        }
+        if (best == PLAITS_NSLOT || newest > best_new) {
+            best = a;
+            best_new = newest;
+        }
+    }
+#else
+    k = 1u;
+    best = ((uint32_t)(t - trk) * NVOICE + (uint32_t)(v - t->v)) % PLAITS_NSLOT;
+#endif
+    for (i = 0; i < k; i++)
+        plaits_owner[best + i] = v;
+    v->s[2] = (int32_t)(best + 1u);
+    v->s[3] = (int32_t)k;
+    pl_play(v);
+    return 1;
+}
+static int pl_init(voice_t *v, uint32_t model)           /* a fresh state for model in the voice's slots */
+{
+    void *st = plaits_pool[v->s[2] - 1];
+    uint32_t seed = (uint32_t)(v->note + 1u) * 0x9E3779B9u;
+#if PLAITS_COMPACT
+    if (!plaits_compact_state_init(st, (uint32_t)v->s[3] * PL_SLOT_BYTES, model, seed))
+        return 0;
+#else
+    plaits_state_init(st, seed);
+#endif
+    v->s[0] = (int32_t)(model + 1u);
+    return 1;
 }
 
 static void plaits_init_once(void)
@@ -59,13 +165,21 @@ static uint16_t pl_q15(int32_t x)                    /* 0 .. 127 << 8 -> 0 .. 32
 static void plp_note_on(track_t *t, voice_t *v)
 {
     const int16_t *p = t->p;
-    uint32_t model = (uint32_t)pl_model_orig(clamp(p[P_E0], 0, PLAITS_MODEL_COUNT - 1));
-    void *st = plaits_state(t, v);
+    uint32_t model = (uint32_t)pl_model_orig(clamp(p[P_E0], 0, PLAITS_MODEL_COUNT - 1)), k = pl_span(model);
+    void *st;
     plaits_init_once();
-    if (v->s[0] != (int32_t)(model + 1u)) {            /* a new voice, or the MODEL changed: a fresh state */
-        plaits_state_init(st, (uint32_t)(v->note + 1u) * 0x9E3779B9u);
-        v->s[0] = (int32_t)(model + 1u);
+    if (!pl_owns(v) || (uint32_t)v->s[3] < k) {        /* (slots taken, or too few for this model: others, afresh) */
+        v->s[0] = 0;
+        if (!pl_take(t, v, k))
+            return;
+    } else {
+        pl_play(v);
     }
+    if (v->s[0] != (int32_t)(model + 1u) && !pl_init(v, model)) {   /* a new voice, or the MODEL changed: a fresh state */
+        plaits_owner[v->s[2] - 1] = 0;                 /* (cannot: silent) */
+        return;
+    }
+    st = plaits_pool[v->s[2] - 1];
     plaits_note_on(st, model, (v->pitch16 << 3) + p[P_E5] * 128 + (p[P_E6] * 128) / 100, pl_q15(p[P_E2] << 8),
                    pl_q15(p[P_E3] << 8), pl_q15(p[P_E1] << 8), v->vel);
     v->s[1] = 1;
@@ -75,15 +189,18 @@ static void plp_render(track_t *t, voice_t *v, int32_t *out, uint32_t n, const v
 {
     const int16_t *p = t->p;
     uint32_t model = (uint32_t)pl_model_orig(clamp(p[P_E0], 0, PLAITS_MODEL_COUNT - 1)), i, done = 0;
-    void *st = plaits_state(t, v);
+    void *st;
     int16_t buf[64];
     int32_t pitch_q7 = (m->pitch16 << 3) + p[P_E5] * 128 + (p[P_E6] * 128) / 100 + (m->fine >> 5);
     uint16_t harm = pl_q15(p[P_E1] << 8), timb = pl_q15((p[P_E2] << 8) + m->cutoff),
              morph = pl_q15((p[P_E3] << 8) + m->shape - (64 << 8)), aux = pl_q15(p[P_E4] << 8);
     int32_t lvl = 8192 + p[P_E7] * 128;                /* LEVEL 64 = unity (Q13 .. x 3) */
+    if (!pl_owns(v))                                   /* (its slots went to a newer note: silent) */
+        return;
+    st = plaits_pool[v->s[2] - 1];
     if (v->s[0] != (int32_t)(model + 1u)) {            /* MODEL turned while the voice sounds: retrigger it */
-        plaits_state_init(st, (uint32_t)(v->note + 1u) * 0x9E3779B9u);
-        v->s[0] = (int32_t)(model + 1u);
+        if (pl_span(model) > (uint32_t)v->s[3] || !pl_init(v, model))
+            return;                                    /* (too big for its slots: quiet until its next note) */
         plaits_note_on(st, model, pitch_q7, timb, morph, harm, v->vel);
         v->s[1] = 1;
     }
