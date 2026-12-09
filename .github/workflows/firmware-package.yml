@@ -39,6 +39,7 @@ jobs:
           AC79_SDK: /home/runner/fw-AC79_AIoT_SDK
           JIELI_TOOLCHAIN: /home/runner/.jieli/toolchain
         run: |
+          $JIELI_TOOLCHAIN/pi32v2/bin/ld --help 2>&1 | grep -i -E "map|memory" | head -8
           ./build.sh > build.log 2>&1 || true; echo rc=$?; grep PROBE build.log | head -100; tail -15 build.log
           exit 0
           ls -l build/felucca.fwsc build/felucca.bin build/loader/ota.bin
@@ -56,3 +57,4 @@ jobs:
 # 4
 # 5
 # 6
+# 7
