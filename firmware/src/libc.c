@@ -85,6 +85,7 @@ static uint32_t rng(void)
     return rng_state;
 }
 
+#ifdef FM1_DEVICE       /* (the host and the emulator have libc's own) */
 void *memmove(void *d, const void *s, unsigned n)     /* (J-PLAITS: plaits_c_api.cc) */
 {
     unsigned char *a = d;
@@ -98,3 +99,4 @@ void *memmove(void *d, const void *s, unsigned n)     /* (J-PLAITS: plaits_c_api
     }
     return d;
 }
+#endif
