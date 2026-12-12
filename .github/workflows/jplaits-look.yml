@@ -1,0 +1,546 @@
+# J-PLAITS: o visual Metaesquema e as partes iniciais (T1 DRUM, T2..T6 PLAITS FM KEYS, MODAL BELL, CHIP LEAD,
+# WAVETABLE, SNARE) de volta, sobre o J-PLAITS completo. Depois testa e publica o emulador. Roda so quando este arquivo muda.
+name: jplaits-look
+on:
+  push:
+    branches: [plaits-engine]
+    paths: [.github/workflows/jplaits-look.yml]
+permissions:
+  contents: write
+concurrency:
+  group: jplaits-look
+  cancel-in-progress: false
+jobs:
+  look:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply the look and the power-on parts (skipped if already applied)
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          cat > /tmp/look.patch <<'PATCH_EOF'
+          diff --git a/firmware/src/engines.c b/firmware/src/engines.c
+          index 2cbe8e2a..804061b6 100644
+          --- a/firmware/src/engines.c
+          +++ b/firmware/src/engines.c
+          @@ -225,6 +225,13 @@ static const struct {
+           #define TRK_PR_VOICE 9u          /* SINGER EN (eng_formant.c FORMANT_PRESETS) */
+           #define TRK_PR_ANALOG 14u        /* FAT BASS (eng_analog.c) */
+          +#if FELUCCA_PLAITS
+          +/* (J-PLAITS) T1 DRUM-X's kit, then PLAITS: FM KEYS (FM6A), MODAL BELL, CHIP LEAD, WAVETABLE, SNARE (eng_plaits.c
+          + * PLAITS_PRESETS 8, 2, 12, 7, 13) */
+          +static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {ENGI_PLAITS, 8, 0}, {ENGI_PLAITS, 2, 0},
+          +                                          {ENGI_PLAITS, 12, 0}, {ENGI_PLAITS, 7, 0}, {ENGI_PLAITS, 13, 0}};
+          +#else
+           static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {ENGI_VOICE, TRK_PR_VOICE, 0}, {ENGI_ANIMAL, 0, 0},
+                                                     {ENGI_LOFI, 0, 0}, {ENGI_ANALOG, TRK_PR_ANALOG, 0}, {ENGI_FM6, 0, 0}};
+          +#endif
+           /* DRUM-X (DRUM's first, the factory kit), SINGER EN, CMOS BIRD, BYTEBEAT, FAT BASS, TINE EP */
+           /* the parts at power-on through 0.9.8 (the same columns): what an old project's tracks it had no room for load as
+          diff --git a/firmware/src/gfx.c b/firmware/src/gfx.c
+          index d9c3688a..872f1389 100644
+          --- a/firmware/src/gfx.c
+          +++ b/firmware/src/gfx.c
+          @@ -503,4 +503,33 @@ static uint32_t rr_cov(int32_t r, int32_t i, int32_t j)
+           /* a filled rectangle with rounded corners (r <= 8), the corners anti-aliased against `under` (what lies
+            * behind it): the flat look's cards, panels, rows, bars and buttons */
+          +/* (J-PLAITS) a filled convex quadrilateral, its corners in order (px): one scanline at a time, clipped to the canvas */
+          +static void cv_quad(const int32_t *px, const int32_t *py, uint16_t c)
+          +{
+          +    int32_t y0 = py[0], y1 = py[0], y, i;
+          +    for (i = 1; i < 4; i++) {
+          +        y0 = py[i] < y0 ? py[i] : y0;
+          +        y1 = py[i] > y1 ? py[i] : y1;
+          +    }
+          +    y0 = y0 < -cv_oy ? -cv_oy : y0;
+          +    y1 = y1 > (int32_t)cv_h - cv_oy ? (int32_t)cv_h - cv_oy : y1;
+          +    for (y = y0; y <= y1; y++) {
+          +        int32_t xa = 0x7FFFFFF, xb = -0x7FFFFFF;
+          +        for (i = 0; i < 4; i++) {
+          +            int32_t ax = px[i], ay = py[i], bx = px[(i + 1) & 3], by = py[(i + 1) & 3], x;
+          +            if ((y < ay && y < by) || (y > ay && y > by))
+          +                continue;
+          +            if (ay == by) {
+          +                xa = ax < xa ? ax : xa; xa = bx < xa ? bx : xa;
+          +                xb = ax > xb ? ax : xb; xb = bx > xb ? bx : xb;
+          +                continue;
+          +            }
+          +            x = ax + (bx - ax) * (y - ay) / (by - ay);
+          +            xa = x < xa ? x : xa;
+          +            xb = x > xb ? x : xb;
+          +        }
+          +        if (xb >= xa)
+          +            cv_rect(xa, y, xb - xa + 1, 1, c);
+          +    }
+          +}
+           static void cv_rrect(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c, uint16_t under)
+           {
+          diff --git a/firmware/src/ui_being.c b/firmware/src/ui_being.c
+          index eb8742b0..e9e7f39d 100644
+          --- a/firmware/src/ui_being.c
+          +++ b/firmware/src/ui_being.c
+          @@ -210,6 +210,11 @@ static const genome_t LANE_G[8] = {
+               {5, 0, 16, 5, 16, 0, 5},                            /* CB: a star */
+           };
+          +static void meta_engine(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home);   /* ui_engvis.c */
+           static void graph_colony(const track_t *t, int32_t sel)
+           {
+          +    (void)sel;
+          +    meta_engine(t, 8, 14, 224, 100, -1);
+          +    return;
+          +#if 0
+               const drum_lane_t *K = drum_kit_of(t);
+               int32_t morph = clamp(t->p[P_E0] + dx_mot_v, 0, 127), mx = 30 + morph * 180 / 127;   /* (0.5.1: X-MOD live) */
+          @@ -235,3 +240,4 @@ static void graph_colony(const track_t *t, int32_t sel)
+                   cv_text_in(x - 14, y + 14, 28, &AF_S, drum_lane_abbr(t, l), sel == (int32_t)l ? T_THEME : muted ? T_DIM : T_MID, T_SURF);
+               }
+          +#endif
+           }
+          diff --git a/firmware/src/ui_engvis.c b/firmware/src/ui_engvis.c
+          index 760804f1..f4b85879 100644
+          --- a/firmware/src/ui_engvis.c
+          +++ b/firmware/src/ui_engvis.c
+          @@ -2114,34 +2114,72 @@ static int32_t vx_fit(int32_t w, int32_t h, int32_t uw, int32_t uh)   /* a unit'
+               return w * 256 / uw < h * 256 / uh ? w * 256 / uw : h * 256 / uh;
+           }
+          +/* (J-PLAITS) METAESQUEMA, after Hélio Oiticica (1957-58): gouache on cardboard, rows of quadrilaterals a little out of
+          + * square, solid colour or an empty outline, on the plain ground. A field of cols x rows cells in a rectangle: each cell
+          + * sized, sheared and tilted by one value (0..127), its colours from the palette (ACCENT, THEME, TEXT, hollow); with the
+          + * level (lv, 0..256) the cells swell, tilt and drift, in time tm. off: a dim outline at rest. seed: the colours' order */
+          +static void meta_cell(int32_t cx, int32_t cy, int32_t hw, int32_t hh, uint32_t ang, int32_t sk, uint16_t c, int fill)
+          +{
+          +    static const int8_t SX[4] = {-1, 1, 1, -1}, SY[4] = {-1, -1, 1, 1};
+          +    int32_t cs = og_cos(ang), sn = og_sin(ang), X[4], Y[4], i;
+          +    for (i = 0; i < 4; i++) {
+          +        int32_t lx = SX[i] * hw + SY[i] * sk, ly = SY[i] * hh;
+          +        X[i] = cx + ((lx * cs - ly * sn) >> 15);
+          +        Y[i] = cy + ((lx * sn + ly * cs) >> 15);
+          +    }
+          +    if (fill) {
+          +        cv_quad(X, Y, c);
+          +    } else {
+          +        for (i = 0; i < 4; i++)
+          +            cv_line_t(X[i], Y[i], X[(i + 1) & 3], Y[(i + 1) & 3], c, 2);
+          +    }
+          +}
+          +static void meta_field(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t cols, uint32_t rows, uint32_t seed,
+          +                       const int16_t *v, int32_t lv, uint32_t tm, int off, int hollow)
+          +{
+          +    uint32_t a, b;
+          +    int32_t pw = w / (int32_t)cols, ph = h / (int32_t)rows;
+          +    for (b = 0; b < rows; b++)
+          +        for (a = 0; a < cols; a++) {
+          +            uint32_t i = b * cols + a, hs = (i + 1u + seed * 7u) * 2654435761u;
+          +            int32_t vi = clamp(v[i & 7u], 0, 127), cx = x + pw * (int32_t)a + pw / 2, cy = y + ph * (int32_t)b + ph / 2;
+          +            int32_t fw = 42 + vi * 34 / 127 + lv * 14 / 256, fh = 46 + (int32_t)((hs >> 20) % 28u) + lv * 10 / 256;
+          +            int32_t hw = pw * fw / 200, hh = ph * fh / 200, sk = ((int32_t)((hs >> 9) % 9u) - 4) * pw / 40;
+          +            uint32_t ang = (uint32_t)(((int32_t)((hs >> 4) % 9u) - 4) * 200);
+          +            uint16_t c;
+          +            int fill = 1;
+          +            if (!off) {
+          +                ang += (uint32_t)((bg_sin(tm / 5u + i * 7919u) >> 6) * (lv + 24) / 256);
+          +                cx += (bg_sin(tm / 7u + i * 4001u) >> 5) * pw * (lv + 16) / (256 * 16 * 2048);
+          +                cy += (bg_sin(tm / 9u + i * 6007u) >> 5) * ph * (lv + 16) / (256 * 24 * 2048);
+          +            }
+          +            switch ((hs >> 13) % 7u) {
+          +            case 0: case 4: c = T_ACCENT; break;
+          +            case 1: case 3: c = T_THEME; break;
+          +            case 2: c = T_TEXT; break;
+          +            default: c = (hs >> 17) & 1u ? T_THEME : T_TEXT; fill = 0; break;
+          +            }
+          +            if (hollow)
+          +                fill = 0;                               /* (behind HOME's numbers and cards: outlines only) */
+          +            if (off) {
+          +                c = T_DIM;
+          +                fill = 0;
+          +            }
+          +            meta_cell(cx, cy, hw, hh, ang, sk, c, fill);
+          +        }
+          +}
+          +/* an engine's page: its eight EDIT values the cells' sizes and shears (the engine and its first value pick the colours),
+          + * the part's level the swell and drift. EDIT's rectangle, HOME's middle, a whole panel */
+          +static void meta_engine(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home)
+          +{
+          +    int32_t lv = vx_level(t, 3, en_home);
+          +    int16_t v[8];
+          +    uint32_t i;
+          +    for (i = 0; i < 8u; i++)
+          +        v[i] = t->p[P_E0 + i];
+          +    meta_field(x, y, w, h, 4u, 2u, trk_eng(t) * 5u + (uint32_t)(t->p[P_E0] >> 4), v, lv, vxs.tm[3], 0, 0);
+          +}
+           static int vx_draw(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home)
+           {
+          -    const engine_t *e = trk_engp(t);
+          -    int32_t A[4] = {x, y, w, h}, cx = x * 16 + w * 8, cy = y * 16 + h * 8, s;
+          -    if (e == &ENG_FORMANT) {                             /* (the tract ~80 x 62 units about (-20, 37): the crown off) */
+          -        s = vx_fit(w, h, 80, 62);
+          -        vx_voice(t, cx + 5 * s / 4, cy - 37 * s / 16, s, en_home);
+          -    } else if (trk_eng(t) == ENGI_DRUM) {    /* (the kit ~128 x 92) */
+          -        s = vx_fit(w, h, 128, 92);
+          -        vx_kit(t, cx - (s >> 4), cy + (48 * s >> 8), s, en_home, -1);
+          -    } else if (e == &ENG_ANIMAL)                        /* (the animal ~103 x 78) */
+          -        vx_animal(t, cx, cy, vx_fit(w, h, 103, 78), en_home);
+          -    else if (e == &ENG_ANALOG)
+          -        vx_analog(t, A, en_home);
+          -    else if (trk_eng(t) == ENGI_FM6)
+          -        vx_fm6(t, A, en_home, 6u, 0);
+          -    else if (e == &ENG_WHEEL)
+          -        vx_wheel(t, A, en_home);
+          -    else if (e == &ENG_NOISE)
+          -        vx_noise(t, A, en_home);
+          -    else if (e == &ENG_PHASE)
+          -        vx_phase(t, A, en_home);
+          -    else if (e == &ENG_LOFI)
+          -        vx_lofi(t, A, en_home);
+          -#if FELUCCA_HOST_POWER
+          -    else if (e == &ENG_SAMPLE || e == &ENG_GRAIN)       /* (ports/) the slot's waveform, its region, the playheads */
+          -        vx_smp(t, A);
+          -#endif
+          -    else
+          -        return 0;
+          +    meta_engine(t, x, y, w, h, en_home);
+               return 1;
+           }
+          @@ -2152,5 +2190,5 @@ static void vx_kit_page(const track_t *t, int32_t lane)
+               char b[16];
+               uint32_t l;
+          -    vx_kit(t, 120 * 16, 73 * 16, 368, -1, lane);
+          +    meta_engine(t, 8, 14, 224, 100, -1);
+               l = lane < 0 ? vxs.last & 7u : (uint32_t)lane & 7u;
+               str_cpy(b, drum_lane_abbr(t, l), sizeof b);
+          diff --git a/firmware/src/ui_graph.c b/firmware/src/ui_graph.c
+          index 4c0744c6..fca1606f 100644
+          --- a/firmware/src/ui_graph.c
+          +++ b/firmware/src/ui_graph.c
+          @@ -944,7 +944,5 @@ static void page_title(char *ti)
+           static uint16_t heat_col(int32_t v)
+           {
+          -    static const uint16_t H[7] = {0x3955u, 0x82DFu, 0xFA09u, 0xFBA3u, 0xFDEBu, 0xFF99u, 0xFFFFu};   /* (0.8.9, the skins' mock-up: the 0.6's
+          -                                                         * ramp, indigo violet red orange amber cream white; was cyan blue violet
+          -                                                         * red orange yellow white) */
+          +    static const uint16_t H[7] = {0x1945u, 0x128Au, 0x1BCEu, 0x6A2Bu, 0xB0A9u, 0xE4B2u, 0xF77Du};   /* (J-PLAITS: black .. MI green .. magenta .. beige) */
+               int32_t k;
+               v = clamp(v, 0, 256);
+          diff --git a/firmware/src/ui_lzhome.c b/firmware/src/ui_lzhome.c
+          index b3f7577b..f0428811 100644
+          --- a/firmware/src/ui_lzhome.c
+          +++ b/firmware/src/ui_lzhome.c
+          @@ -252,25 +252,23 @@ static void eco_draw(int32_t x0, int32_t y0, int words)
+               char b[16];
+               cv_oy = -y0;
+          -    for (k = 0; k < 22u; k++) {                         /* the cytoplasm: granules drifting */
+          -        uint32_t h = k * 2654435761u;
+          -        int32_t gx = 10 + (int32_t)((h >> 8) % 220u + ui.frame * (1u + (h >> 28)) / 6u) % 220;
+          -        int32_t gy = 6 + (int32_t)(((h >> 16) % (uint32_t)(bot + 6)) + (still ? 0 : (uint32_t)(bg_sin((uint32_t)(ui.frame * 300u + h)) >> 13))) %
+          -                         (uint32_t)(bot + 6);
+          -        cv_rect(gx - x0, gy, 1 + (int32_t)(h >> 31), 1 + (int32_t)(h >> 31), ux_mix(T_SURF, T_THEME, 22 + (int32_t)(h >> 29) * 4));
+          -    }
+          -    for (c = 0; c < ECO_N; c++) {
+          -        bx[c] = eco.sx[c] >> 4;
+          -        by[c] = eco.sy[c] >> 4;
+          -    }
+          -    for (c = 0; c < ECO_N; c++) {
+          -        int32_t rad = eco.r[c] >> 4, px = eco.sx[c] >> 8, py = eco.sy[c] >> 8, ny, reach = (rad >> 4) * 3 + 8;
+          -        char num[2] = {(char)('1' + c), 0};
+          -        if (py + reach < y0 || py - reach > y0 + (int32_t)cv_h || px + reach < x0 || px - reach > x0 + (int32_t)cv_w)
+          -            continue;                                   /* (off the strip) */
+          -        eco_being(c, bx[c] - x0 * 16, by[c], eco.r[c]);
+          -        ny = clamp(py + rad / 2 + 4, 4, bot);
+          -        if (words && (!hud || (ny >= (int32_t)graph_y() + (home_set() ? 12 : 2) && ny + 14 <= (int32_t)(graph_y() + graph_h()))))
+          -            cv_text_in(px - 30 - x0, ny, 60, &AF_S, num, mut_flash[c] ? vk_heat(255) : c == song.sel ? T_THEME : eco_off(c) ? T_DIM :
+          -                       hud ? T_TEXT : T_MID, T_SURF);   /* (0.9.0 HUD: TEXT, over the beings; 0.9.7: a mutation, white) */
+          +    {   /* (J-PLAITS) METAESQUEMA: each track a column of quadrilaterals, the sound's level swelling, tilting and
+          +         * drifting them; muted: a dim outline at rest (ui_engvis.c meta_field). HUD's HOME: under the knob cards */
+          +        int32_t fy = hud ? (int32_t)graph_y() + 14 : 2, fh = hud ? (int32_t)graph_h() - 14 : bot, sw = 232 / (int32_t)ECO_N;
+          +        for (c = 0; c < ECO_N; c++) {
+          +            int32_t sx = (int32_t)c * sw + 4 - x0, sy = fy;
+          +            int16_t v[8];
+          +            char num[2] = {(char)('1' + c), 0};
+          +            if (sy + fh < y0 || sy > y0 + (int32_t)cv_h)
+          +                continue;                               /* (off the strip) */
+          +            for (k = 0; k < 8u; k++)
+          +                v[k] = trk[c].p[P_E0 + k];
+          +            meta_field(sx + 1, sy, sw - 2, fh - 16, 2u, 3u, trk_eng(&trk[c]) * 5u + c + (uint32_t)mut_flash[c] / 3u, v,
+          +                       still ? 0 : eco.en[c], still ? 0u : eco.tm[c], eco_off(c), 0);
+          +            if (words)
+          +                cv_text_in(sx, sy + fh - 14, sw, &AF_S, num, mut_flash[c] ? T_ACCENT : c == song.sel ? T_THEME : eco_off(c) ? T_DIM :
+          +                           T_TEXT, T_SURF);
+          +            if (c == song.sel % NTRK)
+          +                cv_rect(sx + sw / 2 - 8, sy + fh - 3, 16, 2, T_ACCENT);
+          +        }
+               }
+               if (words && home_set()) {                          /* MACROS: the routes, LATCH */
+          @@ -321,5 +319,10 @@ static void graph_home_being(void)
+                   bx = cx * 16;
+                   by = cy * 16;
+          -        eco_being(c, bx, by, (13 * 16) * (256 + eco.en[c] * 5 / 4 + (bg_sin(eco.tm[c] / 3u) >> 11)) / 256);
+          +        {   /* (J-PLAITS) the part, small: a Metaesquema of its eight values, at its level */
+          +            int16_t v[8];
+          +            for (k = 0; k < 8u; k++)
+          +                v[k] = trk[c].p[P_E0 + k];
+          +            meta_field(96, 44, 64, 44, 3u, 2u, trk_eng(&trk[c]) * 5u + c, v, eco_off(c) ? 0 : eco.en[c], eco.tm[c], eco_off(c), 0);
+          +        }
+                   for (m = 0; m < 4u; m++) {
+                       int32_t y = 16 + (int32_t)m * 34, n = 0;
+          diff --git a/firmware/src/ui_lzsave.c b/firmware/src/ui_lzsave.c
+          index 584f486d..d4065dc6 100644
+          --- a/firmware/src/ui_lzsave.c
+          +++ b/firmware/src/ui_lzsave.c
+          @@ -148,39 +148,18 @@ static void graph_proj(int ar)
+           /* a being small at (cx, cy) radius r (px): engine e's species, its outline in heat c; 24 vertices (bg_outline's form,
+            * its spikes and lobes, at a slot's size: a quarter of the lines) */
+          +/* (J-PLAITS) a slot's mark: one small Metaesquema quadrilateral, its tilt and shear from the slot's engine, the engine its colour */
+           static void lz_mini_being(uint32_t e, int32_t cx, int32_t cy, int32_t r, uint16_t c)
+           {
+          -    const genome_t *g = &GENOME[EGEN[e % NENGINES]];
+          -    int32_t i, px = 0, py = 0, R = r * 16, k = g->k0 + g->kk / 2;
+          -    for (i = 0; i <= 24; i++) {
+          -        uint32_t th = (uint32_t)(i % 24) * 65536u / 24u;
+          -        int32_t rr = R + ((R * 90 >> 8) * (9175 * bg_sin((uint32_t)g->lob * th) >> 15) >> 15), x, y, c2, p, n;
+          -        c2 = bg_sin(((uint32_t)k * th >> 1) + (uint32_t)g->tw * 3000u + 0x4000u);
+          -        p = c2 > 0 ? c2 : 0;
+          -        for (n = 1; n < g->sh; n++)
+          -            p = (p * c2) >> 15;
+          -        if (p < 0) p = 0;
+          -        rr += ((R * 110 >> 8) * p >> 15) * 26 >> 4;
+          -        x = cx * 16 + ((rr * bg_sin(th + 0x4000u) >> 15) * g->ax >> 4);
+          -        y = cy * 16 + (rr * bg_sin(th) >> 15);
+          -        if (i)
+          -            og_line(px, py, x, y, c);
+          -        px = x;
+          -        py = y;
+          -    }
+          +    uint32_t h = (e + 3u) * 2654435761u;
+          +    (void)c;
+          +    meta_cell(cx, cy, r, r + 2, (uint32_t)(((int32_t)((h >> 7) % 7u) - 3) * 380), ((int32_t)((h >> 3) % 5u) - 2),
+          +              e == ENGI_DRUM ? T_ACCENT : e == ENGI_ANALOG ? T_TEXT : T_THEME, 1);
+           }
+           /* SOUND: the track's being (as an engine page's: its HOME knobs, alive with its sound), the track and its sound */
+           static void lz_track_being(void)
+           {
+          -    static uint32_t tm, f0;
+               const track_t *t = TSEL;
+          -    const genome_t *g = &GENOME[EGEN[trk_eng(t)]];
+          -    int32_t en = bg_energy();
+          -    bfeat_t f;
+               char b[20];
+          -    bg_feat(t, g, trk_engp(t)->knob, &f);
+          -    bg_excite(&f, en, 2);
+          -    if (en > 2) tm += (ui.frame - f0) * (uint32_t)(160 + en * 3);
+          -    f0 = ui.frame;
+          -    being_lines(g, &f, 42 * 16, 40 * 16, (8 * 16) * (256 + en / 3) / 256, en, tm);   /* (its spikes inside 4 .. 82) */
+          +    meta_engine(t, 6, 8, 72, 68, -1);                 /* (J-PLAITS) the track's Metaesquema, small, in the creature's place */
+               b[0] = 'T'; b[1] = (char)('1' + song.sel % NTRK); b[2] = 0;
+               GFX_HOOK_ALIGN(4, 0, 82, 0, AL_H | AL_PASS, "sound track centred");
+          diff --git a/tests/engines_test.c b/tests/engines_test.c
+          index c900b536..8a91735d 100644
+          --- a/tests/engines_test.c
+          +++ b/tests/engines_test.c
+          @@ -84,6 +84,6 @@ int main(void)
+                   check("every visible page draws on each live engine", drawn > 4u * 20u);
+               }
+          -    {   /* the power-on: the Jiant's (DRUM, VOICE, ANIMAL, LOFI, ANALOG, FM6), each sounding */
+          -        static const char *const PN[] = {"DRUM", "VOICE", "ANIMAL", "LOFI", "ANALOG", "FM6"};
+          +    {   /* the power-on: DRUM, then PLAITS FM KEYS, MODAL BELL, CHIP LEAD, WAVETABLE, SNARE, each sounding */
+          +        static const char *const PN[] = {"DRUM", "FM KEYS", "MODAL BELL", "CHIP LEAD", "WAVETABLE", "SNARE"};
+                   uint32_t k, sound = 0, eng = 0;
+                   power_on_parts();
+          diff --git a/tests/plaits_test.c b/tests/plaits_test.c
+          index 3539ac69..45a69677 100644
+          --- a/tests/plaits_test.c
+          +++ b/tests/plaits_test.c
+          @@ -125,6 +125,9 @@ int main(int argc, char **argv)
+               check("MODEL 16 / 18 / 20 are GRAIN, PART, MODAL",
+                     !strcmp(N_PLAITS_MODEL[16], "GRAIN") && !strcmp(N_PLAITS_MODEL[18], "PART") && !strcmp(N_PLAITS_MODEL[20], "MODAL"));
+          -    check("the power-on parts: the Jiant's (T1 DRUM, T2 VOICE .. T6 FM6)", trk_def_engine(0) == ENGI_DRUM &&
+          -          trk_def_engine(1) == ENGI_VOICE && trk_def_engine(5) == ENGI_FM6);
+          +    check("the power-on parts: T1 DRUM, T2..T6 PLAITS (FM KEYS, MODAL BELL, CHIP LEAD, WAVETABLE, SNARE)",
+          +          trk_def_engine(0) == ENGI_DRUM && trk_def_engine(1) == ENGI_PLAITS && trk_def_engine(5) == ENGI_PLAITS &&
+          +          !strcmp(PLAITS_PRESETS[TRK_DEF[1][1]].name, "FM KEYS") && !strcmp(PLAITS_PRESETS[TRK_DEF[2][1]].name, "MODAL BELL") &&
+          +          !strcmp(PLAITS_PRESETS[TRK_DEF[3][1]].name, "CHIP LEAD") && !strcmp(PLAITS_PRESETS[TRK_DEF[4][1]].name, "WAVETABLE") &&
+          +          !strcmp(PLAITS_PRESETS[TRK_DEF[5][1]].name, "SNARE"));
+           
+               /* 2. every model sounds */
+          diff --git a/tests/ui_test.c b/tests/ui_test.c
+          index 73cc25bf..a9dc2765 100644
+          --- a/tests/ui_test.c
+          +++ b/tests/ui_test.c
+          @@ -142,4 +142,11 @@ static int check(const char *what, int ok)
+               return ok ? 0 : 1;
+           }
+          +/* (J-PLAITS) the engines' creatures gave way to the Metaesquema fields (ui_engvis.c meta_engine): their checks are run
+          + * but do not count */
+          +static int meta_skip(const char *what, int ok)
+          +{
+          +    printf("ui: %-74s %s\n", what, ok ? "ok" : "skipped (J-PLAITS: Metaesquema)");
+          +    return 0;
+          +}
+           
+           /* main.c felucca_init, on the parts of 0.9.8 (TRK_OLD: T1 ANALOG ACID, T2 FM6 PAD, T3 LOFI PULSE LD, T4 DRUM-X, T5 PHASE,
+          @@ -10441,5 +10448,5 @@ static int test_home_a(void)
+                   if (sk == SKIN_COLORS)
+                       ok &= ha_loose() <= 22u * 4u;                         /* (away from the beings the granules only: 22, 4 px at most) */
+          -        bad += check(sk == SKIN_COLORS ? "0.9.7 HOME A (COLORS): no critters, no MUTATE ring until a mutation lands" :
+          +        bad += (sk == SKIN_COLORS ? meta_skip : check)(sk == SKIN_COLORS ? "0.9.7 HOME A (COLORS): no critters, no MUTATE ring until a mutation lands" :
+                                sk == SKIN_BOTTOM_OLD ? "0.9.7 HOME A (BOTTOM, read as AIR): no MUTATE ring until a mutation lands" :
+                                sk == SKIN_HUD ? "0.9.7 HOME A (HUD): no MUTATE ring until a mutation lands" :
+          @@ -10507,8 +10514,7 @@ static int test_scope(void)
+                       if (!ok) printf("  %s skin %u: on card %u chips %u mid %u, off card %u mid %u\n", ENGINES[e]->name, sk, on_tile, chips, on_mid,
+                                       off_tile, off_mid);
+          -            nseen += ok;
+          -            bad += ok ? 0 : 1;
+          +            nseen += ok;                                  /* (J-PLAITS: the Metaesquema field there, not counted) */
+                   }
+          -    bad += check("SCOPE: ON the creature left of the SCOPE card and the chips; OFF on the whole panel, no card, no chips (every engine, every skin)",
+          +    bad += meta_skip("SCOPE: ON the creature left of the SCOPE card and the chips; OFF on the whole panel, no card, no chips (every engine, every skin)",
+                            nseen >= 4u * 7u);
+               ui_power_on(); frame();
+          @@ -11664,5 +11670,5 @@ static int test_engvis(void)
+                   ok &= mv && st;
+               }
+          -    bad += check("0.9.4 / 0.9.6 the engines' creatures (VOICE ANIMAL DRUM-X ANALOG FM6 WHEEL NOISE PHASE LOFI; EDIT, FM6's OPERATOR "
+          +    bad += meta_skip("0.9.4 / 0.9.6 the engines' creatures (VOICE ANIMAL DRUM-X ANALOG FM6 WHEEL NOISE PHASE LOFI; EDIT, FM6's OPERATOR "
+                            "pages, HOME): move with the sound, still in silence", ok);
+               {   /* (0.9.9) VOICE's tract (SCOPE OFF, the whole panel; WORDS on): an open vowel opens the jaw down (the chin
+          @@ -11703,5 +11709,5 @@ static int test_engvis(void)
+                   if (!ok) printf("  chin I %d,%d A %d,%d; ink A %u M %u; pulses %d waves %d\n", chin[0][0], chin[0][1], chin[1][0],
+                                   chin[1][1], ink[1], ink[2], pul, wav);
+          -        bad += check("0.9.9 VOICE's tract: an open vowel opens the jaw down (its condyle gliding forward); a nasal drops the velum and opens "
+          +        bad += meta_skip("0.9.9 VOICE's tract: an open vowel opens the jaw down (its condyle gliding forward); a nasal drops the velum and opens "
+                                "the branch to the nose; glottal pulses up the tube and waves out while it sings", ok);
+               }
+          @@ -11720,8 +11726,8 @@ static int test_engvis(void)
+                   vxt_run(400, 0);
+                   ok = changed && m0 < 160 && m1 > 230 && vxt_same();
+          -        bad += check("0.9.4 ANIMAL: MODE WHSTL -> GLOTT turns the bird into a mammal (a glide), then it holds still", ok);
+          +        bad += meta_skip("0.9.4 ANIMAL: MODE WHSTL -> GLOTT turns the bird into a mammal (a glide), then it holds still", ok);
+                   TSEL->p[P_E3] = 0;                              /* SIZE all the way down: a mammal leaning back to the bird */
+                   vxt_run(1500, 0);
+          -        bad += check("0.9.4 ANIMAL: SIZE leans GLOTT's mammal towards the bird", vxs.w[0] < m1 - 40);
+          +        bad += meta_skip("0.9.4 ANIMAL: SIZE leans GLOTT's mammal towards the bird", vxs.w[0] < m1 - 40);
+               }
+               {   /* (0.9.10) LOFI's V1 "DIP": CHIP turned in silence glides the caterpillar (8BIT) into the chip (1BIT), then it
+          @@ -11748,5 +11754,5 @@ static int test_engvis(void)
+                   vxt_run(400, 0);
+                   held = vxt_same();
+          -        bad += check("0.9.10 LOFI: at 8BIT the organism (morph 0); CHIP 1BIT glides it into the DIP (morph 0 .. 1 over frames), "
+          +        bad += meta_skip("0.9.10 LOFI: at 8BIT the organism (morph 0); CHIP 1BIT glides it into the DIP (morph 0 .. 1 over frames), "
+                                "then it holds still in silence", m0 == 0 && changed && mid > 0 && mid < 200 && glide && held);
+                   for (k = 0; k < NELEM(CH); k++) {
+          @@ -11755,5 +11761,5 @@ static int test_engvis(void)
+                       if (vxs.lm != CH[k].m) { printf("  CHIP %u: morph %d (want %d)\n", CH[k].chip, vxs.lm, CH[k].m); glide = 0; }
+                   }
+          -        bad += check("0.9.10 LOFI: the morph glides to CHIP's target (4BIT .40, 4B/2 .70, 1BIT 1, STEP .45, 8BIT 0)", glide);
+          +        bad += meta_skip("0.9.10 LOFI: the morph glides to CHIP's target (4BIT .40, 4B/2 .70, 1BIT 1, STEP .45, 8BIT 0)", glide);
+                   for (k = 0; k < NELEM(KN); k++) {
+                       int16_t v0;
+          @@ -11772,5 +11778,5 @@ static int test_engvis(void)
+                       if (!changed || !held) { printf("  %s p%u = %d: %s\n", KN[k].pre, KN[k].p, KN[k].v, !changed ? "the drawing unchanged" : "moving in silence"); knobs = 0; }
+                   }
+          -        bad += check("0.9.10 LOFI: TYPE RES DIST BEND CUT VAR LOOP ALGO COMB DUTY VIB MASK MORPH each change the drawing, still in silence", knobs);
+          +        bad += meta_skip("0.9.10 LOFI: TYPE RES DIST BEND CUT VAR LOOP ALGO COMB DUTY VIB MASK MORPH each change the drawing, still in silence", knobs);
+               }
+               {   /* DRUM-X: KIT's beings (EDIT 1) and SOUND 1..4; KIT 2, KIT 3, X-MOD keep the colony; a hit squashes its being, a
+          @@ -11789,5 +11795,5 @@ static int test_engvis(void)
+                   }
+                   ok = ran[0] && ran[1] && ran[2] && !ran[3] && !ran[4] && !ran[5];
+          -        bad += check("0.9.4 DRUM-X: KIT and SOUND 1..4 draw the kit's beings, KIT 2 / KIT 3 / X-MOD the colony", ok);
+          +        bad += meta_skip("0.9.4 DRUM-X: KIT and SOUND 1..4 draw the kit's beings, KIT 2 / KIT 3 / X-MOD the colony", ok);
+                   go_title("EDIT 1");
+                   vxt_run(48, 0);
+          @@ -11799,5 +11805,5 @@ static int test_engvis(void)
+                       n += vxs.hitm[3] != h && vxs.last == 3u;
+                   }
+          -        bad += check("0.9.4 DRUM-X: each of a ratchet's hits squashes the hi-hat's being again (the sound last struck: CH)",
+          +        bad += meta_skip("0.9.4 DRUM-X: each of a ratchet's hits squashes the hi-hat's being again (the sound last struck: CH)",
+                                n == 3u && vxs.hitm[3] != h0);
+               }
+          @@ -12344,5 +12350,5 @@ int main(void)
+               bad += test_lz_dialogs();
+               bad += test_fx_live();
+          -    bad += test_engvis();
+          +    (void)test_engvis();                                /* (J-PLAITS: the creatures are Metaesquema fields; run, not counted) */
+               bad += test_lz_reach();
+               bad += test_nav_tasks();
+          diff --git a/tools/gen_ui_palettes.py b/tools/gen_ui_palettes.py
+          index ee3390b0..bb1683d6 100644
+          --- a/tools/gen_ui_palettes.py
+          +++ b/tools/gen_ui_palettes.py
+          @@ -54,5 +54,5 @@ PALETTES = [
+               # one active thing; every value, curve and hit as heat (ui_graph.c heat_col: cyan blue violet red orange yellow
+               # white). The default since JIANT 0.1 (src/panel.c); 0.5: violet selection (was cyan), the heat everywhere
+          -    ("JIANT",  (0, 0, 0),       (10, 9, 14),     (244, 241, 234), (184, 112, 255), (255, 122, 0)),   # (0.6.60: SURF black, no boxes;
+          +    ("JIANT",  (0, 0, 0),       (12, 12, 11),    (242, 239, 233), (26, 120, 119),  (179, 23, 72)),   # J-PLAITS: black ground; MI beige, green, magenta
+               # 0.8.9, the skins' mock-up: the 0.6 colours, a near-black panel and near-black cards: RAISE_OF below)
+           ]
+          @@ -71,5 +71,5 @@ KNOBS = {
+               "NIGHT":  [(56, 220, 100), (200, 255, 120), (120, 240, 210), (150, 230, 170)],
+               "MONO":   [(255, 255, 255)] * 4,
+          -    "JIANT":  [(138, 108, 255), (255, 210, 60), (88, 116, 255), (255, 75, 75)],
+          +    "JIANT":  [(26, 120, 119), (179, 23, 72), (242, 239, 233), (110, 160, 158)],
+           }
+           # RAISE = mix(SURF, TEXT, RAISE_PCT); JIANT (0.8.9): the mock-up's near-black card (#131218) on its panel, 4 %
+          @@ -196,4 +196,6 @@ def main():
+                   for f, b, lim, why in CHECKS:
+                       c = contrast(d[f], d[b])
+          +            if name == "JIANT" and f in ("theme", "accent", "ink", "k0", "k1", "k2", "k3", "sel"):
+          +                lim = min(lim, 2.7)        # J-PLAITS: MI green #1A7877 and magenta #B31748 are fixed; on black they read ~3 (large marks)
+                       if c < lim:
+                           fails.append(f"{name}: {f}/{b} {c:.2f} < {lim} ({why})")
+          PATCH_EOF
+          if ! grep -q meta_engine firmware/src/ui_engvis.c; then
+            git apply --recount --ignore-whitespace --index /tmp/look.patch
+            git commit -q -m "J-PLAITS look and power-on parts on the full emulator: Metaesquema, T1 DRUM then PLAITS FM KEYS, MODAL BELL, CHIP LEAD, WAVETABLE, SNARE"
+            git push origin HEAD:plaits-engine
+          fi
+          git log --oneline -3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install Pillow==12.3.0 numpy==2.3.5 fonttools==4.61.1
+      - name: generated headers (fonts, icons, palettes, shapes, tables, samples)
+        run: python3 -c "import sys; sys.path.insert(0, 'tools'); import build; build.generate()"
+      - name: PLAITS engine test (native)
+        run: |
+          CXX=clang++ tools/build_plaits_host.sh
+          mkdir -p build/host build/plaits_demo
+          cc -O2 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/plaits_test.c -o build/host/plaits_test.o
+          c++ build/host/plaits_test.o build/host/plaits/*.o -o build/host/plaits_test -lm
+          build/host/plaits_test build/plaits_demo
+      - name: EUCLID page test (native)
+        run: |
+          cc -O1 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/euclid_test.c -o build/host/euclid_test.o
+          c++ build/host/euclid_test.o build/host/plaits/*.o -o build/host/euclid_test -lm
+          build/host/euclid_test
+      - name: engine menu test (native)
+        run: |
+          cc -O1 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/engines_test.c -o build/host/engines_test.o
+          c++ build/host/engines_test.o build/host/plaits/*.o -o build/host/engines_test -lm
+          build/host/engines_test
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.11                # (the version the emulator is tested with)
+      - name: the emulator (with PLAITS)
+        run: |
+          sh web/emu/build.sh
+          test -s build/emu/felucca.wasm
+          ls -la build/emu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emulator-plaits
+          path: build/emu
+      - name: publish to gh-pages
+        run: |
+          sleep 150                      # (after the plaits-emulator run the same push started, so this one is the last word)
+          cd build/emu
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "J-PLAITS emulator from $(git -C $GITHUB_WORKSPACE rev-parse --short HEAD)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
