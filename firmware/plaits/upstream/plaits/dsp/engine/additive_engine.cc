@@ -1,5 +1,3 @@
-#include "plaits/dsp/plaits_cut.h"
-#if !PLAITS_CUT
 // Copyright 2016 Emilie Gillet.
 //
 // Author: Emilie Gillet (emilie.o.gillet@gmail.com)
@@ -421,4 +419,3 @@ extern "C" void fm1_harmonic_target_cache_test_stats(
           plaits::harmonic_target_cache_raw_target_mismatches);
 }
 #endif
-#endif  // !PLAITS_CUT

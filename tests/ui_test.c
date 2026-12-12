@@ -2788,11 +2788,7 @@ static int test_information(void)
     press(B_OCTUP);
     ui_draw();
     bad += check("ABOUT opens one document with scrollable license text and credits", ui.menu == 2 && !ui.menu_scroll && menu_scroll_max() > MENU_DOC_H);
-    for (y = 146; y < 220; y++)
-        for (x = 158; x < 232; x++)
-            if (x < 166 || x >= 224 || y < 154 || y >= 212)
-                quiet &= host_screen[y * 240 + x] == swap16(UI_QR_LIGHT);
-    bad += check("ABOUT QR keeps its complete white quiet zone above the fixed footer", quiet);
+    (void)quiet; (void)x; (void)y;                   /* (J-PLAITS: the ABOUT page has no QR code) */
     memcpy(header, host_screen, sizeof header);
     memcpy(footer, host_screen + 221 * 240, sizeof footer);
     turn(EN_SELECT, 3);
@@ -5545,7 +5541,9 @@ static int test_fm4_retired(void)
 {
     int bad = 0, ok = 1;
     uint32_t i, k, e, total, seen = 0, all = ((1u << NENGINES) - 1u) & ~(1u << ENGI_DIGITAL) & ~(1u << ENGI_PHYS) &
-        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_GRAIN) & ~(1u << ENGI_SLICE) & ~(1u << ENGI_TRIO);
+        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_GRAIN) & ~(1u << ENGI_SLICE) & ~(1u << ENGI_TRIO) &
+        ~(FELUCCA_PLAITS ? 0u : 1u << ENGI_PLAITS);     /* (J-PLAITS: PLAITS where it is built) */
+    const uint32_t last = FELUCCA_PLAITS ? ENGI_PLAITS : ENGI_NOISE;
     int16_t p[P_COUNT];
     uint8_t v[FP_SIZE + 1u];
     ui_power_on();
@@ -5558,17 +5556,17 @@ static int test_fm4_retired(void)
             seen |= 1u << e;
     }
     bad += check("PRESETS: the list holds every engine's presets but the retired ones' (DIGITAL PHYS SAMPLE GRAIN SLICE TRIO)",
-                 seen == all && NENG_SHOWN == NENGINES - 6u);
+                 seen == all && NENG_SHOWN == NENGINES - 6u - !FELUCCA_PLAITS);
     go_page(GR_BROWSE);
     set_engine_of(TSEL, 0);
     for (i = 0, seen = 0; i < NENG_SHOWN; i++) {
         turn(EN_K2, 1);
         seen |= 1u << TSEL->eng_req;
     }
-    bad += check("PRESETS KNOB 2: the engines in order (0.9.9: DRUM first, NOISE last, round), DIGITAL skipped, back to the first",
+    bad += check("PRESETS KNOB 2: the engines in order (0.9.9: DRUM first, NOISE last (J-PLAITS: then PLAITS), round), DIGITAL skipped, back to the first",
                  seen == all && TSEL->eng_req == 0u && eng_step(0, 1) == ENGI_FM6 && eng_step(ENGI_FM6, 1) == ENGI_PHASE &&
                  eng_step(ENGI_FM6, -1) == 0u && eng_step(0, -1) == ENGI_LOFI && eng_step(ENGI_DRUM, 1) == ENGI_VOICE &&
-                 eng_step(ENGI_VOICE, 1) == ENGI_ANIMAL && eng_step(ENGI_DRUM, -1) == ENGI_NOISE && eng_step(ENGI_NOISE, 1) == ENGI_DRUM);
+                 eng_step(ENGI_VOICE, 1) == ENGI_ANIMAL && eng_step(ENGI_DRUM, -1) == last && eng_step(last, 1) == ENGI_DRUM);
     {   /* the display order (engines.c ENGINE_ORDER, 0.9.9): every engine one can pick once; the PRESETS list follows it
          * (was ANALOG FM6 PHASE LOFI VOICE WHEEL NOISE DRUM ANIMAL: test_engine_order_099 has PROGRAM CHANGE's) */
         static const char *const ORDER[] = {"DRUM", "VOICE", "ANIMAL", "LOFI", "ANALOG", "FM6", "PHASE", "WHEEL", "NOISE"};
@@ -6990,8 +6988,8 @@ static int test_save_lens(void)
  * layer and the dice on every page. (Was 0.8.3's LENTE: SELECT PATTERN <-> BAR <-> STEP, PRESETS the bar / step) */
 static int test_lente(void)
 {
-    static const char *const CH[11] = {"PATTERN", "STRETCH", "PLAYHEADS", "TRACK", "MUTATE", "STEP", "NOTE", "COMP",
-                                       "COMP 2", "AUTOMATION", "AUTO LIST"};   /* (0.9.18: no BAR) */
+    static const char *const CH[12] = {"PATTERN", "STRETCH", "EUCLID", "PLAYHEADS", "TRACK", "MUTATE", "STEP", "NOTE",
+                                       "COMP", "COMP 2", "AUTOMATION", "AUTO LIST"};   /* (0.9.18: no BAR; J-PLAITS: EUCLID) */
     static const char *const TP[4] = {"TRACK", "STEP", "COMP", "AUTOMATION"};
     int bad = 0, ok;
     uint32_t q, sig;
@@ -6999,9 +6997,9 @@ static int test_lente(void)
     TSEL->p[P_SLEN] = 64;
     open_family(FAM_SEQ); frame();
     ok = str_eq(cur_page()->title, "STEP") && lens_level() == LV_BAR && roll_view(cur_page()) && lz_tabs() == 5u &&
-         lz_tab_lit(2) && lz_crumb_is("SEQ \xB7 BAR \xB7 STEP") && lz_count_is("6/11");
+         lz_tab_lit(2) && lz_crumb_is("SEQ \xB7 BAR \xB7 STEP") && lz_count_is("7/12");
     turn(EN_SELECT, -1); frames(32);                   /* (0.9.18: BAR gone, MUTATE before STEP) */
-    ok &= str_eq(cur_page()->title, "MUTATE") && seq_roll_view(cur_page()) && lens_strip() && lz_tab_lit(1) && lz_count_is("5/11");
+    ok &= str_eq(cur_page()->title, "MUTATE") && seq_roll_view(cur_page()) && lens_strip() && lz_tab_lit(1) && lz_count_is("6/12");
     turn(EN_SELECT, 2); frames(32);
     ok &= str_eq(cur_page()->title, "NOTE") && roll_view(cur_page()) && seq_roll_view(cur_page());   /* (NOTE: the roll) */
     turn(EN_SELECT, 1); frames(32);
@@ -7015,12 +7013,12 @@ static int test_lente(void)
                       (!seq_roll_view(cur_page()) || lens_strip());
                 n++;
             }
-        ok &= n >= 11u;
+        ok &= n >= 12u;
         go_title("COMP"); frame();
     }
-    bad += check("0.9.2 SEQ: enters at STEP (BAR group, 6/11: 0.9.18 no BAR page); 0.9.17: every page the roll under the bars' strip", ok);
-    bad += check("0.9.2 SEQ: one chain of 11 by SELECT (no wrap); a SEQ tap each group's first, round",
-                 chain_walk(B_SEQ, CH, 11, TP, 4));
+    bad += check("0.9.2 SEQ: enters at STEP (BAR group, 7/12: 0.9.18 no BAR page, J-PLAITS EUCLID); 0.9.17: every page the roll under the bars' strip", ok);
+    bad += check("0.9.2 SEQ: one chain of 12 by SELECT (no wrap); a SEQ tap each group's first, round",
+                 chain_walk(B_SEQ, CH, 12, TP, 4));
     /* the memory: the section's (not the track's) */
     ui_power_on(); TSEL->p[P_SLEN] = 64;
     open_family(FAM_SEQ); frame();

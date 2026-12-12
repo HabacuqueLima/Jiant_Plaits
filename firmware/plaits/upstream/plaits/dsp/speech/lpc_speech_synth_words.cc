@@ -1,5 +1,3 @@
-#include "plaits/dsp/plaits_cut.h"
-#if !PLAITS_CUT
 // Copyright 2016 Emilie Gillet.
 //
 // Author: Emilie Gillet (emilie.o.gillet@gmail.com)
@@ -1573,4 +1571,3 @@ const LPCSpeechSynthWordBankData word_banks_[] = {
 };
 
 }  // namespace plaits
-#endif  // !PLAITS_CUT

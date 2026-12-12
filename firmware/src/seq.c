@@ -1807,6 +1807,7 @@ static void chord_glide(track_t *t, const uint8_t *nn, const uint8_t *vv, uint32
             int32_t d;
             if (mo_out[ti][o[i]]) { mo_send(0x80u | trk_midi_ch(ti), mo_out[ti][o[i]] - 1u, 0); mo_out[ti][o[i]] = 0; }
             v->note = n[i];
+            glide_from_trk(t, v);                       /* (0.9.8) VOICE's S-curve from where it sounds */
             v->pitch16 = ((int32_t)n[i] + tr) * 16 + t->pfx_rpit;
             d = v->pitch16 - v->pitch_cur;
             v->gstep = glide_q8(d, ticks);
@@ -1831,6 +1832,7 @@ static void chord_glide(track_t *t, const uint8_t *nn, const uint8_t *vv, uint32
                     }
         } else if (v) {                                 /* an old one left: to the nearest new note, fading out */
             int32_t d;
+            glide_from_trk(t, v);
             v->pitch16 = (cg_near(o[i], n, b, 0) + tr) * 16 + t->pfx_rpit;
             d = v->pitch16 - v->pitch_cur;
             v->gstep = glide_q8(d, ticks);

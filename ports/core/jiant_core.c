@@ -293,8 +293,12 @@ static uint32_t js_len(uint32_t id)
         memcpy(raw, &up_bank[id - 6u], sizeof up_bank[0]);
         return (uint32_t)sizeof up_bank[0];
     }
-    if (id == 9u)                                        /* (the retired FM6 patches: none) */
-        return 0;
+    if (id == 9u) {
+        if (!upf_valid(&upf))
+            return 0;
+        memcpy(raw, &upf, sizeof upf);
+        return (uint32_t)sizeof upf;
+    }
     return web_bk_len(id);
 }
 
@@ -382,12 +386,12 @@ JC_API int jiant_state_load(const uint8_t *buf, size_t len)
     return rc;
 }
 
-JC_API void jiant_generate(uint32_t genre, uint32_t seed, uint32_t energy, uint32_t form)   /* (J-PLAITS: GEN is gone) */
+JC_API void jiant_generate(uint32_t genre, uint32_t seed, uint32_t energy, uint32_t form)
 {
-    (void)genre; (void)seed; (void)energy; (void)form;
+    web_gen(genre, seed, energy, form);
 }
-JC_API uint32_t jiant_genre_count(void) { return 0; }
-JC_API const char *jiant_genre_name(uint32_t i) { (void)i; return ""; }
+JC_API uint32_t jiant_genre_count(void) { return web_gen_count(); }
+JC_API const char *jiant_genre_name(uint32_t i) { return web_gen_name(i); }
 JC_API int jiant_song_select(uint32_t s) { return (int)web_song_select(s); }
 
 /* ------------------------------------------------------------------ samples (firmware/src/smp_slots.c) --- */

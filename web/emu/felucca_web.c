@@ -520,7 +520,21 @@ EXPORT uint8_t *web_anim_levels(void)
     return lv;
 }
 
-/* (J-PLAITS) web_gen*: gone with GEN (the page checks for them) */
+/* (0.6.91) the song generator from the page or a bench (web/emu/gen_bench.mjs): a genre (0 RANDOM, 1 + the genre's
+ * index, 0.8.6: web_gen_count() + 1 EXPLORE), a seed 0..9999, an energy 0..100, a form (0 LOOP, 1 PARTS, 2 SONG); the
+ * piece's name after */
+EXPORT void web_gen(uint32_t genre, uint32_t seed, uint32_t energy, uint32_t form)
+{
+    gp.genre = (uint8_t)(genre % (NGENRE + 2u));
+    gp.seed = (uint16_t)(seed % 10000u);
+    gp.energy = (uint8_t)(energy > 100u ? 100u : energy);
+    gp.form = (uint8_t)(form % 3u);
+    gen_go();
+    gp.sig = gen_sig();
+}
+EXPORT const char *web_gen_last(void) { return gp.last; }
+EXPORT uint32_t web_gen_count(void) { return NGENRE; }
+EXPORT const char *web_gen_name(uint32_t i) { return GENRE[i % NGENRE].name; }
 
 /* for the test and the bench (web/emu/emu_test.mjs), a heavy song straight into the tracks (as hostsim's
  * renders set them): T1 FM6 PAD, T2 TRIO (its first preset; PHYS, retired in TONIC, was here), T3 VOICE CHOIR AAH (GRAIN, retired in JIANT, was here), 4-note chords on all 16
@@ -593,7 +607,13 @@ EXPORT uint32_t web_bk_put(uint32_t id, uint32_t len)   /* the bytes in web_bk_b
         return st_save(OBJ_SONGIDX, raw, len) ? 4u : 0u;
     }
     if (id == 6u || id == 7u) return !len ? 0u : st_save(OBJ_UPRESET0 + id - 6u, raw, len) ? 4u : 0u;   /* user presets */
-    return id == 1u || id == 8u || id == 9u || (id >= 2u && id <= 5u) ? 0u : 1u;   /* (settings, the retired bank, the current song's
+    if (id == 9u) {                                    /* their FM6 patches */
+        if (!len) return 0;
+        if (len != sizeof upf || !upf_valid((const upf_t *)raw)) return 2;
+        memcpy(&upf, raw, sizeof upf);
+        return upf_save() == 2 ? 4u : 0u;
+    }
+    return id == 1u || id == 8u || (id >= 2u && id <= 5u) ? 0u : 1u;   /* (settings, the retired bank, the current song's
                                                          * sections: the songs' ids carry them) */
 }
 EXPORT uint32_t web_bk_len(uint32_t id)   /* the object as it is now, into web_bk_buf(): its length, 0 none */

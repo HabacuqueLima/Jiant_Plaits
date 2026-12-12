@@ -46,8 +46,8 @@ static uint32_t lfo_rand(track_t *t)
 
 /* (JIANT 0.5) ANALOG's FILTER TYPE COMB: the part's sum through a feedback comb, tuned to its newest note moved by
  * CUT (+-32 semitones; 64: the note: a resonance at the pitch), RES its feedback (up to ~0.99: long metallic rings);
- * the level kept about the dry's. One line a part (COMB_LEN samples) */
-#define COMB_LEN 512u                            /* (J-PLAITS: was 1024, down to ~86 Hz now: 6 KB of the FM-1's pool for PLAITS) */
+ * the level kept about the dry's. One line a part (1024 samples: down to ~43 Hz) */
+#define COMB_LEN 1024u
 static int16_t comb_buf[NTRK][COMB_LEN] __attribute__((section(".pool")));   /* (0.6: six tracks, in the pool) */
 static uint16_t comb_w[NTRK];
 static int16_t comb_p16[NTRK];
@@ -236,8 +236,10 @@ static __attribute__((noinline)) void track_filter(track_t *t, int32_t *out, uin
  * whole filter (track_filter). Its own function: the audio ISR's loop stays as it was */
 static __attribute__((noinline)) void track_post(track_t *t, const engine_t *e, int32_t *out, uint32_t n)
 {
-    (void)e;
-    track_filter(t, out, n, 0, t->p[P_FCUT], t->p[P_FRES]);
+    if (e == &ENG_ANALOG)
+        track_filter(t, out, n, 1, t->p[P_E4], t->p[P_E5]);
+    else
+        track_filter(t, out, n, e == &ENG_LOFI, t->p[P_FCUT], t->p[P_FRES]);
 }
 
 static uint32_t beat_samples(void);                     /* (fx.c) */
@@ -518,6 +520,18 @@ static voice_t *voice_alloc(track_t *t, uint32_t note)
     return voice_reuse(t, &t->v[best == np ? 0 : best]);
 }
 
+/* (VOICE) a glide sets out from where the voice sounds: the S-curve (eng_formant.c glide_sung) folded into pitch_cur (a
+ * new note mid-glide: no jump) */
+static void glide_from(voice_t *v)
+{
+    v->pitch_cur = (glide_sung(v) + 128) >> 8;
+    v->gfrom = (int16_t)v->pitch_cur;
+}
+static __attribute__((noinline)) void glide_from_trk(const track_t *t, voice_t *v)   /* (a legato note, a chord glide) */
+{
+    if (ENGINES[t->engine % NENGINES] == &ENG_FORMANT)
+        glide_from(v);
+}
 
 /* glide: RATE = a fixed speed, TIME = the same time for any interval. (0.9.8) glide 2: VOICE singing words, a legato
  * note with GLIDE 0: a singer's ~60 ms */
@@ -557,6 +571,8 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
     v->active = 1;
     v->stage = 1;
     v->age = ++vage;
+    if (e == &ENG_FORMANT)
+        glide_from(v);
     v->fin_d = 0;
     v->gacc = 0;
     v->pitch16 = ((int32_t)note + trk_trans(t)) * 16 + t->pfx_rpit;   /* (pfx.c RANDOM: 0 but while it is held) */
@@ -586,7 +602,8 @@ static void voice_start(track_t *t, voice_t *v, uint32_t note, uint32_t vel, int
             v->s[6] = s6;
         if (keep & 0x80u)
             v->s[7] = s7;
-
+        if (e == &ENG_LOFI && t->p[P_LRTRG] && t->p[P_E1] >= RW_BYTE)   /* (0.6.12) RTRG: BYTE's / FLOAT's time from 0 */
+            v->ph[0] = v->ph[1] = 0;
     }
 }
 
@@ -613,12 +630,14 @@ static void mono_play(track_t *t, uint32_t note, uint32_t vel, int retrig, int g
             }
         } else {                                            /* legato: new pitch, same envelope */
             v->note = (uint8_t)note;
+            glide_from_trk(t, v);
             v->pitch16 = ((int32_t)note + trk_trans(t)) * 16 + t->pfx_rpit;
             v->mvel = t->m_vel;
             v->mrnd = t->m_rnd;
             if (vel > v->vel && nv == 1u)
                 v->vel = (uint8_t)vel;
-            glide_set(t, v, glide);
+            /* (0.9.8) VOICE singing words: a legato note glides a little even with GLIDE 0 (a singer's ~60 ms) */
+            glide_set(t, v, glide ? glide : ENGINES[t->engine % NENGINES] == &ENG_FORMANT && t->p[P_VLANG] ? 2 : 0);
         }
     }
     t->mono_note = (uint8_t)note;
@@ -803,7 +822,7 @@ static void engine_block(track_t *t)
             d = d ? d : &e->edit[i];
             /* (0.9.17) a value with names: only a new name dips; VOICE's THEME and LOOP never (the words, not the
              * sound: a THEME swept dipped at every one of its values, a held note crackling) */
-            if (d->fmt == F_ENUM || (d->names &&
+            if (d->fmt == F_ENUM || (d->names && !(d >= FMT_WDESC && d < FMT_WDESC + 8) &&
                                      name_of(d, t->p[P_E0 + i], &k) != name_of(d, t->pe_old[i], &k)))
                 break;
             t->pe_old[i] = t->p[P_E0 + i];
@@ -1071,8 +1090,8 @@ static uint32_t track_render(track_t *t, int32_t *out, uint32_t n)
     if (nr && e == &ENG_DRUM)                           /* (0.6.16) DRUM-X: DRV and the knee on the kit's sum */
         drum_bus(t, out, n);
     if (nr && (t->p[P_FTYPE] || t->p[P_FCUT] < 127 || t->p[P_FRES] || tf_on[(uint32_t)(t - trk) % NTRK] ||
-               (e == &ENG_DRUM && (t->p[P_LD_FLT] || t->p[P_ED_FLT])) ||   /* (0.6.81: its only filter, for the
-                                                         * LFO / ENV -> FILTER) */
+               ((e == &ENG_WHEEL || e == &ENG_DRUM) && (t->p[P_LD_FLT] || t->p[P_ED_FLT])) ||   /* (0.6.81: their
+                                                         * only filter, for the LFO / ENV -> FILTER) */
                tf_xb[(uint32_t)(t - trk) % NTRK] || tf_cmb[(uint32_t)(t - trk) % NTRK]))
         /* (JIANT 0.5) the FILTER (track_post); 0.6.8: and a block more to leave the chain (track_filter's fade) */
         track_post(t, e, out, n);

@@ -41,11 +41,12 @@ typedef struct { const char *t, *nm; uint8_t g, lv; } nv_t;   /* PAGES title (HO
 typedef struct { const char *nm, *tab; } ng_t;                /* a group: its name, its tab's when the name is too wide */
 typedef struct { const nv_t *e; const ng_t *g; uint8_t n, ng; } ch_t;
 #define NV(t, nm, g, lv) {t, nm, g, lv}
-static const nv_t CE_HOME[] = {NV(0, "ECO", 0, 0), NV(0, "MACROS", 0, 0), NV(0, "BEING", 1, 1), NV(0, "ROUTES", 1, 1)};
-static const ng_t CG_HOME[] = {{"ECO", 0}, {"BEING", 0}};   /* (J-PLAITS: GEN, the third group, is gone) */
+static const nv_t CE_HOME[] = {NV(0, "ECO", 0, 0), NV(0, "MACROS", 0, 0), NV(0, "BEING", 1, 1), NV(0, "ROUTES", 1, 1),
+                               NV(0, "GEN 1", 2, 2), NV(0, "GEN 2", 2, 2), NV(0, "GEN 3", 2, 2)};
+static const ng_t CG_HOME[] = {{"ECO", 0}, {"BEING", 0}, {"GEN", 0}};
 static const nv_t CE_SYN[] = {NV("EDIT 1", 0, 0, 0), NV("EDIT 2", 0, 0, 0), NV("FILTER", 0, 1, 1), NV("MORPH", 0, 1, 1),
                               NV("RETRIG", 0, 1, 1), NV("ROTOR", 0, 1, 1), NV("VOICE", 0, 1, 1), NV("VOICE 2", 0, 1, 1),
-                              NV("FOCUS", 0, 2, 2),
+                              NV("WORDS", 0, 1, 1), NV("FOCUS", 0, 2, 2),
 #if FELUCCA_HOST_POWER
                               NV("TRIG", 0, 3, 1), NV("REC", 0, 3, 1), NV("TRAVEL", 0, 3, 1), NV("SOURCE", 0, 3, 1),
                               NV("PITCH", 0, 3, 1),   /* (ports/) SAMPLE's, GRAIN's (ui.c page_visible) */
@@ -130,8 +131,10 @@ static uint32_t sec_of_fam(uint32_t f)
             return s;
     return SEC_HOME;
 }
-static int dlg_on(void) { return ui.confirm != 0; }   /* a dialog over the page */
-static uint32_t nav_sec(void) { return ui.home ? SEC_HOME : sec_of_fam(PAGES[ui.page].fam); }
+static int gen_on(void) { return ui.confirm == CF_DICE_ALL; }   /* GEN: HOME's last group (the generator's screen) */
+static int dlg_on(void) { return ui.confirm && ui.confirm != CF_DICE_ALL; }   /* a dialog over the page */
+static uint32_t gen_page(void);                         /* (gen.c) */
+static uint32_t nav_sec(void) { return ui.home || gen_on() ? SEC_HOME : sec_of_fam(PAGES[ui.page].fam); }
 /* entry e of section sec: its PAGES index shown now (NPAGES: not on this track, LOAD ECO's, HOME's own) */
 static uint32_t nv_page(uint32_t sec, uint32_t e)
 {
@@ -154,7 +157,7 @@ static uint32_t nav_cur(void)
     uint32_t sec = nav_sec(), key = nav_key(sec), e = nav_mem(key), k, pass, s;
     const ch_t *c = &CHAINS[key];
     if (sec == SEC_HOME)
-        return (ui.hlv ? 2u : 0u) + (ui.hset[ui.hlv ? 1 : 0] & 1u);
+        return gen_on() ? 4u + gen_page() : (ui.hlv ? 2u : 0u) + (ui.hset[ui.hlv ? 1 : 0] & 1u);
     s = ((((ui.page * 31u + key) * 131u + e) * 257u + TSEL->eng_req) * 8191u + (uint32_t)(uint16_t)TSEL->p[P_E1]) * 7u +
         sys_load + 1u;
     if (s == ui.nav_sig)
@@ -180,9 +183,9 @@ static uint32_t nav_cur(void)
 static uint32_t nav_lv(void) { return nav_ch(nav_sec())->e[nav_cur()].lv; }   /* the 0.8.5 lens level it is drawn as */
 static uint32_t pd_level(void) { return nav_lv(); }
 static uint32_t save_level(void) { return nav_lv(); }
-static uint32_t home_level(void) { return ui.hlv ? 1u : 0u; }
+static uint32_t home_level(void) { return gen_on() ? 2u : ui.hlv ? 1u : 0u; }
 static uint32_t home_set(void) { return ui.hset[home_level() & 1u] & 1u; }
-static int home_macros(void) { return ui.home && !ui.menu && home_set(); }   /* MACROS / ROUTES: M1..M4 */
+static int home_macros(void) { return ui.home && !ui.menu && !gen_on() && home_set(); }   /* MACROS / ROUTES: M1..M4 */
 /* the entries shown now (on this track, at this LOAD), in order: their indices in v; how many */
 static uint32_t nav_list(uint32_t sec, uint8_t *v)
 {
@@ -197,6 +200,8 @@ static void go_home(void);
 static void page_entered(void);
 static void page_flash(void);
 static void confirm_open(uint32_t kind, uint32_t trk);
+static void gen_open(void);
+static void gen_page_put(uint32_t p);
 static int chain_busy(void);
 static void ui_message(const char *s);
 static uint32_t fx_mod_of(uint32_t i);
@@ -216,14 +221,30 @@ static void nav_go(uint32_t sec, uint32_t e, int outside)
     e = k;
     nav_mem_put(key, e);
     if (sec == SEC_HOME) {
-        ui.hlv = (uint8_t)(e >> 1);
-        ui.hset[e >> 1] = (uint8_t)(e & 1u);
+        if (e >= 4u) {                                  /* GEN: the generator's screen, HOME's last group */
+            if (!gen_on()) {
+                if (chain_busy()) {
+                    ui_message("STOP TO EDIT");
+                    return;
+                }
+                confirm_open(CF_DICE_ALL, song.sel);
+                gen_open();
+            }
+            gen_page_put(e - 4u);
+        } else {
+            if (gen_on())
+                ui.confirm = 0;
+            ui.hlv = (uint8_t)(e >> 1);
+            ui.hset[e >> 1] = (uint8_t)(e & 1u);
+        }
         if (!ui.home)
             go_home();
         ui.force = 1;
         page_flash();
         return;
     }
+    if (gen_on())
+        ui.confirm = 0;
     i = nv_page(sec, e);
     ui.page = (uint8_t)i;
     ui.home = 0;

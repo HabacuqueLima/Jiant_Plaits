@@ -81,6 +81,8 @@ static int song_stage(uint32_t s, uint32_t row)
             d->p[i] = (int16_t)param_fit(param_desc_of(e, i), t->p[i]);
         memcpy(d->step, t->step, sizeof d->step);
         proj_steps(d->step, e);
+        fm6_unpack(p->fm6[k], d->fm6);
+        fm6_sanitize(d->fm6);
     }
     sec_stage.motion = p->motion;
     memcpy(sec_stage.dx, p->dx, sizeof sec_stage.dx);
@@ -364,6 +366,8 @@ static void song_poll(void)
     uint32_t k;
     if (chain.applied) {
         chain.applied = 0;
+        for (k = 0; k < NTRK; k++)
+            fm6_adopt(k);                             /* (an FM6 track's SLOT: F n or OWN) */
         sync_reload = 1;
         ui.force = 1;
     }

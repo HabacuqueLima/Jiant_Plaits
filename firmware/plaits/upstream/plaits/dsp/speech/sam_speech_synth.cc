@@ -1,5 +1,3 @@
-#include "plaits/dsp/plaits_cut.h"
-#if !PLAITS_CUT
 // Copyright 2016 Emilie Gillet.
 //
 // Author: Emilie Gillet (emilie.o.gillet@gmail.com)
@@ -186,4 +184,3 @@ void SAMSpeechSynth::Render(
 }
 
 }  // namespace plaits
-#endif  // !PLAITS_CUT

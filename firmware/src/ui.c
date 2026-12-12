@@ -502,7 +502,7 @@ static uint32_t large_kind(void)
         return LK_TALL;
     g = cur_page()->graph;
     return g == GR_BROWSE || g == GR_SLOTS || g == GR_USER || g == GR_PATS || g == GR_SONG || g == GR_ROLL ||
-           g == GR_CHANCE || g == GR_COMP || g == GR_EVENTS || g == GR_LIVE ? LK_LABEL : LK_TALL;
+           g == GR_CHANCE || g == GR_COMP || g == GR_EVENTS || g == GR_LYRIC || g == GR_LIVE ? LK_LABEL : LK_TALL;
 }
 /* the geometry of the page shown: the cards' height, the panel's top and height. (0.8.5) A lens page (lz_on): the
  * mock-up's (LZ_*), under its level tabs; a layer's map over it: the usual layout */
@@ -564,13 +564,16 @@ static int page_visible(uint32_t i)
     if (PAGES[i].graph == GR_SONG && PAGES[i].fam == FAM_SEQ)
         return 0;                                       /* (0.6.24) the song in one place: SAVE > ARRANGE (SEQ > SONG
                                                          * was the same page twice; kept in the table: its index) */
-    if (!FELUCCA_PERF_BUF && (PAGES[i].graph == GR_SLCR || PAGES[i].graph == GR_SLPIT))
-        return 0;                                       /* (J-PLAITS, the FM-1) no SLICER */
     if (sys_load == LOAD_ECO && ((PAGES[i].graph == GR_SLCR || PAGES[i].graph == GR_SLPIT) ||
                                  (PAGES[i].fam == FAM_FX && PAGES[i].id[0] == G_CRATE)))
         return 0;                                       /* (0.6.30) LOAD ECO: no SLICER, no chorus: their pages gone */
-    if (PAGES[i].graph == GR_MORPH)                     /* (0.6.45) MORPH: ANALOG's plain waves */
-        return trk_eng(TSEL) == ENGI_ANALOG;
+    if (PAGES[i].graph == GR_MORPH) {                   /* (0.6.45) MORPH: ANALOG's plain waves, PHASE, LOFI's (not BYTE FLOAT) */
+        uint32_t e = trk_eng(TSEL);
+        return e == ENGI_ANALOG || ENGINES[e] == &ENG_PHASE ||   /* (0.6.81: every ANALOG WAVE) */
+               (ENGINES[e] == &ENG_LOFI && TSEL->p[P_E1] < RW_BYTE);
+    }
+    if (PAGES[i].graph == GR_LYRIC)                     /* (0.8.5) WORDS: VOICE's */
+        return trk_engp(TSEL) == &ENG_FORMANT;
     if (PAGES[i].graph == GR_PATS || PAGES[i].graph == GR_CHANCE)   /* (0.6.37) PHRASES, a step's CHANCE: out of the */
         return !ui.home && ui.page == i;               /* SEQ pages' cycle (only where code put the screen) */
     if (PAGES[i].graph == GR_DXSND || PAGES[i].graph == GR_DXIMG)   /* (0.6.48: IMAGE) */
@@ -578,14 +581,16 @@ static int page_visible(uint32_t i)
     if (PAGES[i].scope == SC_TRACK && PAGES[i].id[0] >= P_LN0 && PAGES[i].id[0] <= P_LN7)
         return trk_eng(TSEL) == ENGI_DRUM;
     if (PAGES[i].graph == GR_FOCUS)                     /* (0.8.5) FOCUS: a synth's (FM6: OPERATOR, DRUM: SOUND) */
-        return trk_eng(TSEL) != ENGI_DRUM &&
+        return trk_eng(TSEL) != ENGI_DRUM && trk_eng(TSEL) != ENGI_FM6 &&
                !(FELUCCA_FM4 && trk_eng(TSEL) == ENGI_DIGITAL);
     if (PAGES[i].id[0] == P_ALLOC)                      /* (0.8.5) VOICE 2: not a kit's */
         return trk_eng(TSEL) != ENGI_DRUM;
-    if (PAGES[i].fam == FAM_EDIT && PAGES[i].id[0] == P_WRDEP)   /* (0.7.8) ROTOR: WHEEL's, gone */
-        return 0;
-    if (PAGES[i].id[0] == P_LRTRG && PAGES[i].id[1] == 0xFFu)   /* (0.6.12) RETRIG: LOFI's, gone */
-        return 0;
+    if (PAGES[i].graph >= GR_FMOP && PAGES[i].graph <= GR_FMENV)   /* (0.6.10) OPERATOR, OP ENV, OPERATOR 2: FM6's */
+        return trk_eng(TSEL) == ENGI_FM6;
+    if (PAGES[i].fam == FAM_EDIT && PAGES[i].id[0] == P_WRDEP)   /* (0.7.8) ROTOR: WHEEL's */
+        return trk_engp(TSEL) == &ENG_WHEEL;
+    if (PAGES[i].id[0] == P_LRTRG && PAGES[i].id[1] == 0xFFu)   /* (0.6.12) RETRIG: LOFI BYTE / FLOAT's */
+        return trk_engp(TSEL) == &ENG_LOFI && TSEL->p[P_E1] >= RW_BYTE;
     if (PAGES[i].scope == SC_TRACK && PAGES[i].id[0] == P_FTYPE)   /* (JIANT 0.5) FILTER: ANALOG's, or the part's */
         return (trk_eng(TSEL) == ENGI_ANALOG) == (PAGES[i].id[1] == P_E4);
     return !(PAGES[i].fam == FAM_EDIT && PAGES[i].id[0] >= P_FM1_ATK &&
@@ -662,7 +667,7 @@ static uint32_t lens_level(void)                        /* SEQ: the level the pa
     uint32_t g = PAGES[ui.page].graph;
     return g == GR_PATS || g == GR_SONG ? LV_PAT : g == GR_CHANCE ? LV_STEP : nav_lv();
 }
-static int home_lz(void) { return ui.home && !ui.menu && !dlg_on(); }
+static int home_lz(void) { return (ui.home && !ui.menu && !dlg_on()) || gen_on(); }   /* (GEN: HOME's) */
 static uint32_t lz_on(void) { return ((lens_on() || save_on() || fx_on() || pd_on() || home_lz()) && !ui.layer && !name_on()) || ui.menu == 1u || (ui.layer && !ui.menu); }
 static uint32_t lz_fam(void)                            /* which lens */
 {
@@ -670,7 +675,7 @@ static uint32_t lz_fam(void)                            /* which lens */
         return LZ_MENU;
     if (ui.layer)                                       /* .. a layer held: MAP . KNOBS . STATE (ui_layer.c) */
         return LZ_LAYER;
-    if (ui.home)
+    if (gen_on() || ui.home)
         return LZ_HOME;
     if (pd_on())
         return LZ_EDIT + pd_cur();
@@ -832,6 +837,19 @@ static uint32_t comp_ui(uint32_t c)                    /* a component's place in
 }
 static const char *const EV_NAMES[EV_N] = {"ALWAYS", "1:2", "2:2", "SKIP", "1:3", "2:3", "3:3", "1:4", "2:4", "3:4", "4:4",
                                            "1:8", "FIRST", "!FIRST"};   /* (0.6.92) EVERY */
+/* (0.6.92) a part of the step as a note value: n parts a step of the track's DIV (1/16: x2 1/32, x3 1/32T, x4 1/64 ..;
+ * a triplet or a bar's DIV, or an odd count: "xn") */
+static void rate_name(const track_t *t, uint32_t n, char *b)
+{
+    static const uint8_t BASE[10] = {4, 8, 16, 32, 0, 0, 2, 1, 0, 0};   /* N_DIV: 1/4 1/8 1/16 1/32 8T 16T 1/2 1/1 2BAR 4BAR */
+    uint32_t d = (uint32_t)clamp(t->p[P_SDIV], 0, 9), base = BASE[d], v = 0;
+    const char *tr = "";
+    if (n == 1u && base) { str_cpy(b, N_DIV[d], 8); return; }
+    if (base && (n == 2u || n == 4u || n == 8u)) v = base * n;
+    else if (base && (n == 3u || n == 6u)) { v = base * n * 2u / 3u; tr = "T"; }
+    if (!v) { b[0] = 'x'; fmt_int(b + 1, (int32_t)n); return; }
+    b[0] = '1'; b[1] = '/'; fmt_int(b + 2, (int32_t)v); str_cpy(b + str_len(b), tr, 2);
+}
 /* (0.9.18) a RATCH's DIV d as the note value its hits are apart: RAT_W steps (a synth's 4, a kit's 2) / d of the
  * track's DIV (at 1/16 a synth's 2 3 4 6 8: 1/8 1/8T 1/16 1/16T 1/32); else "/d" */
 static void rat_rate_name(const track_t *t, uint32_t d, char *b)
@@ -1269,11 +1287,66 @@ static int param_kept(uint32_t i)
 /* a retired preset kept as an alias (SAMPLE's, gone with it in JIANT): none now. -> the preset k stands for */
 static uint32_t preset_orig(const engine_t *e, uint32_t k) { (void)e; return k; }
 /* the presets of engine e that browsing shows before preset k (k = npresets: all of them) */
-/* browsing order: every engine in its own order (LOFI's BYTE / FLOAT order went with LOFI). preset_nth: the preset
- * shown n-th */
-static uint32_t preset_rank(const engine_t *e, uint32_t k) { (void)e; return k; }
-static uint32_t preset_nth(const engine_t *e, uint32_t n) { (void)e; return n; }
+/* (0.5.1) browsing order: LOFI's BYTE presets, then FLOAT's (appended in 0.5.1: the stored numbers stay), then the
+ * rest; every other engine in its own order. preset_nth: the preset shown n-th */
+static const uint8_t LOFI_ORDER[17] = {0, 1, 2, 8, 9, 10, 11, 3, 4, 5, 6, 7, 12, 13, 14, 15, 16};
+_Static_assert(sizeof LOFI_ORDER == NELEM(LOFI_PRESETS), "LOFI's browsing order: every preset once");
+static uint32_t preset_rank(const engine_t *e, uint32_t k)
+{
+    uint32_t i;
+    if (e == &ENG_LOFI)
+        for (i = 0; i < sizeof LOFI_ORDER; i++)
+            if (LOFI_ORDER[i] == k)
+                return i;
+    return k;
+}
+static uint32_t preset_nth(const engine_t *e, uint32_t n)
+{
+    return e == &ENG_LOFI && n < sizeof LOFI_ORDER ? LOFI_ORDER[n] : n;
+}
 #define preset_shown(e) (ENGINES[e]->npresets)
+
+#if !FELUCCA_FM4
+/* DIGITAL (engine 1, retired): t's sound = p, values as DIGITAL has them, converted to FM6 with a patch of its own
+ * (fm4_convert.c). Every path that brings a DIGITAL sound into a track ends here: a track never keeps engine 1 */
+static void fm4_apply(track_t *t, int16_t *p)
+{
+    uint8_t v[FP_SIZE + 1u];
+    uint32_t pr = fm4_convert(p, v), tr = trk_index(t), f;
+    fm6_set_patch(tr, v);
+    f = motion_guard();                               /* the audio ISR sees the old sound or the new one */
+    memcpy(t->p, p, sizeof t->p);
+    t->eng_req = ENGI_FM6;
+    t->preset = (uint8_t)pr;
+    motion_unguard(f);
+    fm6_adopt(tr);                                    /* SLOT OWN: the converted patch is the track's own */
+}
+static void fm4_track(track_t *t)                     /* t holds a DIGITAL sound (engine 1): convert it */
+{
+    int16_t p[P_COUNT];
+    memcpy(p, t->p, sizeof p);
+    fm4_apply(t, p);
+}
+/* DIGITAL preset k (a stored preset number of engine 1: the editor's PRESET, SET G_ENGSEL, an old project's
+ * power-on sound): its sound as a preset load sets it, converted. The sound only (not the steps, not param_kept) */
+static void fm4_load_preset(track_t *t, uint32_t k)
+{
+    int16_t p[P_COUNT];
+    uint32_t i;
+    load_begin(t, LOAD_SOUND);
+    panic_req |= (uint8_t)(1u << trk_index(t));
+    t->user = 0;
+    if (t == TSEL)
+        sync_reload = 1;
+    memcpy(p, t->p, sizeof p);
+    for (i = 0; i < P_E0; i++)
+        if (!param_kept(i))
+            p[i] = TP[i].def;
+    fm4_preset_values(p, k);
+    fm4_apply(t, p);
+    load_end(t);
+}
+#endif
 
 static void set_engine_of(track_t *t, uint32_t ei);
 /* preset pi of the engine the track asked for: the sound only (not the steps, not param_kept) */
@@ -1281,6 +1354,12 @@ static void apply_preset_to(track_t *t, uint32_t pi)
 {
     const engine_t *e = trk_engp(t);
     uint32_t i;
+#if !FELUCCA_FM4
+    if (trk_eng(t) == ENGI_DIGITAL) {
+        fm4_load_preset(t, pi);
+        return;
+    }
+#endif
     if (!FELUCCA_HOST_POWER && trk_eng(t) == ENGI_SAMPLE && pi == SMP_SET_PERC) {   /* SAMPLE preset 4 was PERC (retired, a stored */
         set_engine_of(t, ENGI_DRUM);                  /* number: the editor's PRESET, a favourite): DRUM's kit */
         return;                                       /* (core.h drum_from_perc) */
@@ -1311,12 +1390,17 @@ static void apply_preset_to(track_t *t, uint32_t pi)
     t->p[P_REL] = e->presets[pi].env[3];
     t->p[P_ED_FLT] = e->presets[pi].fenv;
     t->p[P_VOICE] = PR_MONO(&e->presets[pi]) ? V_LEGATO : V_POLY;   /* mono presets keep the legato feel */
+    if (e == &ENG_FORMANT) {                          /* (0.8.5) VOICE's words: LANG, LYRIC (0: its vowels) */
+        t->p[P_VLANG] = (int16_t)(e->presets[pi].xp & 3u);
+        t->p[P_VLYR] = (int16_t)(e->presets[pi].xp >> 2);
+    }
     {   /* the sends */
         static const uint8_t FX_DEF[4] = {0, 24, 28, 36};
         const preset_t *pr = &e->presets[pi];
         for (i = 0; i < 4u; i++)
             t->p[P_DIST + i] = (int16_t)(pr->fx[i] ? pr->fx[i] - 1 : FX_DEF[i]);
     }
+    fm6_track_loaded(t);                              /* FM6: the preset's patch (its SLOT) */
 #if FELUCCA_HOST_POWER
     hp_preset_x(t, e, pi);                            /* (ports/) SAMPLE GRAIN: their extra values (engines.c) */
 #endif
@@ -1332,6 +1416,12 @@ static void set_engine_of(track_t *t, uint32_t ei)
     if (eng_gone(ei % NENGINES))                     /* PHYS SAMPLE GRAIN SLICE (retired, core.h): ANALOG */
         ei = ENGI_PHYS_TO;
     e = ENGINES[ei % NENGINES];
+#if !FELUCCA_FM4
+    if (ei % NENGINES == ENGI_DIGITAL) {             /* DIGITAL (retired): its first preset, as FM6 */
+        fm4_load_preset(t, 0);
+        return;
+    }
+#endif
     load_begin(t, LOAD_SOUND);
     fm1_irq_off();
     t->eng_req = (uint8_t)(ei % NENGINES);
@@ -1386,6 +1476,7 @@ static void init_sound_of(track_t *t, uint32_t ei)
         t->p[ENVP[i]] = TP[ENVP[i]].def;
     for (i = 0; i < 4u; i++)
         t->p[P_DIST + i] = 0;
+    fm6_init_voice(t);
     load_end(t);
 }
 /* (0.9.9) the power-on, INIT SYSTEM and NEW PROJECT: part i (engines.c TRK_DEF) its engine with its preset's sound
@@ -1398,7 +1489,6 @@ static void power_sound_of(track_t *t, uint32_t i)
     apply_preset_to(t, TRK_DEF[i % NPART][1]);
     for (k = 0; k < 4u; k++)
         t->p[P_DIST + k] = 0;
-    t->p[P_TRANS] = 0;   /* (J-PLAITS: T4 GRAIN +1 octave and T6 PARTICLES +2 went with those parts) */
 }
 
 static void track_defaults(track_t *t)
@@ -1601,6 +1691,25 @@ static uint32_t eng_list_pos(uint32_t *total)
     return cur;
 }
 
+static void eng_list_step(int32_t direction)         /* the next / previous sound of the engine (wraps) */
+{
+    uint32_t total, cur = eng_list_pos(&total), e = trk_eng(TSEL), np = preset_shown(e), k, n;
+    if (total < 2u)
+        return;
+    n = (cur + (direction > 0 ? 1u : total - 1u)) % total;
+    if (n < np) {
+        apply_preset(preset_nth(ENGINES[e], n));        /* the n-th shown preset */
+    } else {
+        n -= np;
+        for (k = 0; k < UP_SLOTS; k++)
+            if (up_used(k) && up_engine(k) == e && !n--) {
+                up_load(k);
+                break;
+            }
+    }
+    preset_hinted();
+}
+
 static void preset_step(int32_t direction)
 {
     uint32_t total, cur = preset_pos(&total);
@@ -1680,6 +1789,7 @@ static uint32_t act_cols(void)                   /* the columns that are actions
     if (pg->graph == GR_MOTION || pg->graph == GR_PUNCH) return 8u;   /* (0.6.99) PUNCH: KNOB 4 CLEAR */
     if (pg->graph == GR_EVENTS) return 16u;     /* AUTO LIST: no knob is an action; OCT+ adds / toggles (ev_oct) */
     if (pg->graph == GR_TOOLS) return 15u;
+    if (pg->graph == GR_LYRIC) return 8u;       /* (0.8.5) WORDS: OCT+ TYPE (the lyric, ui_name.c) */
     if (pg->graph == GR_SONG)
         return 1u;                               /* (0.8.5) ADD a row (PLAY: the song) */
     if (pg->graph == GR_PATS)
@@ -1708,6 +1818,7 @@ static uint32_t act_col(void)
 {
     if (!ui.home && cur_page()->graph == GR_SONG) return 1u;
     if (!ui.home && cur_page()->graph == GR_EVENTS) return 5u;
+    if (!ui.home && cur_page()->graph == GR_LYRIC) return 4u;
     return !ui.home && cur_page()->graph == GR_PATS ? 2u : ui.act;
 }
 
@@ -1717,6 +1828,7 @@ static const char *act_name(uint32_t c)          /* column c's action (the foote
     uint32_t id = cur_page()->id[c & 3u];
     if (cur_page()->graph == GR_MOTION || cur_page()->graph == GR_PUNCH) return "CLEAR";
     if (cur_page()->graph == GR_EVENTS) return ev_act_name();
+    if (cur_page()->graph == GR_LYRIC) return "TYPE";
     if (cur_page()->graph == GR_TOOLS) {
         static const char *const actions[] = {"CLEAR", "INIT", "DELETE", "CLEAR", "INIT"};
         return actions[c < 5u ? c : 4u];
@@ -1739,6 +1851,7 @@ static int act_ready(void)
         return 0;
     if (cur_page()->graph == GR_MOTION) return !chain_busy() && motion_count(TSEL);
     if (cur_page()->graph == GR_EVENTS) return ev_act_ready();
+    if (cur_page()->graph == GR_LYRIC) return 1;
     if (cur_page()->graph == GR_TOOLS)                  /* one case per column: CLEAR PAT, INIT, DELETE ROW, CLEAR SONG */
         return !chain_busy() && (c == 0u ? !seq_is_empty(TSEL) || motion_count(TSEL) : c == 1u || c >= 4u ? 1 :
                                  c == 2u ? ui.song_row < chain_config.count : chain_config.count != 0u);

@@ -58,9 +58,8 @@ static const char *const N_PLAITS_MODEL[] = {
     "VCF", "PD", "FM6A", "FM6B", "FM6C", "TERR", "STRMC", "CHIP", "DUAL", "FOLD", "FM2", "FORM",
     "HARM", "WTBL", "CHRD", "SPCH", "GRAIN", "NOISE", "PART", "STRNG", "MODAL", "KICK", "SNARE", "HAT", 0};
 enum { PL_GRAIN = 16, PL_PART = 18, PL_MODAL = 20, PL_CHIP = 7, PL_SNARE = 22 };
-/* (J-PLAITS) TERR (5), HARM (12) and SPCH (15) are cut (their code and tables are not built: the FM-1 is short of flash): the knob skips
- * them (params.c enum_orig) and a stored one plays as its neighbour */
-static int32_t pl_model_orig(int32_t m) { return m == 5 || m == 12 ? 13 : m == 15 ? 14 : m; }
+/* (J-PLAITS) every one of the 24 models (the FM-1 build had cut TERR, HARM and SPCH) */
+static int32_t pl_model_orig(int32_t m) { return m; }
 
 /* a voice's slots: v->s[2] the first + 1 (0: none), v->s[3] how many. It still has them while every one is lent to it */
 static int pl_owns(const voice_t *v)

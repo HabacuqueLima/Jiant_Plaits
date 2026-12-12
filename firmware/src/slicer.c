@@ -20,11 +20,7 @@
  * while it plays, the global SWING; sample exact. With the SLICER OFF and no ramp left nothing goes through it.
  * perform.c borrows sl_buf as its REPEAT loop (sl_lent): STUT plays live meanwhile. */
 #define SL_NPAT 16
-#if FELUCCA_PERF_BUF
 #define SL_FR 8192u                     /* the recording: stereo frames, 22.05 kHz, 371 ms, 32 KB (a power of 2) */
-#else
-#define SL_FR 128u                      /* (J-PLAITS, the FM-1: core.h FELUCCA_PERF_BUF) a token line, never used */
-#endif
 #define SL_RAMP_LOG2 7
 #define SL_RAMP (1 << SL_RAMP_LOG2)     /* 128 samples, 2.9 ms */
 #define SL_SLOPE (32768 / SL_RAMP)
@@ -87,7 +83,7 @@ static void slicer_drop(void)    /* the recording dropped (perform.c takes the b
 
 static uint32_t sl_pattern(void) { return SL_PAT[(uint32_t)(song.g[G_SLPAT] - 1) % SL_NPAT]; }
 /* running or still fading: the routed tracks go through it */
-static int slicer_on(void) { return FELUCCA_PERF_BUF && sys_load != LOAD_ECO && (song.g[G_SLMODE] != SL_OFF || sl.gc || sl.w); }   /* (0.6.30: LOAD ECO
+static int slicer_on(void) { return sys_load != LOAD_ECO && (song.g[G_SLMODE] != SL_OFF || sl.gc || sl.w); }   /* (0.6.30: LOAD ECO
                                                                                                             * none) */
 static int slicer_routes(uint32_t k) { return k < NTRK && song.g[G_SLT1 + k] && slicer_on(); }
 static int slicer_fx(void) { return song.g[G_SLFX] && slicer_on(); }

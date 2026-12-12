@@ -80,6 +80,8 @@ static void host_tracks_init(void)                /* as felucca_init: defaults, 
             trk[k].step[i].time = ST_REST;
     }
     song.master_q12 = 4096;
+    if (!lyb_ok)
+        sing_init();                             /* (0.9.0: as felucca_init, VOICE's English generator words) */
     trk_live = NTRK;                             /* (the tests play all six: TRACKS 6) */
 }
 
@@ -100,12 +102,29 @@ static void host_preset_values(track_t *t, uint32_t e, uint32_t pi, const preset
     t->p[P_REL] = p->env[3];
     t->p[P_ED_FLT] = p->fenv;
     t->p[P_VOICE] = PR_MONO(p) ? V_LEGATO : V_POLY;
+    if (ENGINES[e] == &ENG_FORMANT) {             /* (0.8.5) VOICE's words: LANG, LYRIC (ui.c apply_preset_to) */
+        t->p[P_VLANG] = (int16_t)(p->xp & 3u);
+        t->p[P_VLYR] = (int16_t)(p->xp >> 2);
+    }
     for (i = 0; i < 4u; i++)
         t->p[P_DIST + i] = (int16_t)(p->fx[i] ? p->fx[i] - 1 : FX_DEF[i]);
+    fm6_track_loaded(t);                          /* FM6: the preset's patch (ui.c apply_preset_to) */
 }
 static void host_preset_req(track_t *t, uint32_t e, uint32_t pi)
 {
     uint32_t n = ENGINES[e]->npresets;
+#if !FELUCCA_FM4
+    if (e == ENGI_DIGITAL) {                      /* DIGITAL preset pi (retired): converted, as ui.c fm4_load_preset */
+        uint8_t v[FP_SIZE + 1u];
+        uint32_t tr = (uint32_t)(t - trk) % NTRK;
+        fm4_preset_values(t->p, pi);
+        t->preset = (uint8_t)fm4_convert(t->p, v);
+        t->eng_req = ENGI_FM6;
+        fm6_set_patch(tr, v);
+        fm6_slot[tr] = (uint8_t)t->p[P_E7];
+        return;
+    }
+#endif
     if (!n) {
         t->eng_req = (uint8_t)e;
         t->preset = 0;
@@ -837,6 +856,7 @@ int main(int argc, char **argv)
         inst.p[P_ATK] = p->env[0]; inst.p[P_DEC] = p->env[1];
         inst.p[P_SUS] = p->env[2]; inst.p[P_REL] = p->env[3]; inst.p[P_ED_FLT] = p->fenv;
     }
+    fm6_track_loaded(&inst);                            /* FM6: the preset's patch */
     inst.p[P_VOICE] = (int16_t)mono;
     inst.p[P_CHOR] = argc > 5 ? atoi(argv[5]) : 24;      /* as felucca_init */
     inst.p[P_DLY] = argc > 5 ? atoi(argv[5]) : 28;

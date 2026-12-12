@@ -251,25 +251,27 @@ static void eco_draw(int32_t x0, int32_t y0, int words)
     (void)bg_energy();                                  /* (the output's level kept as it was read: once a frame) */
     char b[16];
     cv_oy = -y0;
-    {   /* (J-PLAITS) METAESQUEMA: each track a column of quadrilaterals, the sound's level swelling, tilting and
-         * drifting them; muted: a dim outline at rest (ui_engvis.c meta_field). HUD's HOME: under the knob cards */
-        int32_t fy = hud ? (int32_t)graph_y() + 14 : 2, fh = hud ? (int32_t)graph_h() - 14 : bot, sw = 232 / (int32_t)ECO_N;
-        for (c = 0; c < ECO_N; c++) {
-            int32_t sx = (int32_t)c * sw + 4 - x0, sy = fy;
-            int16_t v[8];
-            char num[2] = {(char)('1' + c), 0};
-            if (sy + fh < y0 || sy > y0 + (int32_t)cv_h)
-                continue;                               /* (off the strip) */
-            for (k = 0; k < 8u; k++)
-                v[k] = trk[c].p[P_E0 + k];
-            meta_field(sx + 1, sy, sw - 2, fh - 16, 2u, 3u, trk_eng(&trk[c]) * 5u + c + (uint32_t)mut_flash[c] / 3u, v,
-                       still ? 0 : eco.en[c], still ? 0u : eco.tm[c], eco_off(c), 0);
-            if (words)
-                cv_text_in(sx, sy + fh - 14, sw, &AF_S, num, mut_flash[c] ? T_ACCENT : c == song.sel ? T_THEME : eco_off(c) ? T_DIM :
-                           T_TEXT, T_SURF);
-            if (c == song.sel % NTRK)
-                cv_rect(sx + sw / 2 - 8, sy + fh - 3, 16, 2, T_ACCENT);
-        }
+    for (k = 0; k < 22u; k++) {                         /* the cytoplasm: granules drifting */
+        uint32_t h = k * 2654435761u;
+        int32_t gx = 10 + (int32_t)((h >> 8) % 220u + ui.frame * (1u + (h >> 28)) / 6u) % 220;
+        int32_t gy = 6 + (int32_t)(((h >> 16) % (uint32_t)(bot + 6)) + (still ? 0 : (uint32_t)(bg_sin((uint32_t)(ui.frame * 300u + h)) >> 13))) %
+                         (uint32_t)(bot + 6);
+        cv_rect(gx - x0, gy, 1 + (int32_t)(h >> 31), 1 + (int32_t)(h >> 31), ux_mix(T_SURF, T_THEME, 22 + (int32_t)(h >> 29) * 4));
+    }
+    for (c = 0; c < ECO_N; c++) {
+        bx[c] = eco.sx[c] >> 4;
+        by[c] = eco.sy[c] >> 4;
+    }
+    for (c = 0; c < ECO_N; c++) {
+        int32_t rad = eco.r[c] >> 4, px = eco.sx[c] >> 8, py = eco.sy[c] >> 8, ny, reach = (rad >> 4) * 3 + 8;
+        char num[2] = {(char)('1' + c), 0};
+        if (py + reach < y0 || py - reach > y0 + (int32_t)cv_h || px + reach < x0 || px - reach > x0 + (int32_t)cv_w)
+            continue;                                   /* (off the strip) */
+        eco_being(c, bx[c] - x0 * 16, by[c], eco.r[c]);
+        ny = clamp(py + rad / 2 + 4, 4, bot);
+        if (words && (!hud || (ny >= (int32_t)graph_y() + (home_set() ? 12 : 2) && ny + 14 <= (int32_t)(graph_y() + graph_h()))))
+            cv_text_in(px - 30 - x0, ny, 60, &AF_S, num, mut_flash[c] ? vk_heat(255) : c == song.sel ? T_THEME : eco_off(c) ? T_DIM :
+                       hud ? T_TEXT : T_MID, T_SURF);   /* (0.9.0 HUD: TEXT, over the beings; 0.9.7: a mutation, white) */
     }
     if (words && home_set()) {                          /* MACROS: the routes, LATCH */
         int32_t y = hud ? (int32_t)graph_y() + 3 : 2;
@@ -318,12 +320,7 @@ static void graph_home_being(void)
         cy = 66;
         bx = cx * 16;
         by = cy * 16;
-        {   /* (J-PLAITS) the part, small: a Metaesquema of its eight values, at its level */
-            int16_t v[8];
-            for (k = 0; k < 8u; k++)
-                v[k] = trk[c].p[P_E0 + k];
-            meta_field(96, 44, 64, 44, 3u, 2u, trk_eng(&trk[c]) * 5u + c, v, eco_off(c) ? 0 : eco.en[c], eco.tm[c], eco_off(c), 0);
-        }
+        eco_being(c, bx, by, (13 * 16) * (256 + eco.en[c] * 5 / 4 + (bg_sin(eco.tm[c] / 3u) >> 11)) / 256);
         for (m = 0; m < 4u; m++) {
             int32_t y = 16 + (int32_t)m * 34, n = 0;
             char mn[3] = {'M', (char)('1' + m), 0};

@@ -111,23 +111,24 @@ int main(int argc, char **argv)
     int ok;
 
     /* 1. the engine table */
-    check("PLAITS is offered, ANALOG and DIGITAL are not", eng_ok(ENGI_PLAITS) && !eng_ok(ENGI_ANALOG) && !eng_ok(ENGI_DIGITAL));
+    check("PLAITS is offered, and every engine of the Jiant (ANALOG VOICE ANIMAL LOFI FM6 PHASE WHEEL NOISE DRUM)",
+          eng_ok(ENGI_PLAITS) && eng_ok(ENGI_ANALOG) && eng_ok(ENGI_VOICE) && eng_ok(ENGI_ANIMAL) && eng_ok(ENGI_LOFI) &&
+          eng_ok(ENGI_FM6) && eng_ok(ENGI_PHASE) && eng_ok(ENGI_WHEEL) && eng_ok(ENGI_NOISE) && eng_ok(ENGI_DRUM));
     check("DRUM is offered", eng_ok(ENGI_DRUM));
-    check("two engines shown: DRUM, PLAITS", NENG_SHOWN == 2 && ENGINE_ORDER[0] == ENGI_DRUM && ENGINE_ORDER[1] == ENGI_PLAITS);
+    check("ten engines shown, DRUM first, PLAITS last", NENG_SHOWN == 10 && ENGINE_ORDER[0] == ENGI_DRUM &&
+          ENGINE_ORDER[NENG_SHOWN - 1] == ENGI_PLAITS);
     for (ok = 1, k = 0; k < NENGINES; k++)
-        if (k != ENGI_DRUM && k != ENGI_PLAITS && (eng_ok(k) || eng_live(k) != ENGI_PLAITS))
+        if (eng_ok(k) != (k != ENGI_PHYS && k != ENGI_SAMPLE && k != ENGI_GRAIN && k != ENGI_SLICE && k != ENGI_TRIO &&
+                          k != ENGI_DIGITAL))
             ok = 0;
-    check("every retired engine number plays as PLAITS", ok);
+    check("the retired numbers (PHYS SAMPLE GRAIN SLICE TRIO DIGITAL) are not offered, the rest are", ok);
     check("MODEL 16 / 18 / 20 are GRAIN, PART, MODAL",
           !strcmp(N_PLAITS_MODEL[16], "GRAIN") && !strcmp(N_PLAITS_MODEL[18], "PART") && !strcmp(N_PLAITS_MODEL[20], "MODAL"));
-    check("the power-on parts: DRUM, FM6A, MODAL, CHIP, WAVETABLE, SNARE",
-          trk_def_engine(0) == ENGI_DRUM && trk_def_engine(1) == ENGI_PLAITS && trk_def_engine(2) == ENGI_PLAITS &&
-          trk_def_engine(3) == ENGI_PLAITS && trk_def_engine(4) == ENGI_PLAITS && trk_def_engine(5) == ENGI_PLAITS &&
-          !strcmp(ENG_PLAITS.presets[TRK_DEF[1][1]].name, "FM KEYS") && !strcmp(ENG_PLAITS.presets[TRK_DEF[2][1]].name, "MODAL BELL") &&
-          !strcmp(ENG_PLAITS.presets[TRK_DEF[3][1]].name, "CHIP LEAD") && !strcmp(ENG_PLAITS.presets[TRK_DEF[4][1]].name, "WAVETABLE") && !strcmp(ENG_PLAITS.presets[TRK_DEF[5][1]].name, "SNARE") &&
-          ENG_PLAITS.presets[TRK_DEF[1][1]].e[0] == 2 && ENG_PLAITS.presets[TRK_DEF[3][1]].e[0] == 7 && ENG_PLAITS.presets[TRK_DEF[5][1]].e[0] == 22);
+    check("the power-on parts: the Jiant's (T1 DRUM, T2 VOICE .. T6 FM6)", trk_def_engine(0) == ENGI_DRUM &&
+          trk_def_engine(1) == ENGI_VOICE && trk_def_engine(5) == ENGI_FM6);
 
     /* 2. every model sounds */
+    a = (uint32_t)bad;
     for (m = 0; m < PLAITS_MODEL_COUNT; m++) {
         setup(m);
         trk_note_on(&trk[0], 60, 100);
@@ -137,7 +138,7 @@ int main(int argc, char **argv)
             printf("plaits:   model %u %s: peak %d rms %.0f\n", m, N_PLAITS_MODEL[m], pk, rms);
         bad += !ok;
     }
-    printf("plaits: %-90s %s\n", "all 24 models: C4 sounds (peak > 200) and stays under 2 x VOICE_FS", bad ? "FAIL" : "ok");
+    printf("plaits: %-90s %s\n", "all 24 models: C4 sounds (peak > 200) and stays under 2 x VOICE_FS", (uint32_t)bad != a ? "FAIL" : "ok");
 
     /* 2b. the pitch follows the key */
     {

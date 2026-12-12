@@ -114,7 +114,11 @@ def generate():
             [tools / "gen_aa_keycaps.py", GEN / "ui_keycaps.h"],
             [tools / "gen_ui_palettes.py", GEN / "ui_palettes.h"],
             [tools / "gen_ui_shapes.py", GEN / "ui_shapes.h"],
-            [tools / "gen_tables.py", GEN / "felucca_tables.h"]]   # (J-PLAITS: gen_drum_maps.py went with GEN's gen_tables.c)
+            [tools / "gen_tables.py", GEN / "felucca_tables.h"],
+            [tools / "gen_lyrics.py", GEN / "felucca_lyrics.h"],   # (0.8.5) VOICE's words (sing.c)
+            [tools / "gen_fm6_patches.py", GEN / "felucca_fm6.h"],
+            [tools / "gen_drum_maps.py", FW / "src" / "gen_tables.c", FW / "src" / "song_dice.c", GEN / "gen_drum_maps.h",
+             GEN / "dice_bars.h", GEN / "gen_bass.h"]]   # (0.9.7)
     procs = [subprocess.Popen([sys.executable, *map(str, c)], stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
                               text=True) for c in cmds]
     failed = []
@@ -245,14 +249,6 @@ def build_app():
     v = os.environ.get("FELUCCA_USB_LAYOUT")   # firmware/src/usb.c: how the USB composite presents itself (#67), 0..3
     if v in ("0", "1", "2", "3"):
         flags.append(f"-DFELUCCA_USB_LAYOUT={v}")
-    plaits = os.environ.get("FELUCCA_PLAITS") == "1"     # (J-PLAITS) the Plaits engines on the unit: firmware/plaits compiled in
-    pl_flags = []
-    if plaits:
-        pl_flags = ["-DFM1_DEVICE=1",   # + the package's fm1 profile (firmware/plaits/build/profile.py fm1; that folder is not in git)
-                    "-DFM1_PLAITS_SIX_OP_SHARE_POSTPROCESS=1", "-DFM1_PLAITS_VOICE_LEVEL_CACHE=1", "-DFM1_PLAITS_VOICE_DECAY_CACHE=1",
-                    "-DFM1_PLAITS_SQUARE_SUM_TABLE=1", "-DFM1_SIX_OP_FEEDBACK_ZERO_DISPATCH=1", "-DFM1_SIX_OP_SCALING_REUSE=1",
-                    "-DFM1_SIX_OP_SINE_SLOPE_TABLE=1"]
-        flags += ["-DFELUCCA_PLAITS=1", "-Ifirmware", *pl_flags]
     flags.append(f'-DFELUCCA_ID="{PRODUCT}"')
     if VERSION:
         flags.append(f'-DFELUCCA_VERSION="{VERSION}"')
@@ -286,68 +282,8 @@ def build_app():
         else:
             tc("cc", *cf, "-c", OUT / "felucca_size.ll", "-o", OUT / "felucca.o")
     elf = OUT / "felucca.elf"
-    pl_objs, pl_libs = [], []
-    if plaits:
-        srcs = [FW / "plaits" / "plaits_c_api.cc", *sorted((FW / "plaits" / "upstream").rglob("*.cc"))]
-        cxx = ["-Os", "-ffunction-sections", "-fno-builtin", "-fwrapv", "-fno-fast-math", "-ffp-contract=off", "-std=c++14",
-               "-fno-exceptions", "-fno-rtti", "-fno-threadsafe-statics", "-DTEST", "-Dstmlib=plaits_stmlib", *pl_flags,
-               "-isystem", f"{'/opt/jieli' if use_docker() else str(toolchain())}/pi32v2/include", "-Ifirmware/target/include",
-               "-Ifirmware/plaits", "-Ifirmware/plaits/upstream"]   # (target/include: the freestanding <algorithm> <new> <cmath> .. from JamesOS)
-        cmds = []
-        for src in srcs:
-            obj = OUT / ("plaits_" + str(src.relative_to(FW / "plaits")).replace("/", "_") + ".o")
-            pl_objs.append(obj)
-            cmds.append(("cc", *cxx, "-x", "c++", "-c", src, "-o", obj))
-        for i in range(0, len(cmds), 8):
-            tc_all(*cmds[i:i + 8])
-        root = "/opt/jieli" if use_docker() else str(toolchain())
-        pl_libs = [f"-L{root}/pi32v2/lib/r3", "-lm", "-lcompiler-rt"]
-    ld_script = FW / "app.ld"
-    if os.environ.get("FELUCCA_PROBE") == "1":   # (J-PLAITS) a measurement: roomy XIP and POOL, a map of who takes what, then stop
-        txt = (FW / "app.ld").read_text()
-        txt = re.sub(r"(XIP\s*\(rx\)\s*: ORIGIN = 0x02000120, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x400000", txt)
-        txt = re.sub(r"(POOL\s*\(rw\)\s*: ORIGIN = 0x01C20000, LENGTH = )0x[0-9A-Fa-f]+", r"\g<1>0x200000", txt).replace("ORIGIN = 0x01C20000, LENGTH = 0x200000", "ORIGIN = 0x08000000, LENGTH = 0x200000")
-        ld_script = OUT / "app_probe.ld"
-        ld_script.write_text(txt)
-    ld_out = tc("pi32v2/bin/ld", "--gc-sections", *(["-M"] if os.environ.get("FELUCCA_PROBE") == "1" else []),
-       "-T", ld_script, OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o",
-       OUT / "felucca.o", *pl_objs, *pl_libs, "-o", elf)
-    if os.environ.get("FELUCCA_PROBE") == "1":
-        (OUT / "probe.map").write_text(ld_out)
-        tot = {}
-        top = {}
-        cur = None
-        for line in (OUT / "probe.map").read_text().splitlines():
-            m = re.match(r"^\s*(\.[\w.$]+)\s+0x[0-9a-f]+\s+0x([0-9a-f]+)\s+(\S+)", line)
-            if m:
-                sec, size, path = m.group(1), int(m.group(2), 16), m.group(3)
-            else:
-                m = re.match(r"^\s*(\.[\w.$]+)\s*$", line)
-                if m:
-                    cur = m.group(1)
-                    continue
-                m = re.match(r"^\s+0x[0-9a-f]+\s+0x([0-9a-f]+)\s+(\S+)", line)
-                if not (m and cur):
-                    continue
-                sec, size, path = cur, int(m.group(1), 16), m.group(2)
-            kind = ("pool" if ".pool" in sec else "bss" if (".bss" in sec or ".sbss" in sec) else
-                    "data" if ".data" in sec or ".sdata" in sec else "rodata" if ".rodata" in sec else "text" if ".text" in sec else "other")
-            name = Path(path).name if "(" not in path else path
-            if "plaits" not in path and "libm" not in path and "compiler" not in path:
-                name = "(felucca + rest)"
-            tot[(name, kind)] = tot.get((name, kind), 0) + size
-            if name == "(felucca + rest)" and kind in ("text", "rodata"):
-                top[(kind, sec)] = top.get((kind, sec), 0) + size
-        for kd, cnt in (("text", 70), ("rodata", 40)):
-            for (k2, sc), v in sorted(((k, v) for k, v in top.items() if k[0] == kd), key=lambda kv: -kv[1])[:cnt]:
-                print(f"TOP {k2} {v:7d} {sc}")
-        print("PROBE: bytes by unit and kind (text rodata data bss pool)")
-        names = sorted({n for n, _ in tot}, key=lambda n: -sum(v for (a, _), v in tot.items() if a == n))
-        for n in names:
-            row = [tot.get((n, k), 0) for k in ("text", "rodata", "data", "bss", "pool")]
-            print(f"PROBE {n:70s} " + " ".join(f"{v:8d}" for v in row) + f"  = {sum(row)}")
-        print("PROBE totals: " + " ".join(f"{k}={sum(v for (_, kk), v in tot.items() if kk == k)}" for k in ("text", "rodata", "data", "bss", "pool")))
-        raise SystemExit(0)
+    tc("pi32v2/bin/ld", "-T", FW / "app.ld", OUT / "crt0.o", OUT / "fm1_vec.o", OUT / "fm1_isr.o",
+       OUT / "felucca.o", "-o", elf)
     for sect in ("text.bin", "data.bin", "ramtext.bin", "c1text.bin", "hottext.bin"):
         (OUT / sect).unlink(missing_ok=True)
     *_, syms, dis, rt = tc_all(("common/bin/objcopy", "-O", "binary", "-j", ".text", elf, OUT / "text.bin"),

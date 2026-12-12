@@ -141,7 +141,9 @@ static void felucca_init(void)
         chain_defaults(&chain_config);
     for (i = 0; i < G_COUNT; i++)
         song.g[i] = GP[i].def;
+    sing_init();                              /* (0.9.0) VOICE's English generator words, resolved once (sing.c) */
     load_depth++;                             /* (the power-on loads: one outer load) */
+    fm6_init();                               /* every track's FM6 patch: the init voice */
     power_on_parts();                         /* (0.9.9: ui.c, TRK_DEF's sounds; the tests run it too) */
     load_depth--;
     song.sel = 0;
@@ -362,9 +364,7 @@ static void fm1_main(void)
             }
         }
 #if FELUCCA_OTA
-#if FELUCCA_EDITOR || !defined(FELUCCA_EDITOR)
         ed_service();                                   /* web editor SysEx */
-#endif
         ota_service();                                  /* M-UPGRADE handshake */
         if (usb.ota_req) {                              /* M-UPGRADE upgrade command */
             usb.ota_req = 0;
@@ -406,7 +406,7 @@ static void fm1_main(void)
         felucca_dbg.stage = 9;
         while (fm1_ms - m < 15u) {                               /* ~60 UI frames/s at most */
             ui_input();
-#if FELUCCA_OTA && (FELUCCA_EDITOR || !defined(FELUCCA_EDITOR))
+#if FELUCCA_OTA
             ed_service();                       /* editor replies without waiting for the next frame */
 #endif
         }

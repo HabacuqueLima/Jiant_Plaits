@@ -159,7 +159,7 @@ static uint32_t perf_len(uint32_t e) { return e <= PF_R32 ? beat_samples() / PF_
 /* the effects that can run at the tempo: a REPEAT longer than the loop cannot */
 static uint32_t perf_avail(void)
 {
-    uint32_t e, m = FELUCCA_PERF_BUF ? ~0u : ~(uint32_t)PF_BUF, b = beat_samples();   /* (J-PLAITS: none on the FM-1) */
+    uint32_t e, m = ~0u, b = beat_samples();
     for (e = PF_R8; e <= PF_R32; e++)
         if (b > PB_MAX * PF_DEN[e])
             m &= ~PF_BIT(e);
