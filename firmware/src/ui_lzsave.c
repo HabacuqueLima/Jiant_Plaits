@@ -147,41 +147,20 @@ static void graph_proj(int ar)
 }
 /* a being small at (cx, cy) radius r (px): engine e's species, its outline in heat c; 24 vertices (bg_outline's form,
  * its spikes and lobes, at a slot's size: a quarter of the lines) */
+/* (J-PLAITS) a slot's mark: one small Metaesquema quadrilateral, its tilt and shear from the slot's engine, the engine its colour */
 static void lz_mini_being(uint32_t e, int32_t cx, int32_t cy, int32_t r, uint16_t c)
 {
-    const genome_t *g = &GENOME[EGEN[e % NENGINES]];
-    int32_t i, px = 0, py = 0, R = r * 16, k = g->k0 + g->kk / 2;
-    for (i = 0; i <= 24; i++) {
-        uint32_t th = (uint32_t)(i % 24) * 65536u / 24u;
-        int32_t rr = R + ((R * 90 >> 8) * (9175 * bg_sin((uint32_t)g->lob * th) >> 15) >> 15), x, y, c2, p, n;
-        c2 = bg_sin(((uint32_t)k * th >> 1) + (uint32_t)g->tw * 3000u + 0x4000u);
-        p = c2 > 0 ? c2 : 0;
-        for (n = 1; n < g->sh; n++)
-            p = (p * c2) >> 15;
-        if (p < 0) p = 0;
-        rr += ((R * 110 >> 8) * p >> 15) * 26 >> 4;
-        x = cx * 16 + ((rr * bg_sin(th + 0x4000u) >> 15) * g->ax >> 4);
-        y = cy * 16 + (rr * bg_sin(th) >> 15);
-        if (i)
-            og_line(px, py, x, y, c);
-        px = x;
-        py = y;
-    }
+    uint32_t h = (e + 3u) * 2654435761u;
+    (void)c;
+    meta_cell(cx, cy, r, r + 2, (uint32_t)(((int32_t)((h >> 7) % 7u) - 3) * 380), ((int32_t)((h >> 3) % 5u) - 2),
+              e == ENGI_DRUM ? T_ACCENT : e == ENGI_ANALOG ? T_TEXT : T_THEME, 1);
 }
 /* SOUND: the track's being (as an engine page's: its HOME knobs, alive with its sound), the track and its sound */
 static void lz_track_being(void)
 {
-    static uint32_t tm, f0;
     const track_t *t = TSEL;
-    const genome_t *g = &GENOME[EGEN[trk_eng(t)]];
-    int32_t en = bg_energy();
-    bfeat_t f;
     char b[20];
-    bg_feat(t, g, trk_engp(t)->knob, &f);
-    bg_excite(&f, en, 2);
-    if (en > 2) tm += (ui.frame - f0) * (uint32_t)(160 + en * 3);
-    f0 = ui.frame;
-    being_lines(g, &f, 42 * 16, 40 * 16, (8 * 16) * (256 + en / 3) / 256, en, tm);   /* (its spikes inside 4 .. 82) */
+    meta_engine(t, 6, 8, 72, 68, -1);                 /* (J-PLAITS) the track's Metaesquema, small, in the creature's place */
     b[0] = 'T'; b[1] = (char)('1' + song.sel % NTRK); b[2] = 0;
     GFX_HOOK_ALIGN(4, 0, 82, 0, AL_H | AL_PASS, "sound track centred");
     cv_text_in(4, 85, 78, &AF_X, b, T_THEME, T_SURF);

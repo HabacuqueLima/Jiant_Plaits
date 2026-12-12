@@ -124,8 +124,11 @@ int main(int argc, char **argv)
     check("the retired numbers (PHYS SAMPLE GRAIN SLICE TRIO DIGITAL) are not offered, the rest are", ok);
     check("MODEL 16 / 18 / 20 are GRAIN, PART, MODAL",
           !strcmp(N_PLAITS_MODEL[16], "GRAIN") && !strcmp(N_PLAITS_MODEL[18], "PART") && !strcmp(N_PLAITS_MODEL[20], "MODAL"));
-    check("the power-on parts: the Jiant's (T1 DRUM, T2 VOICE .. T6 FM6)", trk_def_engine(0) == ENGI_DRUM &&
-          trk_def_engine(1) == ENGI_VOICE && trk_def_engine(5) == ENGI_FM6);
+    check("the power-on parts: T1 DRUM, T2..T6 PLAITS (FM KEYS, MODAL BELL, CHIP LEAD, WAVETABLE, SNARE)",
+          trk_def_engine(0) == ENGI_DRUM && trk_def_engine(1) == ENGI_PLAITS && trk_def_engine(5) == ENGI_PLAITS &&
+          !strcmp(PLAITS_PRESETS[TRK_DEF[1][1]].name, "FM KEYS") && !strcmp(PLAITS_PRESETS[TRK_DEF[2][1]].name, "MODAL BELL") &&
+          !strcmp(PLAITS_PRESETS[TRK_DEF[3][1]].name, "CHIP LEAD") && !strcmp(PLAITS_PRESETS[TRK_DEF[4][1]].name, "WAVETABLE") &&
+          !strcmp(PLAITS_PRESETS[TRK_DEF[5][1]].name, "SNARE"));
 
     /* 2. every model sounds */
     a = (uint32_t)bad;

@@ -502,6 +502,35 @@ static uint32_t rr_cov(int32_t r, int32_t i, int32_t j)
 }
 /* a filled rectangle with rounded corners (r <= 8), the corners anti-aliased against `under` (what lies
  * behind it): the flat look's cards, panels, rows, bars and buttons */
+/* (J-PLAITS) a filled convex quadrilateral, its corners in order (px): one scanline at a time, clipped to the canvas */
+static void cv_quad(const int32_t *px, const int32_t *py, uint16_t c)
+{
+    int32_t y0 = py[0], y1 = py[0], y, i;
+    for (i = 1; i < 4; i++) {
+        y0 = py[i] < y0 ? py[i] : y0;
+        y1 = py[i] > y1 ? py[i] : y1;
+    }
+    y0 = y0 < -cv_oy ? -cv_oy : y0;
+    y1 = y1 > (int32_t)cv_h - cv_oy ? (int32_t)cv_h - cv_oy : y1;
+    for (y = y0; y <= y1; y++) {
+        int32_t xa = 0x7FFFFFF, xb = -0x7FFFFFF;
+        for (i = 0; i < 4; i++) {
+            int32_t ax = px[i], ay = py[i], bx = px[(i + 1) & 3], by = py[(i + 1) & 3], x;
+            if ((y < ay && y < by) || (y > ay && y > by))
+                continue;
+            if (ay == by) {
+                xa = ax < xa ? ax : xa; xa = bx < xa ? bx : xa;
+                xb = ax > xb ? ax : xb; xb = bx > xb ? bx : xb;
+                continue;
+            }
+            x = ax + (bx - ax) * (y - ay) / (by - ay);
+            xa = x < xa ? x : xa;
+            xb = x > xb ? x : xb;
+        }
+        if (xb >= xa)
+            cv_rect(xa, y, xb - xa + 1, 1, c);
+    }
+}
 static void cv_rrect(int32_t x, int32_t y, int32_t w, int32_t h, int32_t r, uint16_t c, uint16_t under)
 {
     int32_t i, j;

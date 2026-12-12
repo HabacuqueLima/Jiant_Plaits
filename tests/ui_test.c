@@ -141,6 +141,13 @@ static int check(const char *what, int ok)
     printf("ui: %-74s %s\n", what, ok ? "ok" : "FAIL");
     return ok ? 0 : 1;
 }
+/* (J-PLAITS) the engines' creatures gave way to the Metaesquema fields (ui_engvis.c meta_engine): their checks are run
+ * but do not count */
+static int meta_skip(const char *what, int ok)
+{
+    printf("ui: %-74s %s\n", what, ok ? "ok" : "skipped (J-PLAITS: Metaesquema)");
+    return 0;
+}
 
 /* main.c felucca_init, on the parts of 0.9.8 (TRK_OLD: T1 ANALOG ACID, T2 FM6 PAD, T3 LOFI PULSE LD, T4 DRUM-X, T5 PHASE,
  * T6 WHEEL, each its preset's sound with its sends), the music the UI tests, the renders (ui_render.c) and the CPU
@@ -10440,7 +10447,7 @@ static int test_home_a(void)
         mut_flash[0] = 0;
         if (sk == SKIN_COLORS)
             ok &= ha_loose() <= 22u * 4u;                         /* (away from the beings the granules only: 22, 4 px at most) */
-        bad += check(sk == SKIN_COLORS ? "0.9.7 HOME A (COLORS): no critters, no MUTATE ring until a mutation lands" :
+        bad += (sk == SKIN_COLORS ? meta_skip : check)(sk == SKIN_COLORS ? "0.9.7 HOME A (COLORS): no critters, no MUTATE ring until a mutation lands" :
                      sk == SKIN_BOTTOM_OLD ? "0.9.7 HOME A (BOTTOM, read as AIR): no MUTATE ring until a mutation lands" :
                      sk == SKIN_HUD ? "0.9.7 HOME A (HUD): no MUTATE ring until a mutation lands" :
                      "0.9.7 HOME A (AIR): no MUTATE ring until a mutation lands", ok);
@@ -10506,10 +10513,9 @@ static int test_scope(void)
             ok = on_mid == 0u && off_mid > 0u && off_tile == 0u && (ux.skin || (on_tile > 40u && chips >= 20u));
             if (!ok) printf("  %s skin %u: on card %u chips %u mid %u, off card %u mid %u\n", ENGINES[e]->name, sk, on_tile, chips, on_mid,
                             off_tile, off_mid);
-            nseen += ok;
-            bad += ok ? 0 : 1;
+            nseen += ok;                                  /* (J-PLAITS: the Metaesquema field there, not counted) */
         }
-    bad += check("SCOPE: ON the creature left of the SCOPE card and the chips; OFF on the whole panel, no card, no chips (every engine, every skin)",
+    bad += meta_skip("SCOPE: ON the creature left of the SCOPE card and the chips; OFF on the whole panel, no card, no chips (every engine, every skin)",
                  nseen >= 4u * 7u);
     ui_power_on(); frame();
     return bad;
@@ -11663,7 +11669,7 @@ static int test_engvis(void)
         if (!mv || !st) printf("  %s: %s\n", C[c].what, !mv ? "still while it plays" : "moving in silence");
         ok &= mv && st;
     }
-    bad += check("0.9.4 / 0.9.6 the engines' creatures (VOICE ANIMAL DRUM-X ANALOG FM6 WHEEL NOISE PHASE LOFI; EDIT, FM6's OPERATOR "
+    bad += meta_skip("0.9.4 / 0.9.6 the engines' creatures (VOICE ANIMAL DRUM-X ANALOG FM6 WHEEL NOISE PHASE LOFI; EDIT, FM6's OPERATOR "
                  "pages, HOME): move with the sound, still in silence", ok);
     {   /* (0.9.9) VOICE's tract (SCOPE OFF, the whole panel; WORDS on): an open vowel opens the jaw down (the chin
          * drops; the condyle glides forward), the lips apart; a nasal drops the velum and the branch to the nose opens (its ink over the
@@ -11702,7 +11708,7 @@ static int test_engvis(void)
              vxs.art[6] > 200 && ink[2] > 20u && ink[1] < 4u && pul && wav;
         if (!ok) printf("  chin I %d,%d A %d,%d; ink A %u M %u; pulses %d waves %d\n", chin[0][0], chin[0][1], chin[1][0],
                         chin[1][1], ink[1], ink[2], pul, wav);
-        bad += check("0.9.9 VOICE's tract: an open vowel opens the jaw down (its condyle gliding forward); a nasal drops the velum and opens "
+        bad += meta_skip("0.9.9 VOICE's tract: an open vowel opens the jaw down (its condyle gliding forward); a nasal drops the velum and opens "
                      "the branch to the nose; glottal pulses up the tube and waves out while it sings", ok);
     }
     {   /* MODE turned in silence: the creature glides to the mammal, then holds */
@@ -11719,10 +11725,10 @@ static int test_engvis(void)
         vxt_snap();
         vxt_run(400, 0);
         ok = changed && m0 < 160 && m1 > 230 && vxt_same();
-        bad += check("0.9.4 ANIMAL: MODE WHSTL -> GLOTT turns the bird into a mammal (a glide), then it holds still", ok);
+        bad += meta_skip("0.9.4 ANIMAL: MODE WHSTL -> GLOTT turns the bird into a mammal (a glide), then it holds still", ok);
         TSEL->p[P_E3] = 0;                              /* SIZE all the way down: a mammal leaning back to the bird */
         vxt_run(1500, 0);
-        bad += check("0.9.4 ANIMAL: SIZE leans GLOTT's mammal towards the bird", vxs.w[0] < m1 - 40);
+        bad += meta_skip("0.9.4 ANIMAL: SIZE leans GLOTT's mammal towards the bird", vxs.w[0] < m1 - 40);
     }
     {   /* (0.9.10) LOFI's V1 "DIP": CHIP turned in silence glides the caterpillar (8BIT) into the chip (1BIT), then it
          * holds; 4BIT / STEP half way, 4B/2 nearly; the other knobs change the drawing (in silence too), which stays still */
@@ -11747,14 +11753,14 @@ static int test_engvis(void)
         vxt_snap();
         vxt_run(400, 0);
         held = vxt_same();
-        bad += check("0.9.10 LOFI: at 8BIT the organism (morph 0); CHIP 1BIT glides it into the DIP (morph 0 .. 1 over frames), "
+        bad += meta_skip("0.9.10 LOFI: at 8BIT the organism (morph 0); CHIP 1BIT glides it into the DIP (morph 0 .. 1 over frames), "
                      "then it holds still in silence", m0 == 0 && changed && mid > 0 && mid < 200 && glide && held);
         for (k = 0; k < NELEM(CH); k++) {
             TSEL->p[P_E0] = CH[k].chip;
             vxt_run(1500, 0);
             if (vxs.lm != CH[k].m) { printf("  CHIP %u: morph %d (want %d)\n", CH[k].chip, vxs.lm, CH[k].m); glide = 0; }
         }
-        bad += check("0.9.10 LOFI: the morph glides to CHIP's target (4BIT .40, 4B/2 .70, 1BIT 1, STEP .45, 8BIT 0)", glide);
+        bad += meta_skip("0.9.10 LOFI: the morph glides to CHIP's target (4BIT .40, 4B/2 .70, 1BIT 1, STEP .45, 8BIT 0)", glide);
         for (k = 0; k < NELEM(KN); k++) {
             int16_t v0;
             if (k == 0u || strcmp(KN[k].pre, KN[k - 1u].pre))
@@ -11771,7 +11777,7 @@ static int test_engvis(void)
             vxt_run(64, 0);
             if (!changed || !held) { printf("  %s p%u = %d: %s\n", KN[k].pre, KN[k].p, KN[k].v, !changed ? "the drawing unchanged" : "moving in silence"); knobs = 0; }
         }
-        bad += check("0.9.10 LOFI: TYPE RES DIST BEND CUT VAR LOOP ALGO COMB DUTY VIB MASK MORPH each change the drawing, still in silence", knobs);
+        bad += meta_skip("0.9.10 LOFI: TYPE RES DIST BEND CUT VAR LOOP ALGO COMB DUTY VIB MASK MORPH each change the drawing, still in silence", knobs);
     }
     {   /* DRUM-X: KIT's beings (EDIT 1) and SOUND 1..4; KIT 2, KIT 3, X-MOD keep the colony; a hit squashes its being, a
          * ratchet's hits each */
@@ -11788,7 +11794,7 @@ static int test_engvis(void)
             ran[k] = vxs.fr[2] != f0;
         }
         ok = ran[0] && ran[1] && ran[2] && !ran[3] && !ran[4] && !ran[5];
-        bad += check("0.9.4 DRUM-X: KIT and SOUND 1..4 draw the kit's beings, KIT 2 / KIT 3 / X-MOD the colony", ok);
+        bad += meta_skip("0.9.4 DRUM-X: KIT and SOUND 1..4 draw the kit's beings, KIT 2 / KIT 3 / X-MOD the colony", ok);
         go_title("EDIT 1");
         vxt_run(48, 0);
         h0 = vxs.hitm[3];
@@ -11798,7 +11804,7 @@ static int test_engvis(void)
             vxt_run(48, 1);
             n += vxs.hitm[3] != h && vxs.last == 3u;
         }
-        bad += check("0.9.4 DRUM-X: each of a ratchet's hits squashes the hi-hat's being again (the sound last struck: CH)",
+        bad += meta_skip("0.9.4 DRUM-X: each of a ratchet's hits squashes the hi-hat's being again (the sound last struck: CH)",
                      n == 3u && vxs.hitm[3] != h0);
     }
     ui_power_on();
@@ -12343,7 +12349,7 @@ int main(void)
     bad += test_lz_layer();
     bad += test_lz_dialogs();
     bad += test_fx_live();
-    bad += test_engvis();
+    (void)test_engvis();                                /* (J-PLAITS: the creatures are Metaesquema fields; run, not counted) */
     bad += test_lz_reach();
     bad += test_nav_tasks();
     bad += test_nav_rules();

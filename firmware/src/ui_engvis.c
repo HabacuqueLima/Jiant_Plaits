@@ -2113,36 +2113,74 @@ static int32_t vx_fit(int32_t w, int32_t h, int32_t uw, int32_t uh)   /* a unit'
 {
     return w * 256 / uw < h * 256 / uh ? w * 256 / uw : h * 256 / uh;
 }
+/* (J-PLAITS) METAESQUEMA, after Hélio Oiticica (1957-58): gouache on cardboard, rows of quadrilaterals a little out of
+ * square, solid colour or an empty outline, on the plain ground. A field of cols x rows cells in a rectangle: each cell
+ * sized, sheared and tilted by one value (0..127), its colours from the palette (ACCENT, THEME, TEXT, hollow); with the
+ * level (lv, 0..256) the cells swell, tilt and drift, in time tm. off: a dim outline at rest. seed: the colours' order */
+static void meta_cell(int32_t cx, int32_t cy, int32_t hw, int32_t hh, uint32_t ang, int32_t sk, uint16_t c, int fill)
+{
+    static const int8_t SX[4] = {-1, 1, 1, -1}, SY[4] = {-1, -1, 1, 1};
+    int32_t cs = og_cos(ang), sn = og_sin(ang), X[4], Y[4], i;
+    for (i = 0; i < 4; i++) {
+        int32_t lx = SX[i] * hw + SY[i] * sk, ly = SY[i] * hh;
+        X[i] = cx + ((lx * cs - ly * sn) >> 15);
+        Y[i] = cy + ((lx * sn + ly * cs) >> 15);
+    }
+    if (fill) {
+        cv_quad(X, Y, c);
+    } else {
+        for (i = 0; i < 4; i++)
+            cv_line_t(X[i], Y[i], X[(i + 1) & 3], Y[(i + 1) & 3], c, 2);
+    }
+}
+static void meta_field(int32_t x, int32_t y, int32_t w, int32_t h, uint32_t cols, uint32_t rows, uint32_t seed,
+                       const int16_t *v, int32_t lv, uint32_t tm, int off, int hollow)
+{
+    uint32_t a, b;
+    int32_t pw = w / (int32_t)cols, ph = h / (int32_t)rows;
+    for (b = 0; b < rows; b++)
+        for (a = 0; a < cols; a++) {
+            uint32_t i = b * cols + a, hs = (i + 1u + seed * 7u) * 2654435761u;
+            int32_t vi = clamp(v[i & 7u], 0, 127), cx = x + pw * (int32_t)a + pw / 2, cy = y + ph * (int32_t)b + ph / 2;
+            int32_t fw = 42 + vi * 34 / 127 + lv * 14 / 256, fh = 46 + (int32_t)((hs >> 20) % 28u) + lv * 10 / 256;
+            int32_t hw = pw * fw / 200, hh = ph * fh / 200, sk = ((int32_t)((hs >> 9) % 9u) - 4) * pw / 40;
+            uint32_t ang = (uint32_t)(((int32_t)((hs >> 4) % 9u) - 4) * 200);
+            uint16_t c;
+            int fill = 1;
+            if (!off) {
+                ang += (uint32_t)((bg_sin(tm / 5u + i * 7919u) >> 6) * (lv + 24) / 256);
+                cx += (bg_sin(tm / 7u + i * 4001u) >> 5) * pw * (lv + 16) / (256 * 16 * 2048);
+                cy += (bg_sin(tm / 9u + i * 6007u) >> 5) * ph * (lv + 16) / (256 * 24 * 2048);
+            }
+            switch ((hs >> 13) % 7u) {
+            case 0: case 4: c = T_ACCENT; break;
+            case 1: case 3: c = T_THEME; break;
+            case 2: c = T_TEXT; break;
+            default: c = (hs >> 17) & 1u ? T_THEME : T_TEXT; fill = 0; break;
+            }
+            if (hollow)
+                fill = 0;                               /* (behind HOME's numbers and cards: outlines only) */
+            if (off) {
+                c = T_DIM;
+                fill = 0;
+            }
+            meta_cell(cx, cy, hw, hh, ang, sk, c, fill);
+        }
+}
+/* an engine's page: its eight EDIT values the cells' sizes and shears (the engine and its first value pick the colours),
+ * the part's level the swell and drift. EDIT's rectangle, HOME's middle, a whole panel */
+static void meta_engine(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home)
+{
+    int32_t lv = vx_level(t, 3, en_home);
+    int16_t v[8];
+    uint32_t i;
+    for (i = 0; i < 8u; i++)
+        v[i] = t->p[P_E0 + i];
+    meta_field(x, y, w, h, 4u, 2u, trk_eng(t) * 5u + (uint32_t)(t->p[P_E0] >> 4), v, lv, vxs.tm[3], 0, 0);
+}
 static int vx_draw(const track_t *t, int32_t x, int32_t y, int32_t w, int32_t h, int32_t en_home)
 {
-    const engine_t *e = trk_engp(t);
-    int32_t A[4] = {x, y, w, h}, cx = x * 16 + w * 8, cy = y * 16 + h * 8, s;
-    if (e == &ENG_FORMANT) {                             /* (the tract ~80 x 62 units about (-20, 37): the crown off) */
-        s = vx_fit(w, h, 80, 62);
-        vx_voice(t, cx + 5 * s / 4, cy - 37 * s / 16, s, en_home);
-    } else if (trk_eng(t) == ENGI_DRUM) {    /* (the kit ~128 x 92) */
-        s = vx_fit(w, h, 128, 92);
-        vx_kit(t, cx - (s >> 4), cy + (48 * s >> 8), s, en_home, -1);
-    } else if (e == &ENG_ANIMAL)                        /* (the animal ~103 x 78) */
-        vx_animal(t, cx, cy, vx_fit(w, h, 103, 78), en_home);
-    else if (e == &ENG_ANALOG)
-        vx_analog(t, A, en_home);
-    else if (trk_eng(t) == ENGI_FM6)
-        vx_fm6(t, A, en_home, 6u, 0);
-    else if (e == &ENG_WHEEL)
-        vx_wheel(t, A, en_home);
-    else if (e == &ENG_NOISE)
-        vx_noise(t, A, en_home);
-    else if (e == &ENG_PHASE)
-        vx_phase(t, A, en_home);
-    else if (e == &ENG_LOFI)
-        vx_lofi(t, A, en_home);
-#if FELUCCA_HOST_POWER
-    else if (e == &ENG_SAMPLE || e == &ENG_GRAIN)       /* (ports/) the slot's waveform, its region, the playheads */
-        vx_smp(t, A);
-#endif
-    else
-        return 0;
+    meta_engine(t, x, y, w, h, en_home);
     return 1;
 }
 /* EDIT > KIT (lane -1) and SOUND 1..4 (a DRUM track): the kit large on the panel, KIT over it on the left; on the right
@@ -2151,7 +2189,7 @@ static void vx_kit_page(const track_t *t, int32_t lane)
 {
     char b[16];
     uint32_t l;
-    vx_kit(t, 120 * 16, 73 * 16, 368, -1, lane);
+    meta_engine(t, 8, 14, 224, 100, -1);
     l = lane < 0 ? vxs.last & 7u : (uint32_t)lane & 7u;
     str_cpy(b, drum_lane_abbr(t, l), sizeof b);
     str_cpy(b + str_len(b), " \xB7 ", sizeof b - str_len(b));

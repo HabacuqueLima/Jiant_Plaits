@@ -83,8 +83,8 @@ int main(void)
         }
         check("every visible page draws on each live engine", drawn > 4u * 20u);
     }
-    {   /* the power-on: the Jiant's (DRUM, VOICE, ANIMAL, LOFI, ANALOG, FM6), each sounding */
-        static const char *const PN[] = {"DRUM", "VOICE", "ANIMAL", "LOFI", "ANALOG", "FM6"};
+    {   /* the power-on: DRUM, then PLAITS FM KEYS, MODAL BELL, CHIP LEAD, WAVETABLE, SNARE, each sounding */
+        static const char *const PN[] = {"DRUM", "FM KEYS", "MODAL BELL", "CHIP LEAD", "WAVETABLE", "SNARE"};
         uint32_t k, sound = 0, eng = 0;
         power_on_parts();
         for (k = 0; k < NPART && k < NTRK; k++) {
