@@ -1,0 +1,459 @@
+# J-PLAITS completo no emulador: todos os motores do Jiant (com GEN, letras do VOICE, todos os efeitos e o visual
+# original) mais os 24 modelos do PLAITS, o EUCLID com KEEP e o nome J-PLAITS. Refeito a partir do Jiant original
+# (05f95b9) na branch plaits-engine; a versao do FM-1 fica guardada na branch j-plaits-fm1. Depois testa e publica o
+# emulador. Roda so quando este arquivo muda.
+name: jplaits-full
+on:
+  push:
+    branches: [plaits-engine]
+    paths: [.github/workflows/jplaits-full.yml]
+permissions:
+  contents: write
+concurrency:
+  group: jplaits-full
+  cancel-in-progress: false
+jobs:
+  full:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Rebuild the full J-PLAITS on plaits-engine (skipped if already done)
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          if [ ! -f firmware/src/eng_fm6.c ]; then
+            git push origin HEAD:refs/heads/j-plaits-fm1 || echo "(j-plaits-fm1 not pushed)"
+            PE=$(git rev-parse HEAD)
+            git checkout -q -b full 05f95b9e
+            for c in 9672d07 cad9284 24a3cbb a7cc01b a062c20 c6740a1 0dfbded; do git cherry-pick -x $c > /dev/null; done
+            git checkout 5ae56c45 -- firmware/src/eng_plaits.c tests/engines_test.c
+            cat > /tmp/full.patch <<'PATCH_EOF'
+          diff --git a/firmware/src/core.h b/firmware/src/core.h
+          index 2bc0380a..a3ad17a4 100644
+          --- a/firmware/src/core.h
+          +++ b/firmware/src/core.h
+          @@ -28,7 +28,7 @@
+                                             * by default; replaced by FM6, its sounds convert (fm4_convert.c) */
+           #endif
+          -/* (PLAITS) FELUCCA_PLAITS 1: the PLAITS engine (eng_plaits.c: Plaits' 24 models; ~23 KB of state a voice, so host-only for
+          - * now: the browser emulator and the host tests). 0 (the FM-1): its engine number is reserved, never offered. JIANT keeps
+          - * DRUM and PLAITS only: every other engine is retired (eng_gone) */
+          +/* (J-PLAITS) FELUCCA_PLAITS 1: the PLAITS engine (eng_plaits.c: Plaits' 24 models; ~23 KB of state a voice, so
+          + * host-only: the browser emulator and the host tests), after every engine of the Jiant. 0 (the FM-1): its engine
+          + * number is reserved, never offered */
+           #ifndef FELUCCA_PLAITS
+           #define FELUCCA_PLAITS 0
+          @@ -36,5 +36,5 @@
+           #define NENGINES 16              /* the stores' engine numbers 0..15 (engines.c ENGINES[], append-only; 15 PLAITS) */
+           #define ENGI_DIGITAL 1u          /* reserved without FELUCCA_FM4: never selectable (eng_ok), its sounds load as FM6 */
+          -#define NENG_SHOWN (1 + !!FELUCCA_PLAITS + 2 * !!FELUCCA_HOST_POWER)   /* DRUM, PLAITS when built, (ports/) SAMPLE GRAIN */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+          +#define NENG_SHOWN (NENGINES - 1 - !FELUCCA_FM4 - 5 + !!FELUCCA_PLAITS + 2 * !!FELUCCA_HOST_POWER)   /* (ports/: SAMPLE, GRAIN too; J-PLAITS: PLAITS) */   /* the engines one can pick: PRESETS, the EDIT layer, the editor,
+                                                           * in the display order of engines.c ENGINE_ORDER (PHYS 9, and in
+                                                           * JIANT SAMPLE 4, GRAIN 8, SLICE 13: retired) */
+          @@ -235,6 +235,11 @@ static void params_by_count(int16_t *out, const int16_t *in, uint32_t np, const
+           static inline int eng_gone(uint32_t e)
+           {
+          -    return e != ENGI_DRUM && !(FELUCCA_PLAITS && e == ENGI_PLAITS) &&
+          -           !(FELUCCA_HOST_POWER && (e == ENGI_SAMPLE || e == ENGI_GRAIN));   /* DRUM and PLAITS remain (ports/: SAMPLE GRAIN too) */
+          +    if (e == ENGI_PLAITS)                    /* (J-PLAITS) PLAITS: built or not */
+          +        return !FELUCCA_PLAITS;
+          +#if FELUCCA_HOST_POWER                   /* (ports/) SAMPLE and GRAIN again, on the samples of smp_slots.c */
+          +    return e == ENGI_PHYS || e == ENGI_SLICE || e == ENGI_TRIO;
+          +#else
+          +    return e == ENGI_PHYS || e == ENGI_SAMPLE || e == ENGI_GRAIN || e == ENGI_SLICE || e == ENGI_TRIO;
+          +#endif
+           }
+           /* (JIANT 0.4) a sound stored before 0.4 -> today's E values, in place: LOFI (3) {.., SWP, VIB, ARP, TONE} -> {.., CUT
+          diff --git a/firmware/src/eng_plaits.c b/firmware/src/eng_plaits.c
+          index e034d97a..8d1ffb28 100644
+          --- a/firmware/src/eng_plaits.c
+          +++ b/firmware/src/eng_plaits.c
+          @@ -59,7 +59,6 @@ static const char *const N_PLAITS_MODEL[] = {
+               "HARM", "WTBL", "CHRD", "SPCH", "GRAIN", "NOISE", "PART", "STRNG", "MODAL", "KICK", "SNARE", "HAT", 0};
+           enum { PL_GRAIN = 16, PL_PART = 18, PL_MODAL = 20, PL_CHIP = 7, PL_SNARE = 22 };
+          -/* (J-PLAITS) TERR (5), HARM (12) and SPCH (15) are cut (their code and tables are not built: the FM-1 is short of flash): the knob skips
+          - * them (params.c enum_orig) and a stored one plays as its neighbour */
+          -static int32_t pl_model_orig(int32_t m) { return m == 5 || m == 12 ? 13 : m == 15 ? 14 : m; }
+          +/* (J-PLAITS) every one of the 24 models (the FM-1 build had cut TERR, HARM and SPCH) */
+          +static int32_t pl_model_orig(int32_t m) { return m; }
+           
+           /* a voice's slots: v->s[2] the first + 1 (0: none), v->s[3] how many. It still has them while every one is lent to it */
+          diff --git a/firmware/src/engines.c b/firmware/src/engines.c
+          index 14c27065..2cbe8e2a 100644
+          --- a/firmware/src/engines.c
+          +++ b/firmware/src/engines.c
+          @@ -8,7 +8,4 @@
+           #include "smp_slots.c"          /* (ports/) the sample slots, the recorder, the LIVE buffers */
+           #endif
+          -/* The other engines are retired (core.h eng_gone: not offered, never loaded; ENGINES[] holds ENG_GONE for them). Their
+          - * sources stay in the build for now: the filters, tables and migrations the rest of the code uses live in them. They
+          - * are taken out file by file, as that code stops needing them */
+           #include "eng_analog.c"
+           #include "eng_phase.c"
+          @@ -18,14 +15,17 @@
+           #include "eng_drum.c"           /* DRUM: the 8-lane DRUM-X kit (drumx_voice.c) */
+           #include "eng_noise.c"
+          -#include "eng_fm6.c"
+          -#include "eng_animal.c"
+          -#include "fm4_convert.c"
+          +#include "eng_fm6.c"            /* FM6: 6-operator FM, msfa ported (fm6_core.c, Apache-2.0) */
+          +#include "eng_animal.c"         /* (JIANT 0.8.3) ANIMAL: animal calls (CMOS PULSE WHSTL WING GLOTT) */
+          +#include "fm4_convert.c"        /* DIGITAL's tables, and its sounds -> FM6 */
+           #if FELUCCA_HOST_POWER
+           static void voice_kill(voice_t *v);   /* (voice.c) */
+          -#include "eng_sample.c"         /* (ports/) SAMPLE: the big CPUs' build keeps its sample engines (MPC Sample) */
+          -#include "eng_grain.c"          /* (ports/) GRAIN */
+          +#include "eng_sample.c"         /* (ports/) SAMPLE: one shot, experimental modes, feedback, DESTROY, REC */
+          +#include "eng_grain.c"          /* (ports/) GRAIN: granular, on a slot or LIVE */
+          +#endif
+          +#if FELUCCA_FM4
+          +#include "eng_digital.c"        /* DIGITAL: four-operator FM (retired; FELUCCA_FM4=1 builds it) */
+           #endif
+           #if FELUCCA_PLAITS
+          -#include "eng_plaits.c"         /* PLAITS: Plaits' 24 models (firmware/plaits), host-only for now */
+          +#include "eng_plaits.c"         /* (J-PLAITS) PLAITS: Plaits' 24 models (firmware/plaits); the emulator and host tests */
+           #endif
+           
+          @@ -53,31 +53,42 @@ static const engine_t ENG_GONE = {
+               .knob = {P_E0, P_E1, P_E2, P_E3},
+           };
+          -#define ENGI_PHYS_TO (FELUCCA_PLAITS ? ENGI_PLAITS : ENGI_DRUM)   /* what a retired engine's sound plays as */
+          +#define ENGI_PHYS_TO 0u          /* the engine a retired engine's sound plays as: ANALOG (its first preset) */
+           
+           /* the editor protocol, user presets and projects store these indices: append, never reorder */
+           static const engine_t *const ENGINES[NENGINES] = {
+          -    &ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE,              /* 0..3: ANALOG DIGITAL PHASE LOFI (retired) */
+          +    &ENG_ANALOG,                 /* 0 */
+          +#if FELUCCA_FM4
+          +    &ENG_DIGITAL,                /* 1 (ENGI_DIGITAL) */
+          +#else
+          +    &ENG_FM4_GONE,               /* 1: reserved (DIGITAL, retired: its sounds convert to FM6, fm4_convert.c) */
+          +#endif
+          +    &ENG_PHASE,                  /* 2 */
+          +    &ENG_LOFI,                   /* 3 */
+           #if FELUCCA_HOST_POWER
+          -    &ENG_SAMPLE,                 /* 4 (ports/ only) */
+          +    &ENG_SAMPLE,                 /* 4 (ENGI_SAMPLE; ports/ only: eng_sample.c) */
+           #else
+          -    &ENG_GONE,                   /* 4: SAMPLE (retired) */
+          +    &ENG_GONE,                   /* 4: reserved (SAMPLE, retired in JIANT) */
+           #endif
+          -    &ENG_GONE, &ENG_GONE, &ENG_GONE,                         /* 5..7: VOICE TRIO WHEEL (retired) */
+          +    &ENG_FORMANT,                /* 5 VOICE (eng_formant.c: "voice" is a sounding note in voice.c) */
+          +    &ENG_GONE,                   /* 6: reserved (TRIO, folded into ANALOG in JIANT 0.4: core.h analog_from_trio) */
+          +    &ENG_WHEEL,                  /* 7 */
+           #if FELUCCA_HOST_POWER
+          -    &ENG_GRAIN,                  /* 8 (ports/ only) */
+          +    &ENG_GRAIN,                  /* 8 (ENGI_GRAIN; ports/ only: eng_grain.c) */
+           #else
+          -    &ENG_GONE,                   /* 8: GRAIN (retired) */
+          +    &ENG_GONE,                   /* 8: reserved (GRAIN, retired in JIANT) */
+           #endif
+          -    &ENG_GONE,                                               /* 9: PHYS (retired) */
+          +    &ENG_GONE,                   /* 9: reserved (PHYS, retired in TONIC: its sounds play as ANALOG) */
+               &ENG_DRUM,                   /* 10 (ENGI_DRUM) */
+          -    &ENG_GONE, &ENG_GONE, &ENG_GONE, &ENG_GONE,              /* 11..14: NOISE FM6 SLICE ANIMAL (retired) */
+          +    &ENG_NOISE,                  /* 11 */
+          +    &ENG_FM6,                    /* 12 (ENGI_FM6) */
+          +    &ENG_GONE,                   /* 13: reserved (SLICE, retired in JIANT) */
+          +    &ENG_ANIMAL,                 /* 14 (ENGI_ANIMAL, JIANT 0.8.3) */
+           #if FELUCCA_PLAITS
+          -    &ENG_PLAITS,                 /* 15 (ENGI_PLAITS) */
+          +    &ENG_PLAITS,                 /* 15 (ENGI_PLAITS, J-PLAITS) */
+           #else
+          -    &ENG_GONE,                   /* 15: PLAITS, host-only for now */
+          +    &ENG_GONE,                   /* 15: PLAITS, not built (the FM-1) */
+           #endif
+           };
+           
+          -
+           #if FELUCCA_HOST_POWER
+           /* (ports/) the engines of the big CPUs keep more values than EDIT's eight, in slots of other engines' a track of theirs
+          @@ -125,9 +136,19 @@ static inline uint32_t eng_idx(uint32_t e) { return e < NENGINES ? e : 0u; }
+           static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
+               ENGI_DRUM,                   /* DRUM (DRUM-X) */
+          +    ENGI_VOICE,                  /* VOICE */
+          +    ENGI_ANIMAL,                 /* ANIMAL */
+          +    ENGI_LOFI,                   /* LOFI */
+          +    ENGI_ANALOG,                 /* ANALOG */
+          +    ENGI_FM6,                    /* FM6 */
+          +    ENGI_PHASE, ENGI_WHEEL,      /* PHASE WHEEL */
+          +    ENGI_NOISE,                  /* NOISE */
+           #if FELUCCA_PLAITS
+          -    ENGI_PLAITS,                 /* PLAITS */
+          +    ENGI_PLAITS,                 /* (J-PLAITS) PLAITS: after the Jiant's own, so PROGRAM CHANGE numbers them as before */
+           #endif
+           #if FELUCCA_HOST_POWER
+          -    ENGI_SAMPLE, ENGI_GRAIN,     /* (ports/) the big CPUs' sample engines, as before */
+          +    ENGI_SAMPLE, ENGI_GRAIN,     /* (ports/) SAMPLE GRAIN: after the FM-1's, so PROGRAM CHANGE numbers them as before */
+          +#endif
+          +#if FELUCCA_FM4
+          +    ENGI_DIGITAL,                /* DIGITAL (retired, FELUCCA_FM4 builds only): after the rest */
+           #endif
+           };
+          @@ -135,9 +156,9 @@ static const uint8_t ENGINE_ORDER[NENG_SHOWN] = {
+           /* the engines one can pick (engine 1 only with FELUCCA_FM4), in ENGINE_ORDER: eng_ok(e), the n-th of them
+            * eng_vis(n), e's place among them eng_rank(e), the next / previous one eng_step(e, dir) (wraps) */
+          -static int eng_ok(uint32_t e) { return e < NENGINES && !eng_gone(e); }
+          +static int eng_ok(uint32_t e) { return e < NENGINES && (FELUCCA_FM4 || e != ENGI_DIGITAL) && !eng_gone(e); }
+           /* the engine a stored engine number plays on: DIGITAL (without FELUCCA_FM4) FM6, a retired one ANALOG, a bad number ANALOG */
+           static uint32_t eng_live(uint32_t e)
+           {
+          -    return e >= NENGINES || !eng_ok(e) ? ENGI_PHYS_TO : e;
+          +    return e >= NENGINES ? 0u : eng_gone(e) ? ENGI_PHYS_TO : !eng_ok(e) ? ENGI_FM6 : e;
+           }
+           static uint32_t eng_vis(uint32_t n) { return ENGINE_ORDER[n % NENG_SHOWN]; }
+          @@ -202,9 +223,8 @@ static const struct {
+            * T4 LOFI's bytebeat organism, T5 ANALOG's bass, T6 FM6's electric piano. Each its preset's sound, dry (ui.c
+            * power_sound_of: no DIST CHOR DLY REV send, the effects are the player's to add) */
+          -#define TRK_ENG (FELUCCA_PLAITS ? ENGI_PLAITS : ENGI_DRUM)
+          -static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {TRK_ENG, 0, 0}, {TRK_ENG, 2, 0},
+          -                                          {TRK_ENG, 4, 0}, {TRK_ENG, 6, 0}, {TRK_ENG, 8, 0}};
+          -/* T1 DRUM-X's kit, then PLAITS: GRAIN CLOUD, MODAL BELL, PARTICLES, STRING, FM KEYS (the DRUM kit on every part when
+          - * PLAITS is not built) */
+          +#define TRK_PR_VOICE 9u          /* SINGER EN (eng_formant.c FORMANT_PRESETS) */
+          +#define TRK_PR_ANALOG 14u        /* FAT BASS (eng_analog.c) */
+          +static const uint8_t TRK_DEF[NPART][3] = {{ENGI_DRUM, 0, 0}, {ENGI_VOICE, TRK_PR_VOICE, 0}, {ENGI_ANIMAL, 0, 0},
+          +                                          {ENGI_LOFI, 0, 0}, {ENGI_ANALOG, TRK_PR_ANALOG, 0}, {ENGI_FM6, 0, 0}};
+           /* DRUM-X (DRUM's first, the factory kit), SINGER EN, CMOS BIRD, BYTEBEAT, FAT BASS, TINE EP */
+           /* the parts at power-on through 0.9.8 (the same columns): what an old project's tracks it had no room for load as
+          diff --git a/tests/engines_test.c b/tests/engines_test.c
+          index 73f14750..c900b536 100644
+          --- a/tests/engines_test.c
+          +++ b/tests/engines_test.c
+          @@ -1,5 +1,5 @@
+           /* SPDX-License-Identifier: GPL-3.0-only */
+          -/* The engine menu: DRUM and PLAITS are on offer (eng_ok, ENGINE_ORDER, the ENG knob's wrap), every other
+          - * number is retired and plays as ENGI_PHYS_TO; each live engine sounds (every preset: finite, not silent, not clipping)
+          +/* The engine menu (J-PLAITS, the emulator): every engine of the Jiant and PLAITS are on offer (eng_ok, ENGINE_ORDER,
+          + * the ENG knob's wrap), the retired numbers play as ENGI_PHYS_TO; each live engine sounds (every preset: finite, not silent, not clipping)
+            * and a project round trip keeps a track's engine. Built as plaits_test.c (FELUCCA_PLAITS 1, with the Plaits objects). */
+           #include "../web/emu/felucca_web.c"
+          @@ -30,5 +30,7 @@ static void peak_of(track_t *t, double secs, int32_t *pk, double *rms)
+           int main(void)
+           {
+          -    static const uint8_t LIVE[] = {ENGI_DRUM, ENGI_PLAITS};
+          +    static const uint8_t LIVE[] = {ENGI_DRUM, ENGI_VOICE, ENGI_ANIMAL, ENGI_LOFI, ENGI_ANALOG, ENGI_FM6, ENGI_PHASE,
+          +                                   ENGI_WHEEL, ENGI_NOISE, ENGI_PLAITS};
+          +    static const char *const NM[] = {"DRUM", "VOICE", "ANIMAL", "LOFI", "ANALOG", "FM6", "PHASE", "WHEEL", "NOISE", "PLAITS"};
+               uint32_t i, e, pi, seen = 0, n = 0;
+               web_nor_erase();
+          @@ -39,17 +41,17 @@ int main(void)
+                   if (eng_ok(e) != live) { printf("engines: eng_ok(%u) = %d, wanted %d\n", e, eng_ok(e), live); bad++; }
+               }
+          -    check("only DRUM and PLAITS are on offer", !bad);
+          -    check("the menu lists the two", NENG_SHOWN == 2u);
+          +    check("the Jiant's nine engines and PLAITS are on offer, the retired numbers are not", !bad);
+          +    check("the menu lists the ten", NENG_SHOWN == 10u);
+               for (i = 0; i < NENG_SHOWN; i++) seen |= 1u << eng_vis(i);
+          -    check("ENGINE_ORDER has each of them once",
+          -          seen == ((1u << ENGI_DRUM) | (1u << ENGI_PLAITS)));
+          +    for (i = 0, n = 0; i < NELEM(LIVE); i++) n |= 1u << LIVE[i];
+          +    check("ENGINE_ORDER has each of them once", seen == n);
+          +    n = 0;
+               e = ENGI_DRUM;
+               for (i = 0; i < NENG_SHOWN; i++) { e = eng_step(e, 1); n |= 1u << e; }
+          -    check("the ENG knob steps through all three and wraps", n == seen && e == ENGI_DRUM);
+          -    check("a retired engine plays as ENGI_PHYS_TO", eng_live(ENGI_FM6) == ENGI_PHYS_TO && eng_live(2u) == ENGI_PHYS_TO);
+          +    check("the ENG knob steps through all ten and wraps", n == seen && e == ENGI_DRUM);
+          +    check("a retired engine plays as ENGI_PHYS_TO", eng_live(ENGI_PHYS) == ENGI_PHYS_TO && eng_live(ENGI_SLICE) == ENGI_PHYS_TO);
+           
+               for (i = 0; i < NELEM(LIVE); i++) {
+                   uint32_t ok = 0, np = ENGINES[LIVE[i]]->npresets;
+          -        static const char *const NM[] = {"DRUM", "PLAITS"};
+                   char what[96];
+                   for (pi = 0; pi < np; pi++) {
+          @@ -82,6 +84,6 @@ int main(void)
+                   check("every visible page draws on each live engine", drawn > 4u * 20u);
+               }
+          -    {   /* the power-on: DRUM, FM6A, MODAL, CHIP, WAVETABLE, SNARE, each sounding */
+          -        static const char *const NM[] = {"DRUM", "FM KEYS", "MODAL BELL", "CHIP LEAD", "WAVETABLE", "SNARE"};
+          +    {   /* the power-on: the Jiant's (DRUM, VOICE, ANIMAL, LOFI, ANALOG, FM6), each sounding */
+          +        static const char *const PN[] = {"DRUM", "VOICE", "ANIMAL", "LOFI", "ANALOG", "FM6"};
+                   uint32_t k, sound = 0, eng = 0;
+                   power_on_parts();
+          @@ -94,5 +96,5 @@ int main(void)
+                       peak_of(t, 0.6, &pk, &rms);
+                       sound += pk > 50 && rms > 1.0;
+          -            if (!(pk > 50 && rms > 1.0)) printf("engines:   power-on part %u (%s) is silent\n", k + 1u, NM[k]);
+          +            if (!(pk > 50 && rms > 1.0)) printf("engines:   power-on part %u (%s) is silent\n", k + 1u, PN[k]);
+                   }
+                   check("the power-on parts have the engines of TRK_DEF", eng == NPART && NPART == 6u);
+          diff --git a/tests/plaits_test.c b/tests/plaits_test.c
+          index 7ef894bb..3539ac69 100644
+          --- a/tests/plaits_test.c
+          +++ b/tests/plaits_test.c
+          @@ -112,17 +112,22 @@ int main(int argc, char **argv)
+           
+               /* 1. the engine table */
+          -    check("PLAITS is offered, ANALOG (0) is not", eng_ok(ENGI_PLAITS) && !eng_ok(ENGI_ANALOG));
+          +    check("PLAITS is offered, and every engine of the Jiant (ANALOG VOICE ANIMAL LOFI FM6 PHASE WHEEL NOISE DRUM)",
+          +          eng_ok(ENGI_PLAITS) && eng_ok(ENGI_ANALOG) && eng_ok(ENGI_VOICE) && eng_ok(ENGI_ANIMAL) && eng_ok(ENGI_LOFI) &&
+          +          eng_ok(ENGI_FM6) && eng_ok(ENGI_PHASE) && eng_ok(ENGI_WHEEL) && eng_ok(ENGI_NOISE) && eng_ok(ENGI_DRUM));
+               check("DRUM is offered", eng_ok(ENGI_DRUM));
+          -    check("two engines shown: DRUM, PLAITS", NENG_SHOWN == 2 && ENGINE_ORDER[0] == ENGI_DRUM && ENGINE_ORDER[1] == ENGI_PLAITS);
+          +    check("ten engines shown, DRUM first, PLAITS last", NENG_SHOWN == 10 && ENGINE_ORDER[0] == ENGI_DRUM &&
+          +          ENGINE_ORDER[NENG_SHOWN - 1] == ENGI_PLAITS);
+               for (ok = 1, k = 0; k < NENGINES; k++)
+          -        if (k != ENGI_DRUM && k != ENGI_PLAITS && (eng_ok(k) || eng_live(k) != ENGI_PLAITS))
+          +        if (eng_ok(k) != (k != ENGI_PHYS && k != ENGI_SAMPLE && k != ENGI_GRAIN && k != ENGI_SLICE && k != ENGI_TRIO &&
+          +                          k != ENGI_DIGITAL))
+                       ok = 0;
+          -    check("every retired engine number plays as PLAITS", ok);
+          +    check("the retired numbers (PHYS SAMPLE GRAIN SLICE TRIO DIGITAL) are not offered, the rest are", ok);
+               check("MODEL 16 / 18 / 20 are GRAIN, PART, MODAL",
+                     !strcmp(N_PLAITS_MODEL[16], "GRAIN") && !strcmp(N_PLAITS_MODEL[18], "PART") && !strcmp(N_PLAITS_MODEL[20], "MODAL"));
+          -    check("the power-on parts: T1 DRUM, T2..T6 PLAITS", trk_def_engine(0) == ENGI_DRUM && trk_def_engine(1) == ENGI_PLAITS &&
+          -          trk_def_engine(5) == ENGI_PLAITS);
+          +    check("the power-on parts: the Jiant's (T1 DRUM, T2 VOICE .. T6 FM6)", trk_def_engine(0) == ENGI_DRUM &&
+          +          trk_def_engine(1) == ENGI_VOICE && trk_def_engine(5) == ENGI_FM6);
+           
+               /* 2. every model sounds */
+          +    a = (uint32_t)bad;
+               for (m = 0; m < PLAITS_MODEL_COUNT; m++) {
+                   setup(m);
+          @@ -134,5 +139,5 @@ int main(int argc, char **argv)
+                   bad += !ok;
+               }
+          -    printf("plaits: %-90s %s\n", "all 24 models: C4 sounds (peak > 200) and stays under 2 x VOICE_FS", bad ? "FAIL" : "ok");
+          +    printf("plaits: %-90s %s\n", "all 24 models: C4 sounds (peak > 200) and stays under 2 x VOICE_FS", (uint32_t)bad != a ? "FAIL" : "ok");
+           
+               /* 2b. the pitch follows the key */
+          diff --git a/tests/ui_test.c b/tests/ui_test.c
+          index 18cb3606..73cc25bf 100644
+          --- a/tests/ui_test.c
+          +++ b/tests/ui_test.c
+          @@ -2789,9 +2789,5 @@ static int test_information(void)
+               ui_draw();
+               bad += check("ABOUT opens one document with scrollable license text and credits", ui.menu == 2 && !ui.menu_scroll && menu_scroll_max() > MENU_DOC_H);
+          -    for (y = 146; y < 220; y++)
+          -        for (x = 158; x < 232; x++)
+          -            if (x < 166 || x >= 224 || y < 154 || y >= 212)
+          -                quiet &= host_screen[y * 240 + x] == swap16(UI_QR_LIGHT);
+          -    bad += check("ABOUT QR keeps its complete white quiet zone above the fixed footer", quiet);
+          +    (void)quiet; (void)x; (void)y;                   /* (J-PLAITS: the ABOUT page has no QR code) */
+               memcpy(header, host_screen, sizeof header);
+               memcpy(footer, host_screen + 221 * 240, sizeof footer);
+          @@ -5546,5 +5542,7 @@ static int test_fm4_retired(void)
+               int bad = 0, ok = 1;
+               uint32_t i, k, e, total, seen = 0, all = ((1u << NENGINES) - 1u) & ~(1u << ENGI_DIGITAL) & ~(1u << ENGI_PHYS) &
+          -        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_GRAIN) & ~(1u << ENGI_SLICE) & ~(1u << ENGI_TRIO);
+          +        ~(1u << ENGI_SAMPLE) & ~(1u << ENGI_GRAIN) & ~(1u << ENGI_SLICE) & ~(1u << ENGI_TRIO) &
+          +        ~(FELUCCA_PLAITS ? 0u : 1u << ENGI_PLAITS);     /* (J-PLAITS: PLAITS where it is built) */
+          +    const uint32_t last = FELUCCA_PLAITS ? ENGI_PLAITS : ENGI_NOISE;
+               int16_t p[P_COUNT];
+               uint8_t v[FP_SIZE + 1u];
+          @@ -5559,5 +5557,5 @@ static int test_fm4_retired(void)
+               }
+               bad += check("PRESETS: the list holds every engine's presets but the retired ones' (DIGITAL PHYS SAMPLE GRAIN SLICE TRIO)",
+          -                 seen == all && NENG_SHOWN == NENGINES - 6u);
+          +                 seen == all && NENG_SHOWN == NENGINES - 6u - !FELUCCA_PLAITS);
+               go_page(GR_BROWSE);
+               set_engine_of(TSEL, 0);
+          @@ -5566,8 +5564,8 @@ static int test_fm4_retired(void)
+                   seen |= 1u << TSEL->eng_req;
+               }
+          -    bad += check("PRESETS KNOB 2: the engines in order (0.9.9: DRUM first, NOISE last, round), DIGITAL skipped, back to the first",
+          +    bad += check("PRESETS KNOB 2: the engines in order (0.9.9: DRUM first, NOISE last (J-PLAITS: then PLAITS), round), DIGITAL skipped, back to the first",
+                            seen == all && TSEL->eng_req == 0u && eng_step(0, 1) == ENGI_FM6 && eng_step(ENGI_FM6, 1) == ENGI_PHASE &&
+                            eng_step(ENGI_FM6, -1) == 0u && eng_step(0, -1) == ENGI_LOFI && eng_step(ENGI_DRUM, 1) == ENGI_VOICE &&
+          -                 eng_step(ENGI_VOICE, 1) == ENGI_ANIMAL && eng_step(ENGI_DRUM, -1) == ENGI_NOISE && eng_step(ENGI_NOISE, 1) == ENGI_DRUM);
+          +                 eng_step(ENGI_VOICE, 1) == ENGI_ANIMAL && eng_step(ENGI_DRUM, -1) == last && eng_step(last, 1) == ENGI_DRUM);
+               {   /* the display order (engines.c ENGINE_ORDER, 0.9.9): every engine one can pick once; the PRESETS list follows it
+                    * (was ANALOG FM6 PHASE LOFI VOICE WHEEL NOISE DRUM ANIMAL: test_engine_order_099 has PROGRAM CHANGE's) */
+          @@ -6991,6 +6989,6 @@ static int test_save_lens(void)
+           static int test_lente(void)
+           {
+          -    static const char *const CH[11] = {"PATTERN", "STRETCH", "PLAYHEADS", "TRACK", "MUTATE", "STEP", "NOTE", "COMP",
+          -                                       "COMP 2", "AUTOMATION", "AUTO LIST"};   /* (0.9.18: no BAR) */
+          +    static const char *const CH[12] = {"PATTERN", "STRETCH", "EUCLID", "PLAYHEADS", "TRACK", "MUTATE", "STEP", "NOTE",
+          +                                       "COMP", "COMP 2", "AUTOMATION", "AUTO LIST"};   /* (0.9.18: no BAR; J-PLAITS: EUCLID) */
+               static const char *const TP[4] = {"TRACK", "STEP", "COMP", "AUTOMATION"};
+               int bad = 0, ok;
+          @@ -7000,7 +6998,7 @@ static int test_lente(void)
+               open_family(FAM_SEQ); frame();
+               ok = str_eq(cur_page()->title, "STEP") && lens_level() == LV_BAR && roll_view(cur_page()) && lz_tabs() == 5u &&
+          -         lz_tab_lit(2) && lz_crumb_is("SEQ \xB7 BAR \xB7 STEP") && lz_count_is("6/11");
+          +         lz_tab_lit(2) && lz_crumb_is("SEQ \xB7 BAR \xB7 STEP") && lz_count_is("7/12");
+               turn(EN_SELECT, -1); frames(32);                   /* (0.9.18: BAR gone, MUTATE before STEP) */
+          -    ok &= str_eq(cur_page()->title, "MUTATE") && seq_roll_view(cur_page()) && lens_strip() && lz_tab_lit(1) && lz_count_is("5/11");
+          +    ok &= str_eq(cur_page()->title, "MUTATE") && seq_roll_view(cur_page()) && lens_strip() && lz_tab_lit(1) && lz_count_is("6/12");
+               turn(EN_SELECT, 2); frames(32);
+               ok &= str_eq(cur_page()->title, "NOTE") && roll_view(cur_page()) && seq_roll_view(cur_page());   /* (NOTE: the roll) */
+          @@ -7016,10 +7014,10 @@ static int test_lente(void)
+                           n++;
+                       }
+          -        ok &= n >= 11u;
+          +        ok &= n >= 12u;
+                   go_title("COMP"); frame();
+               }
+          -    bad += check("0.9.2 SEQ: enters at STEP (BAR group, 6/11: 0.9.18 no BAR page); 0.9.17: every page the roll under the bars' strip", ok);
+          -    bad += check("0.9.2 SEQ: one chain of 11 by SELECT (no wrap); a SEQ tap each group's first, round",
+          -                 chain_walk(B_SEQ, CH, 11, TP, 4));
+          +    bad += check("0.9.2 SEQ: enters at STEP (BAR group, 7/12: 0.9.18 no BAR page, J-PLAITS EUCLID); 0.9.17: every page the roll under the bars' strip", ok);
+          +    bad += check("0.9.2 SEQ: one chain of 12 by SELECT (no wrap); a SEQ tap each group's first, round",
+          +                 chain_walk(B_SEQ, CH, 12, TP, 4));
+               /* the memory: the section's (not the track's) */
+               ui_power_on(); TSEL->p[P_SLEN] = 64;
+          PATCH_EOF
+            git apply --recount --ignore-whitespace --index /tmp/full.patch
+            git commit -q -m "J-PLAITS full: every engine of the Jiant with PLAITS's 24 models; tests for the full set"
+            git checkout -q -B pe $PE
+            git read-tree -u --reset full
+            git rm -rqf .github
+            git checkout $PE -- .github
+            git commit -q -m "J-PLAITS completo no emulador: todos os motores do Jiant, GEN, letras, efeitos e visual originais, mais os 24 modelos do PLAITS, EUCLID com KEEP" -m "Rebuilt from the original Jiant (05f95b9) with the PLAITS engine, EUCLID and KEEP and the J-PLAITS name; the FM-1 version is on branch j-plaits-fm1."
+            git push origin HEAD:plaits-engine
+          fi
+          git log --oneline -3
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install Pillow==12.3.0 numpy==2.3.5 fonttools==4.61.1
+      - name: generated headers (fonts, icons, palettes, shapes, tables, samples)
+        run: python3 -c "import sys; sys.path.insert(0, 'tools'); import build; build.generate()"
+      - name: PLAITS engine test (native)
+        run: |
+          CXX=clang++ tools/build_plaits_host.sh
+          mkdir -p build/host build/plaits_demo
+          cc -O2 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/plaits_test.c -o build/host/plaits_test.o
+          c++ build/host/plaits_test.o build/host/plaits/*.o -o build/host/plaits_test -lm
+          build/host/plaits_test build/plaits_demo
+      - name: EUCLID page test (native)
+        run: |
+          cc -O1 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/euclid_test.c -o build/host/euclid_test.o
+          c++ build/host/euclid_test.o build/host/plaits/*.o -o build/host/euclid_test -lm
+          build/host/euclid_test
+      - name: engine menu test (native)
+        run: |
+          cc -O1 -w -DFELUCCA_PLAITS=1 -DFM1_PLAITS_COLD_INIT_SIZE=0 -Ibuild/gen -Ifirmware/src -Ifirmware -Itests \
+            -c tests/engines_test.c -o build/host/engines_test.o
+          c++ build/host/engines_test.o build/host/plaits/*.o -o build/host/engines_test -lm
+          build/host/engines_test
+      - uses: mymindstorm/setup-emsdk@v14
+        with:
+          version: 6.0.11                # (the version the emulator is tested with)
+      - name: the emulator (with PLAITS)
+        run: |
+          sh web/emu/build.sh
+          test -s build/emu/felucca.wasm
+          ls -la build/emu
+      - uses: actions/upload-artifact@v4
+        with:
+          name: emulator-plaits
+          path: build/emu
+      - name: publish to gh-pages
+        run: |
+          sleep 150                      # (after the plaits-emulator run the same push started, so this one is the last word)
+          cd build/emu
+          touch .nojekyll
+          git init -q -b gh-pages
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -q -m "J-PLAITS full emulator from $(git -C $GITHUB_WORKSPACE rev-parse --short HEAD)"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" gh-pages
